@@ -46,10 +46,8 @@ do_abstract_socket_on_closed()
 
 void
 WS_Client_Session::
-do_on_http_response_content_stream(linear_buffer& data)
+do_on_http_response_headers(HTTP_Method /*method*/, HTTP_Response_Headers& /*resp*/)
   {
-    // The request content is ignored.
-    data.clear();
   }
 
 void

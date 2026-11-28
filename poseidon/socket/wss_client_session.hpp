@@ -37,7 +37,7 @@ class WSS_Client_Session
 
     virtual
     void
-    do_on_https_response_content_stream(linear_buffer& data) override;
+    do_on_https_response_headers(HTTP_Method method, HTTP_Response_Headers& resp) override;
 
     virtual
     void
