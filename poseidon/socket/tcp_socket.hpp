@@ -7,7 +7,7 @@
 #include "../fwd.hpp"
 #include "enums.hpp"
 #include "abstract_socket.hpp"
-#include <taxon.hpp>
+#include <asteria/value.hpp>
 namespace poseidon {
 
 class TCP_Socket
@@ -17,7 +17,7 @@ class TCP_Socket
   private:
     friend class Network_Scheduler;
 
-    ::taxon::Value m_session_user_data;
+    ::asteria::Value m_user_data;
 
   protected:
     // Takes ownership of an accepted socket. [server-side constructor]
@@ -62,13 +62,13 @@ class TCP_Socket
     virtual ~TCP_Socket();
 
     // Get user-defined private data. This value is not used by the framework.
-    const ::taxon::Value&
-    session_user_data() const noexcept
-      { return this->m_session_user_data;  }
+    const ::asteria::Value&
+    socket_user_data() const noexcept
+      { return this->m_user_data;  }
 
-    ::taxon::Value&
-    mut_session_user_data() noexcept
-      { return this->m_session_user_data;  }
+    ::asteria::Value&
+    mut_socket_user_data() noexcept
+      { return this->m_user_data;  }
 
     // Gets the maximum segment size (MSS) for outgoing packets.
     uint32_t

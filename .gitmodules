@@ -1,6 +1,3 @@
 [submodule "asteria"]
 	path = asteria
 	url = https://github.com/lhmouse/asteria.git
-[submodule "taxon"]
-	path = taxon
-	url = https://github.com/lhmouse/taxon.git

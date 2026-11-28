@@ -7,6 +7,7 @@
 #include "../fwd.hpp"
 #include "enums.hpp"
 #include "abstract_socket.hpp"
+#include <asteria/value.hpp>
 namespace poseidon {
 
 class UDP_Socket
@@ -17,6 +18,7 @@ class UDP_Socket
     friend class Network_Scheduler;
 
     IPv6_Address m_from_addr;
+    ::asteria::Value m_user_data;
 
   protected:
     // Creates a socket that is bound onto `addr`. [server-side constructor]
@@ -52,6 +54,15 @@ class UDP_Socket
     UDP_Socket(const UDP_Socket&) = delete;
     UDP_Socket& operator=(const UDP_Socket&) & = delete;
     virtual ~UDP_Socket();
+
+    // Get user-defined private data. This value is not used by the framework.
+    const ::asteria::Value&
+    socket_user_data() const noexcept
+      { return this->m_user_data;  }
+
+    ::asteria::Value&
+    mut_socket_user_data() noexcept
+      { return this->m_user_data;  }
 
     // Joins/leaves a multicast group.
     // `maddr` is the multicast group to join/leave, and must be a valid multicast

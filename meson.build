@@ -176,7 +176,6 @@ endif
 
 dep_pthread = dependency('threads')
 dep_asteria = dependency('asteria')
-dep_taxon = dependency('taxon')
 dep_libunwind = dependency('libunwind')
 dep_openssl = dependency('openssl', version: '>= 3.0.0')
 dep_zlib = dependency('zlib', version: '>= 1.2.9')
@@ -212,9 +211,9 @@ install_headers(poseidon_include, preserve_path: true)
 libposeidon = shared_library('poseidon',
       cpp_pch: 'poseidon/src/xprecompiled.hpp',
       sources: [ version_h, poseidon_src ],
-      dependencies: [ dep_pthread, dep_asteria, dep_taxon, dep_libunwind,
-                      dep_openssl, dep_zlib, dep_llhttp, dep_mysqlclient,
-                      dep_bson, dep_mongoc, dep_hiredis, dep_zstd, dep_sasl2 ],
+      dependencies: [ dep_pthread, dep_asteria, dep_libunwind, dep_openssl,
+                      dep_zlib, dep_llhttp, dep_mysqlclient, dep_bson, dep_mongoc,
+                      dep_hiredis, dep_zstd, dep_sasl2 ],
       soversion: ver['abi_major'],
       version: '.'.join([ ver['abi_major'], ver['abi_minor'], '0' ]),
       install: true)
@@ -234,7 +233,7 @@ import('pkgconfig').generate(libposeidon,
 executable('poseidon',
       sources: [ 'poseidon/src/main.cpp' ],
       cpp_pch: 'poseidon/src/xprecompiled.hpp',
-      dependencies: [ dep_pthread, dep_asteria, dep_taxon ],
+      dependencies: [ dep_pthread, dep_asteria ],
       link_with: libposeidon,
       install_rpath: '$ORIGIN/../lib',
       install: true)
@@ -265,7 +264,7 @@ endforeach
 
 foreach src : test_src
   basename = src.replace('test/', '')
-  test_deps = [ dep_pthread, dep_asteria, dep_taxon ]
+  test_deps = [ dep_pthread, dep_asteria ]
 
   if basename.startswith('mysql_')
     test_deps += [ dep_mysqlclient ]

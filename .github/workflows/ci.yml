@@ -39,7 +39,6 @@ jobs:
         run: >-
              git submodule update --init
              && (cd asteria && ./makedeb.sh && sudo dpkg -i *.deb)
-             && (cd taxon && ./makedeb.sh && sudo dpkg -i *.deb)
              && dep/makedeb_hiredis.sh
              && dep/makedeb_llhttp.sh
              && dep/makedeb_mongo-c-driver.sh

@@ -8,7 +8,7 @@
 #include "enums.hpp"
 #include "abstract_socket.hpp"
 #include "../details/openssl_fwd.hpp"
-#include <taxon.hpp>
+#include <asteria/value.hpp>
 namespace poseidon {
 
 class SSL_Socket
@@ -21,7 +21,7 @@ class SSL_Socket
     friend class HTTPS_Client_Session;
 
     uniptr_SSL m_ssl;
-    ::taxon::Value m_session_user_data;
+    ::asteria::Value m_user_data;
 
   protected:
     // Takes ownership of an accepted socket, using SSL configuration from
@@ -68,13 +68,13 @@ class SSL_Socket
     virtual ~SSL_Socket();
 
     // Get user-defined private data. This value is not used by the framework.
-    const ::taxon::Value&
-    session_user_data() const noexcept
-      { return this->m_session_user_data;  }
+    const ::asteria::Value&
+    socket_user_data() const noexcept
+      { return this->m_user_data;  }
 
-    ::taxon::Value&
-    mut_session_user_data() noexcept
-      { return this->m_session_user_data;  }
+    ::asteria::Value&
+    mut_socket_user_data() noexcept
+      { return this->m_user_data;  }
 
     // Gets the maximum segment size (MSS) for outgoing packets.
     uint32_t
