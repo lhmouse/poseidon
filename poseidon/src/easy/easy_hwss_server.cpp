@@ -154,7 +154,7 @@ struct Easy_HWSS_Server_Session final : WSS_Server_Session
 
     virtual
     void
-    do_on_https_request_headers(HTTP_Request_Headers& req, bool eot) override
+    do_on_https_request_finish(HTTP_Request_Headers&& req, linear_buffer&& /*data*/, bool eot) override
       {
         if(req.is_proxy) {
           // Reject proxy requests.

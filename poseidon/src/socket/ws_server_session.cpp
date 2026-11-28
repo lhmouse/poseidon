@@ -40,22 +40,15 @@ do_abstract_socket_on_closed()
 
 void
 WS_Server_Session::
-do_on_http_request_headers(HTTP_Request_Headers& req, bool eot)
+do_on_http_request_headers(HTTP_Request_Headers& /*req*/, bool /*eot*/)
+  {
+  }
+
+void
+WS_Server_Session::
+do_on_http_request_finish(HTTP_Request_Headers&& req, linear_buffer&& /*data*/, bool eot)
   {
     this->do_ws_complete_handshake(req, eot);
-  }
-
-void
-WS_Server_Session::
-do_on_http_request_content_stream(linear_buffer& data)
-  {
-    data.clear();
-  }
-
-void
-WS_Server_Session::
-do_on_http_request_finish(HTTP_Request_Headers&& /*req*/, linear_buffer&& /*data*/, bool /*eot*/)
-  {
   }
 
 void

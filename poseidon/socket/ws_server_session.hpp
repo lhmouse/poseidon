@@ -40,10 +40,6 @@ class WS_Server_Session
 
     virtual
     void
-    do_on_http_request_content_stream(linear_buffer& data) override;
-
-    virtual
-    void
     do_on_http_request_finish(HTTP_Request_Headers&& req, linear_buffer&& data, bool eot) override;
 
     virtual
