@@ -72,7 +72,7 @@ do_abstract_socket_on_readable()
                                  queue.capacity_after_end(), 0,
                                  reinterpret_cast<::sockaddr*>(&sa), &salen);
       if(ior < 0) {
-        if((errno == EAGAIN) || (errno == EWOULDBLOCK))
+        if(is_any_of(errno, { EAGAIN, EWOULDBLOCK, ECONNRESET, EPIPE }))
           return;
 
         POSEIDON_LOG_DEBUG((

@@ -50,7 +50,7 @@ do_abstract_socket_on_readable()
       ::ssize_t ior = ::recv(this->do_socket_fd(), queue.mut_end(),
                              queue.capacity_after_end(), 0);
       if(ior < 0) {
-        if((errno == EAGAIN) || (errno == EWOULDBLOCK))
+        if(is_any_of(errno, { EAGAIN, EWOULDBLOCK, ECONNRESET, EPIPE }))
           return;
 
         POSEIDON_LOG_DEBUG((
@@ -128,7 +128,7 @@ do_abstract_socket_on_writeable()
 
       ::ssize_t ior = ::send(this->do_socket_fd(), queue.begin(), queue.size(), 0);
       if(ior < 0) {
-        if((errno == EAGAIN) || (errno == EWOULDBLOCK))
+        if(is_any_of(errno, { EAGAIN, EWOULDBLOCK, ECONNRESET, EPIPE }))
           return;
 
         POSEIDON_LOG_DEBUG((
@@ -197,7 +197,7 @@ tcp_send(chars_view data)
 
         ::ssize_t ior = ::send(this->do_socket_fd(), window.p, window.n, 0);
         if(ior < 0) {
-          if((errno == EAGAIN) || (errno == EWOULDBLOCK)) {
+          if(is_any_of(errno, { EAGAIN, EWOULDBLOCK, ECONNRESET, EPIPE })) {
             // Stash remaining data, and wait for the next writability
             // notification. Storage has been reserved so this will not throw
             // any exceptions.
