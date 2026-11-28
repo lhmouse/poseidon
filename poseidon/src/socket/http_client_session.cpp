@@ -64,7 +64,11 @@ do_on_tcp_stream(linear_buffer& data, bool eof)
             ::asteria::exchange(this->m_pipeline);
             pipeline_lock.unlock();
 
+            // The message is complete now.
+            this->do_on_http_response_finish(move(this->m_resp_parser.mut_headers()),
+                                             move(this->m_resp_parser.mut_content()));
             this->m_upgrade_ack.store(true);
+
             this->m_resp_parser.deallocate();
             this->do_on_http_upgraded_stream(data, eof);
             return;
