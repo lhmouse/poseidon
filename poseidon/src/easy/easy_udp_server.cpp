@@ -28,12 +28,12 @@ struct Packet_Queue
     bool fiber_active = false;
   };
 
-struct Final_Fiber final : Abstract_Fiber
+struct Easy_UDP_Server_Fiber final : Abstract_Fiber
   {
     Easy_UDP_Server::callback_type m_callback;
     wkptr<Packet_Queue> m_wqueue;
 
-    Final_Fiber(const Easy_UDP_Server::callback_type& callback,
+    Easy_UDP_Server_Fiber(const Easy_UDP_Server::callback_type& callback,
           const shptr<Packet_Queue>& queue)
       :
         m_callback(callback), m_wqueue(queue)
@@ -79,12 +79,12 @@ struct Final_Fiber final : Abstract_Fiber
       }
   };
 
-struct Final_Socket final : UDP_Socket
+struct Easy_UDP_Server_Socket final : UDP_Socket
   {
     Easy_UDP_Server::callback_type m_callback;
     wkptr<Packet_Queue> m_wqueue;
 
-    Final_Socket(const IPv6_Address& addr,
+    Easy_UDP_Server_Socket(const IPv6_Address& addr,
           const Easy_UDP_Server::callback_type& callback,
           const shptr<Packet_Queue>& queue)
       :
@@ -106,7 +106,7 @@ struct Final_Socket final : UDP_Socket
         if(!queue->fiber_active) {
           // Create a new fiber, if none is active. The fiber shall only reset
           // `m_fiber_active` if no packet is pending.
-          fiber_scheduler.launch(new_sh<Final_Fiber>(this->m_callback, queue));
+          fiber_scheduler.launch(new_sh<Easy_UDP_Server_Fiber>(this->m_callback, queue));
           queue->fiber_active = true;
         }
 
@@ -141,7 +141,7 @@ Easy_UDP_Server::
 start(const IPv6_Address& addr, const callback_type& callback)
   {
     auto queue = new_sh<X_Packet_Queue>();
-    auto socket = new_sh<Final_Socket>(addr, callback, queue);
+    auto socket = new_sh<Easy_UDP_Server_Socket>(addr, callback, queue);
     queue->wsocket = socket;
 
     network_scheduler.insert_weak(socket);

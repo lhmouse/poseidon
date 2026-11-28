@@ -36,13 +36,13 @@ struct Session_Table
     ::std::unordered_map<uint64_t, Event_Queue> session_map;
   };
 
-struct Final_Fiber final : Abstract_Fiber
+struct Easy_HWS_Server_Fiber final : Abstract_Fiber
   {
     Easy_HWS_Server::callback_type m_callback;
     wkptr<Session_Table> m_wtable;
     uint64_t m_serial;
 
-    Final_Fiber(const Easy_HWS_Server::callback_type& callback,
+    Easy_HWS_Server_Fiber(const Easy_HWS_Server::callback_type& callback,
           const shptr<Session_Table>& table, uint64_t serial)
       :
         m_callback(callback), m_wtable(table), m_serial(serial)
@@ -106,18 +106,18 @@ struct Final_Fiber final : Abstract_Fiber
       }
   };
 
-struct Final_Session final : WS_Server_Session
+struct Easy_HWS_Server_Session final : WS_Server_Session
   {
-    uint64_t m_serial;
     Easy_HWS_Server::callback_type m_callback;
     wkptr<Session_Table> m_wtable;
+    uint64_t m_serial;
 
-    Final_Session(unique_posix_fd&& fd, uint64_t serial,
+    Easy_HWS_Server_Session(unique_posix_fd&& fd,
           const Easy_HWS_Server::callback_type& callback,
-          const shptr<Session_Table>& table)
+          const shptr<Session_Table>& table, uint64_t serial)
       :
-        TCP_Socket(move(fd)), WS_Server_Session(), m_serial(serial),
-        m_callback(callback), m_wtable(table)
+        TCP_Socket(move(fd)), WS_Server_Session(), m_callback(callback),
+        m_wtable(table), m_serial(serial)
       { }
 
     void
@@ -138,7 +138,8 @@ struct Final_Session final : WS_Server_Session
           if(!session_iter->second.fiber_active) {
             // Create a new fiber, if none is active. The fiber shall only reset
             // `m_fiber_private_buffer` if no event is pending.
-            fiber_scheduler.launch(new_sh<Final_Fiber>(this->m_callback, table, this->m_serial));
+            fiber_scheduler.launch(new_sh<Easy_HWS_Server_Fiber>(
+                                      this->m_callback, table, this->m_serial));
             session_iter->second.fiber_active = true;
           }
 
@@ -244,12 +245,12 @@ struct Final_Session final : WS_Server_Session
       }
   };
 
-struct Final_Acceptor final : TCP_Acceptor
+struct Easy_HWS_Server_Acceptor final : TCP_Acceptor
   {
     Easy_HWS_Server::callback_type m_callback;
     wkptr<Session_Table> m_wtable;
 
-    Final_Acceptor(const IPv6_Address& addr,
+    Easy_HWS_Server_Acceptor(const IPv6_Address& addr,
           const Easy_HWS_Server::callback_type& callback,
           const shptr<Session_Table>& table)
       :
@@ -268,8 +269,8 @@ struct Final_Acceptor final : TCP_Acceptor
         // We are in the network thread here.
         plain_mutex::unique_lock lock(table->mutex);
 
-        auto session = new_sh<Final_Session>(move(fd), table->next_serial ++,
-                                             this->m_callback, table);
+        auto session = new_sh<Easy_HWS_Server_Session>(move(fd),
+                          this->m_callback, table, table->next_serial ++);
 
         auto r = table->session_map.try_emplace(session->m_serial);
         ASTERIA_ASSERT(r.second);
@@ -303,7 +304,7 @@ Easy_HWS_Server::
 start(const IPv6_Address& addr, const callback_type& callback)
   {
     auto table = new_sh<X_Session_Table>();
-    auto acceptor = new_sh<Final_Acceptor>(addr, callback, table);
+    auto acceptor = new_sh<Easy_HWS_Server_Acceptor>(addr, callback, table);
 
     network_scheduler.insert_weak(acceptor);
     this->m_table = move(table);

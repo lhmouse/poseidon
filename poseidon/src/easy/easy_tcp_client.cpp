@@ -39,13 +39,13 @@ struct Session_Table
     ::std::unordered_map<uint64_t, Event_Queue> session_map;
   };
 
-struct Final_Fiber final : Abstract_Fiber
+struct Easy_TCP_Client_Fiber final : Abstract_Fiber
   {
     Easy_TCP_Client::callback_type m_callback;
     wkptr<Session_Table> m_wtable;
     uint64_t m_serial;
 
-    Final_Fiber(const Easy_TCP_Client::callback_type& callback,
+    Easy_TCP_Client_Fiber(const Easy_TCP_Client::callback_type& callback,
           const shptr<Session_Table>& table, uint64_t serial)
       :
         m_callback(callback), m_wtable(table), m_serial(serial)
@@ -119,17 +119,16 @@ struct Final_Fiber final : Abstract_Fiber
       }
   };
 
-struct Final_Socket final : TCP_Socket
+struct Easy_TCP_Client_Socket final : TCP_Socket
   {
-    uint64_t m_serial;
     Easy_TCP_Client::callback_type m_callback;
     wkptr<Session_Table> m_wtable;
+    uint64_t m_serial;
 
-    Final_Socket(uint64_t serial, const Easy_TCP_Client::callback_type& callback,
-          const shptr<Session_Table>& table)
+    Easy_TCP_Client_Socket(const Easy_TCP_Client::callback_type& callback,
+          const shptr<Session_Table>& table, uint64_t serial)
       :
-        TCP_Socket(), m_serial(serial),
-        m_callback(callback), m_wtable(table)
+        TCP_Socket(), m_callback(callback), m_wtable(table), m_serial(serial)
       { }
 
     void
@@ -150,7 +149,8 @@ struct Final_Socket final : TCP_Socket
           if(!session_iter->second.fiber_active) {
             // Create a new fiber, if none is active. The fiber shall only reset
             // `m_fiber_private_buffer` if no event is pending.
-            fiber_scheduler.launch(new_sh<Final_Fiber>(this->m_callback, table, this->m_serial));
+            fiber_scheduler.launch(new_sh<Easy_TCP_Client_Fiber>(
+                                      this->m_callback, table, this->m_serial));
             session_iter->second.fiber_active = true;
           }
 
@@ -239,8 +239,8 @@ connect(const cow_string& addr, const callback_type& callback)
     // Initiate the connection.
     plain_mutex::unique_lock lock(this->m_table->mutex);
 
-    auto socket = new_sh<Final_Socket>(this->m_table->next_serial ++,
-                                       callback, this->m_table);
+    auto socket = new_sh<Easy_TCP_Client_Socket>(callback,
+                     this->m_table, this->m_table->next_serial ++);
     auto dns_task = new_sh<DNS_Connect_Task>(network_scheduler,
                        socket, cow_string(caddr.host), caddr.port_num);
     auto stream = new_sh<linear_buffer>();

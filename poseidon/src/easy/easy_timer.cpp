@@ -28,12 +28,12 @@ struct Event_Queue
     bool fiber_active = false;
   };
 
-struct Final_Fiber final : Abstract_Fiber
+struct Easy_Timer_Fiber final : Abstract_Fiber
   {
     Easy_Timer::callback_type m_callback;
     wkptr<Event_Queue> m_wqueue;
 
-    Final_Fiber(const Easy_Timer::callback_type& callback,
+    Easy_Timer_Fiber(const Easy_Timer::callback_type& callback,
           const shptr<Event_Queue>& queue)
       :
         m_callback(callback), m_wqueue(queue)
@@ -81,12 +81,12 @@ struct Final_Fiber final : Abstract_Fiber
       }
   };
 
-struct Final_Timer final : Abstract_Timer
+struct Easy_Timer_Timer final : Abstract_Timer
   {
     Easy_Timer::callback_type m_callback;
     wkptr<Event_Queue> m_wqueue;
 
-    Final_Timer(const Easy_Timer::callback_type& callback,
+    Easy_Timer_Timer(const Easy_Timer::callback_type& callback,
           const shptr<Event_Queue>& queue)
       :
         m_callback(callback), m_wqueue(queue)
@@ -106,7 +106,7 @@ struct Final_Timer final : Abstract_Timer
         if(!queue->fiber_active) {
           // Create a new fiber, if none is active. The fiber shall only reset
           // `m_fiber_active` if no packet is pending.
-          fiber_scheduler.launch(new_sh<Final_Fiber>(this->m_callback, queue));
+          fiber_scheduler.launch(new_sh<Easy_Timer_Fiber>(this->m_callback, queue));
           queue->fiber_active = true;
         }
 
@@ -138,7 +138,7 @@ Easy_Timer::
 start(milliseconds delay, milliseconds period, const callback_type& callback)
   {
     auto queue = new_sh<X_Event_Queue>();
-    auto timer = new_sh<Final_Timer>(callback, queue);
+    auto timer = new_sh<Easy_Timer_Timer>(callback, queue);
     queue->wtimer = timer;
 
     timer_scheduler.insert_weak(timer, delay, period);

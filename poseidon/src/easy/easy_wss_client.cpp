@@ -37,13 +37,13 @@ struct Session_Table
     ::std::unordered_map<uint64_t, Event_Queue> session_map;
   };
 
-struct Final_Fiber final : Abstract_Fiber
+struct Easy_WSS_Client_Fiber final : Abstract_Fiber
   {
     Easy_WSS_Client::callback_type m_callback;
     wkptr<Session_Table> m_wtable;
     uint64_t m_serial;
 
-    Final_Fiber(const Easy_WSS_Client::callback_type& callback,
+    Easy_WSS_Client_Fiber(const Easy_WSS_Client::callback_type& callback,
           const shptr<Session_Table>& table, uint64_t serial)
       :
         m_callback(callback), m_wtable(table), m_serial(serial)
@@ -107,21 +107,21 @@ struct Final_Fiber final : Abstract_Fiber
       }
   };
 
-struct Final_Session final : WSS_Client_Session
+struct Easy_WSS_Client_Session final : WSS_Client_Session
   {
-    uint64_t m_serial;
     Easy_WSS_Client::callback_type m_callback;
     wkptr<Session_Table> m_wtable;
+    uint64_t m_serial;
     cow_string m_path;
     cow_string m_query;
 
-    Final_Session(uint64_t serial, const Easy_WSS_Client::callback_type& callback,
-          const shptr<Session_Table>& table, const cow_string& host,
-          const cow_string& path, const cow_string& query)
+    Easy_WSS_Client_Session(const Easy_WSS_Client::callback_type& callback,
+          const shptr<Session_Table>& table, uint64_t serial,
+          const cow_string& host, const cow_string& path, const cow_string& query)
       :
         SSL_Socket(network_scheduler), HTTPS_Client_Session(host),
-        WSS_Client_Session(path, query), m_serial(serial), m_callback(callback),
-        m_wtable(table), m_path(path), m_query(query)
+        WSS_Client_Session(path, query), m_callback(callback),
+        m_wtable(table), m_serial(serial), m_path(path), m_query(query)
       { }
 
     void
@@ -142,7 +142,8 @@ struct Final_Session final : WSS_Client_Session
           if(!session_iter->second.fiber_active) {
             // Create a new fiber, if none is active. The fiber shall only reset
             // `m_fiber_private_buffer` if no event is pending.
-            fiber_scheduler.launch(new_sh<Final_Fiber>(this->m_callback, table, this->m_serial));
+            fiber_scheduler.launch(new_sh<Easy_WSS_Client_Fiber>(
+                                      this->m_callback, table, this->m_serial));
             session_iter->second.fiber_active = true;
           }
 
@@ -162,10 +163,14 @@ struct Final_Session final : WSS_Client_Session
         Event event;
         event.type = easy_ws_open;
 
-        event.data.putn(this->https_default_host().data(), this->https_default_host().size());
-        event.data.putn(this->m_path.data(), this->m_path.size());
+        const cow_string& req_host = this->https_default_host();
+        cow_string req_path = ::asteria::exchange(this->m_path);
+        cow_string req_query = ::asteria::exchange(this->m_query);
+
+        event.data.putn(req_host.data(), req_host.size());
+        event.data.putn(req_path.data(), req_path.size());
         event.data.putc('?');
-        event.data.putn(this->m_query.data(), this->m_query.size());
+        event.data.putn(req_query.data(), req_query.size());
 
         this->do_push_event_common(move(event));
       }
@@ -237,8 +242,9 @@ connect(const cow_string& addr, const callback_type& callback)
     // Initiate the connection.
     plain_mutex::unique_lock lock(this->m_table->mutex);
 
-    auto session = new_sh<Final_Session>(this->m_table->next_serial ++, callback,
-                      this->m_table, sformat("$1:$2", caddr.host, caddr.port_num),
+    auto session = new_sh<Easy_WSS_Client_Session>(callback,
+                      this->m_table, this->m_table->next_serial ++,
+                      sformat("$1:$2", caddr.host, caddr.port_num),
                       cow_string(caddr.path), cow_string(caddr.query));
     auto dns_task = new_sh<DNS_Connect_Task>(network_scheduler,
                        session, cow_string(caddr.host), caddr.port_num);
