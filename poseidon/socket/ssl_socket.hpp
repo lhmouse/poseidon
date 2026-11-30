@@ -59,8 +59,7 @@ class SSL_Socket
     // should remove processed bytes.
     virtual
     void
-    do_on_ssl_stream(linear_buffer& data, bool eof)
-      = 0;
+    do_on_ssl_stream(linear_buffer& data, bool eof) = 0;
 
   public:
     SSL_Socket(const SSL_Socket&) = delete;

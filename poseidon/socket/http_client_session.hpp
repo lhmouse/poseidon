@@ -64,8 +64,7 @@ class HTTP_Client_Session
     // message. Arguments have the same semantics with the other callbacks.
     virtual
     void
-    do_on_http_response_finish(HTTP_Response_Headers&& resp, linear_buffer&& data)
-      = 0;
+    do_on_http_response_finish(HTTP_Response_Headers&& resp, linear_buffer&& data) = 0;
 
     // This callback is invoked by the network thread on a connection that has
     // switched to another protocol. Arguments have the same semantics with

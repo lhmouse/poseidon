@@ -30,8 +30,7 @@ class Abstract_Timer
     // overriden by derived classes.
     virtual
     void
-    do_abstract_timer_on_tick(steady_time now)
-      = 0;
+    do_abstract_timer_on_tick(steady_time now) = 0;
 
   public:
     virtual ~Abstract_Timer();

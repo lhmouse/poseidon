@@ -31,8 +31,7 @@ class Abstract_Fiber
     // overriden by derived classes to perform useful operation.
     virtual
     void
-    do_on_abstract_fiber_execute()
-      = 0;
+    do_on_abstract_fiber_execute() = 0;
 
   public:
     Abstract_Fiber(const Abstract_Fiber&) = delete;

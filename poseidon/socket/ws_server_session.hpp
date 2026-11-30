@@ -77,8 +77,7 @@ class WS_Server_Session
     // `ws_opcode_PING` or `ws_opcode_PONG`.
     virtual
     void
-    do_on_ws_message_finish(WS_Opcode opcode, linear_buffer&& data)
-      = 0;
+    do_on_ws_message_finish(WS_Opcode opcode, linear_buffer&& data) = 0;
 
     // This callback is invoked by the network thread when an error occurs, or
     // after a CLOSE frame has been received. The connection will be closed after

@@ -28,8 +28,7 @@ class Abstract_Future
     // which can be rethrown by `check_result()`.
     virtual
     void
-    do_on_abstract_future_initialize()
-      = 0;
+    do_on_abstract_future_initialize() = 0;
 
     // This callback is invoked by `do_abstract_future_initialize_once()` and is
     // intended to be overriden by derived classes to do cleanup work. If an

@@ -70,15 +70,13 @@ class Abstract_Socket
     // available, and is intended to be overriden by derived classes.
     virtual
     void
-    do_abstract_socket_on_readable()
-      = 0;
+    do_abstract_socket_on_readable() = 0;
 
     // This callback is invoked by the network thread when outgoing data are
     // possible, and is intended to be overriden by derived classes.
     virtual
     void
-    do_abstract_socket_on_writeable()
-      = 0;
+    do_abstract_socket_on_writeable() = 0;
 
     // This callback is invoked by the network thread when the socket has
     // been closed, and is intended to be overriden by derived classes.
@@ -86,8 +84,7 @@ class Abstract_Socket
     // an error.
     virtual
     void
-    do_abstract_socket_on_closed()
-      = 0;
+    do_abstract_socket_on_closed() = 0;
 
   public:
     Abstract_Socket(const Abstract_Socket&) = delete;

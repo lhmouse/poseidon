@@ -30,8 +30,7 @@ class Abstract_Task
     // be overriden by derived classes.
     virtual
     void
-    do_on_abstract_task_execute()
-      = 0;
+    do_on_abstract_task_execute() = 0;
 
   public:
     virtual ~Abstract_Task();

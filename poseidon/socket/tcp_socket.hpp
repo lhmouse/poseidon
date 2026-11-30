@@ -53,8 +53,7 @@ class TCP_Socket
     // should remove processed bytes.
     virtual
     void
-    do_on_tcp_stream(linear_buffer& data, bool eof)
-      = 0;
+    do_on_tcp_stream(linear_buffer& data, bool eof) = 0;
 
   public:
     TCP_Socket(const TCP_Socket&) = delete;

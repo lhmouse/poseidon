@@ -27,8 +27,7 @@ class Abstract_Inflator
     // If an exception is thrown, the state of this stream is unspecified.
     virtual
     char*
-    do_on_inflate_resize_output_buffer(size_t& size)
-      = 0;
+    do_on_inflate_resize_output_buffer(size_t& size) = 0;
 
     // This callback is invoked to inform derived classes that all input data
     // have been decompressed but the output buffer is not full. `backup` is
@@ -38,8 +37,7 @@ class Abstract_Inflator
     // If an exception is thrown, the state of this stream is unspecified.
     virtual
     void
-    do_on_inflate_truncate_output_buffer(size_t backup)
-      = 0;
+    do_on_inflate_truncate_output_buffer(size_t backup) = 0;
 
   public:
     Abstract_Inflator(const Abstract_Inflator&) = delete;

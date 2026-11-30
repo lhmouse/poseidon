@@ -47,8 +47,7 @@ class UDP_Socket
     // for subsequent packets.
     virtual
     void
-    do_on_udp_packet(IPv6_Address&& addr, linear_buffer&& data)
-      = 0;
+    do_on_udp_packet(IPv6_Address&& addr, linear_buffer&& data) = 0;
 
   public:
     UDP_Socket(const UDP_Socket&) = delete;

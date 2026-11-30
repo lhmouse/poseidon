@@ -68,8 +68,7 @@ class HTTPS_Server_Session
     virtual
     void
     do_on_https_request_finish(HTTP_Request_Headers&& req, linear_buffer&& data,
-          bool connection_close)
-      = 0;
+          bool connection_close) = 0;
 
     // This callback is invoked when an HTTP parser error happens. Why must we
     // dedicate an error callback for server sessions? Well, it's because HTTP
@@ -82,8 +81,7 @@ class HTTPS_Server_Session
     // thread, after all requests, to preserve the order of responses.
     virtual
     void
-    do_on_https_request_error(HTTP_Method method, HTTP_Status status)
-      = 0;
+    do_on_https_request_error(HTTP_Method method, HTTP_Status status) = 0;
 
     // This callback is invoked by the network thread on a connection that has
     // switched to another protocol. Arguments have the same semantics with
