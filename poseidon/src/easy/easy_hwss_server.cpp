@@ -154,7 +154,8 @@ struct Easy_HWSS_Server_Session final : WSS_Server_Session
 
     virtual
     void
-    do_on_https_request_finish(HTTP_Request_Headers&& req, linear_buffer&& /*data*/, bool eot) override
+    do_on_https_request_finish(HTTP_Request_Headers&& req, linear_buffer&& /*data*/,
+          bool connection_close) override
       {
         if(req.is_proxy) {
           // Reject proxy requests.
@@ -167,13 +168,13 @@ struct Easy_HWSS_Server_Session final : WSS_Server_Session
           {
           case http_method_OPTIONS:
             // Respond to an XSS check.
-            this->do_wss_complete_handshake(req, eot);
+            this->do_wss_complete_handshake(req, connection_close);
             return;
 
           case http_method_GET:
             if(any_of(req.headers, [&](const auto& r) { return r.first == "Upgrade";  })) {
               // Try upgrading to WebSocket.
-              this->do_wss_complete_handshake(req, eot);
+              this->do_wss_complete_handshake(req, connection_close);
               return;
             }
 

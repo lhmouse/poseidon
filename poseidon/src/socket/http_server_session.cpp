@@ -98,7 +98,7 @@ do_on_tcp_stream(linear_buffer& data, bool eof)
 
 void
 HTTP_Server_Session::
-do_on_http_request_headers(HTTP_Request_Headers& req, bool /*eot*/)
+do_on_http_request_headers(HTTP_Request_Headers& req, bool /*connection_close*/)
   {
     if(req.is_proxy) {
       // Reject proxy requests.

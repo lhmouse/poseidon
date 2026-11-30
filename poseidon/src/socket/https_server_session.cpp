@@ -97,7 +97,7 @@ do_on_ssl_stream(linear_buffer& data, bool eof)
 
 void
 HTTPS_Server_Session::
-do_on_https_request_headers(HTTP_Request_Headers& req, bool /*eot*/)
+do_on_https_request_headers(HTTP_Request_Headers& req, bool /*connection_close*/)
   {
     if(req.is_proxy) {
       // Reject proxy requests.

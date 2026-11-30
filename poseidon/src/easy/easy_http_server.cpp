@@ -18,7 +18,7 @@ struct Event
     Easy_HTTP_Event type;
     HTTP_Request_Headers req;
     linear_buffer data;
-    bool eot = false;
+    bool connection_close = false;
     HTTP_Status status = http_status_null;
   };
 
@@ -105,7 +105,7 @@ struct Easy_HTTP_Server_Fiber final : Abstract_Fiber
               this->m_callback(session, *this, event.type, move(event.req), move(event.data));
 
               // If the client has offered `Connection: close`, shut it down.
-              if(event.eot)
+              if(event.connection_close)
                 session->tcp_shut_down();
             }
           }
@@ -175,13 +175,14 @@ struct Easy_HTTP_Server_Session final : HTTP_Server_Session
 
     virtual
     void
-    do_on_http_request_finish(HTTP_Request_Headers&& req, linear_buffer&& data, bool eot) override
+    do_on_http_request_finish(HTTP_Request_Headers&& req, linear_buffer&& data,
+          bool connection_close) override
       {
         Event event;
         event.type = easy_http_message;
         event.req = move(req);
         event.data = move(data);
-        event.eot = eot;
+        event.connection_close = connection_close;
         this->do_push_event_common(move(event));
       }
 
@@ -191,7 +192,7 @@ struct Easy_HTTP_Server_Session final : HTTP_Server_Session
       {
         Event event;
         event.req.method = method;
-        event.eot = true;
+        event.connection_close = true;
         event.status = status;
         this->do_push_event_common(move(event));
       }

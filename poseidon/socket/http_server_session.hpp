@@ -44,7 +44,7 @@ class HTTP_Server_Session
     // and ignores upgrade requests.
     virtual
     void
-    do_on_http_request_headers(HTTP_Request_Headers& req, bool eot);
+    do_on_http_request_headers(HTTP_Request_Headers& req, bool connection_close);
 
     // This callback is invoked by the network thread for each fragment of the
     // request content that has been received. As with `TCP_Connection::
@@ -63,11 +63,12 @@ class HTTP_Server_Session
     // This callback is invoked by the network thread at the end of a request
     // message. Arguments have the same semantics with the other callbacks.
     // `data` for GET, HEAD, DELETE and CONNECT methods will always be empty.
-    // `eot` indicates whether the connection should be closed after this
-    // message.
+    // `connection_close` indicates whether the connection should be closed after
+    // this message.
     virtual
     void
-    do_on_http_request_finish(HTTP_Request_Headers&& req, linear_buffer&& data, bool eot)
+    do_on_http_request_finish(HTTP_Request_Headers&& req, linear_buffer&& data,
+          bool connection_close)
       = 0;
 
     // This callback is invoked when an HTTP parser error happens. Why must we
