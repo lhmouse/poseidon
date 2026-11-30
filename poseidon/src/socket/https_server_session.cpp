@@ -58,8 +58,8 @@ do_on_ssl_stream(linear_buffer& data, bool eof)
           return;
         }
 
-        bool fin = this->m_req_parser.should_close_after_content();
-        this->do_on_https_request_headers(req, fin);
+        bool connection_close = this->m_req_parser.should_close_after_content();
+        this->do_on_https_request_headers(req, connection_close);
       }
 
       if(!this->m_req_parser.content_complete()) {
