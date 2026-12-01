@@ -159,7 +159,7 @@ do_sanitizer_finish_switch_fiber()
   {
 #ifdef __SANITIZE_ADDRESS__
     ::__sanitizer_finish_switch_fiber(
-          s_sched_asan_save,
+          ::asteria::exchange(s_sched_asan_save, nullptr),
           &(const_cast<const void*&>(s_sched_outer->uc_stack.ss_sp)),
           &(s_sched_outer->uc_stack.ss_size));
 #endif
