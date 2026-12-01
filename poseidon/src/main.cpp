@@ -267,14 +267,13 @@ do_daemonize_start()
     if(cpid == -1)
       do_exit_printf(exit_system_error, "Could not spawn child process: %m");
     else if(cpid != 0) {
-      // The PARENT shall always wait for the CHILD and forward its exit
-      // status.
+      // The PARENT shall always wait for the CHILD and forward its exit status.
       do_waitpid_and_exit(cpid);
     }
 
-    // The CHILD shall create a new session and become its leader. This
-    // ensures that a later GRANDCHILD will not be a session leader and
-    // will not unintentionally gain a controlling terminal.
+    // The CHILD shall create a new session and become its leader. This ensures
+    // that a later GRANDCHILD will not be a session leader and will not gain a
+    // controlling terminal unintentionally.
     ::setsid();
 
     int pfds[2];
@@ -288,6 +287,9 @@ do_daemonize_start()
     else if(cpid != 0) {
       ::close(pfds[1]);
 
+      // The CHILD shall wait for the detach notification from the GRANDCHILD,
+      // and if one doesn't arrive, which means the GRANDCHILD fails to start,
+      // it should wait for the GRANDCHILD and forward its exit status.
       for(;;) {
         char msg[8];
         ::ssize_t len = ::read(pfds[0], msg, sizeof(msg));
@@ -297,7 +299,7 @@ do_daemonize_start()
         if(!xmemeq(msg, static_cast<size_t>(len), "OK", 2))
           do_waitpid_and_exit(cpid);
         else
-          do_exit_printf(0, "Process %d detached successfully", static_cast<int>(cpid));
+          ::quick_exit(0);
       }
     }
 
@@ -314,6 +316,10 @@ do_daemonize_finish()
   {
     if(!daemon_pipe_wfd)
       return;
+
+    // Print the final message before detaching.
+    POSEIDON_LOG_INFO(("Process $1 has been detached successfully"), ::getpid());
+    logger.synchronize();
 
     // Close standard streams in the GRANDCHILD, as it will be detached from
     // the CHILD. An attempt to write data to these streams shall fail.
@@ -548,7 +554,6 @@ main(int argc, char** argv)
 
     POSEIDON_LOG_INFO(("Startup complete: $1"), PACKAGE_STRING);
     do_daemonize_finish();
-    logger.synchronize();
 
     // Schedule fibers until a stop signal has been received.
     int s1;
