@@ -121,7 +121,6 @@ struct Queued_Fiber
 
 struct Fiber_Comparator
   {
-    // We have to build a minheap here.
     bool
     operator()(const shptr<Queued_Fiber>& lhs, const shptr<Queued_Fiber>& rhs) noexcept
       { return lhs->check_time > rhs->check_time;  }
