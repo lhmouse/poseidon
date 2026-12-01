@@ -288,6 +288,9 @@ foreach src : test_src
   endif
 
   test_exe = executable(src.underscorify(),
+                        build_subdir: 'bin',
+                        implicit_include_directories: false,
+                        include_directories: include_directories('.'),
                         sources: [ src ],
                         dependencies: test_deps,
                         link_with: libposeidon,
