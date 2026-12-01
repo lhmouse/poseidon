@@ -260,7 +260,9 @@ do_daemonize_start()
     //    v               _Exit()             |
     //  waitpid() <------/                    v
     //  _Exit()                             loop ...
-    ::fprintf(stderr, "Daemonizing process %d...\n", static_cast<int>(::getpid()));
+    // --------------------------------------------------
+    //
+    // First fork: Spawn the CHILD process.
     ::pid_t cpid = ::fork();
     if(cpid == -1)
       do_exit_printf(exit_system_error, "Could not spawn child process: %m");
@@ -279,6 +281,7 @@ do_daemonize_start()
     if(::pipe(pfds) != 0)
       do_exit_printf(exit_system_error, "Could not create pipe: %m");
 
+    // Second fork: Spawn the GRANDCHILD process.
     cpid = ::fork();
     if(cpid == -1)
       do_exit_printf(exit_system_error, "Could not spawn grandchild process: %m");
@@ -314,14 +317,13 @@ do_daemonize_finish()
 
     // Close standard streams in the GRANDCHILD, as it will be detached from
     // the CHILD. An attempt to write data to these streams shall fail.
-    int null_fd = ::socket(AF_UNIX, SOCK_STREAM, 0);
-    if(null_fd == -1)
+    unique_posix_fd null_fd(::socket(AF_UNIX, SOCK_STREAM, 0));
+    if(!null_fd)
       do_exit_printf(exit_system_error, "Could not create null socket: %m");
 
     (void)! ::dup2(null_fd, STDIN_FILENO);
     (void)! ::dup2(null_fd, STDOUT_FILENO);
     (void)! ::dup2(null_fd, STDERR_FILENO);
-    ::close(null_fd);
 
     // Notify the parent process. Errors are ignored.
     ::write(daemon_pipe_wfd, "OK", 2);
