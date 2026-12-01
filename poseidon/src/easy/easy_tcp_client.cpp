@@ -34,8 +34,8 @@ struct Event_Queue
 
 struct Session_Table
   {
+    atomic_relaxed<uint64_t> next_serial;
     mutable plain_mutex mutex;
-    uint64_t next_serial = 0;
     ::std::unordered_map<uint64_t, Event_Queue> session_map;
   };
 
@@ -236,14 +236,14 @@ connect(const cow_string& addr, const callback_type& callback)
     if(!this->m_table)
       this->m_table = new_sh<X_Session_Table>();
 
-    // Initiate the connection.
-    plain_mutex::unique_lock lock(this->m_table->mutex);
-
     auto socket = new_sh<Easy_TCP_Client_Socket>(callback,
-                     this->m_table, this->m_table->next_serial ++);
+                     this->m_table, this->m_table->next_serial.xadd(1));
     auto dns_task = new_sh<DNS_Connect_Task>(network_scheduler,
                        socket, cow_string(caddr.host), caddr.port_num);
     auto stream = new_sh<linear_buffer>();
+
+    // Initiate the connection.
+    plain_mutex::unique_lock lock(this->m_table->mutex);
 
     task_scheduler.launch(dns_task);
     auto r = this->m_table->session_map.try_emplace(socket->m_serial);

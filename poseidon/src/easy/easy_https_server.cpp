@@ -34,8 +34,8 @@ struct Event_Queue
 
 struct Session_Table
   {
+    atomic_relaxed<uint64_t> next_serial;
     mutable plain_mutex mutex;
-    uint64_t next_serial = 0;
     ::std::unordered_map<uint64_t, Event_Queue> session_map;
   };
 
@@ -233,11 +233,11 @@ struct Easy_HTTPS_Server_Acceptor final : TCP_Acceptor
         if(!table)
           return nullptr;
 
+        auto session = new_sh<Easy_HTTPS_Server_Session>(move(fd),
+                          this->m_callback, table, table->next_serial.xadd(1));
+
         // We are in the network thread here.
         plain_mutex::unique_lock lock(table->mutex);
-
-        auto session = new_sh<Easy_HTTPS_Server_Session>(move(fd),
-                          this->m_callback, table, table->next_serial ++);
 
         auto r = table->session_map.try_emplace(session->m_serial);
         ASTERIA_ASSERT(r.second);

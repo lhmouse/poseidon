@@ -33,8 +33,8 @@ struct Event_Queue
 
 struct Session_Table
   {
+    atomic_relaxed<uint64_t> next_serial;
     mutable plain_mutex mutex;
-    uint64_t next_serial = 0;
     ::std::unordered_map<uint64_t, Event_Queue> session_map;
   };
 
@@ -116,9 +116,8 @@ struct Easy_HTTPS_Client_Session final : HTTPS_Client_Session
     wkptr<Session_Table> m_wtable;
     uint64_t m_serial;
 
-    Easy_HTTPS_Client_Session(const cow_string& default_host,
-          const Easy_HTTPS_Client::callback_type& callback,
-          const shptr<Session_Table>& table, uint64_t serial)
+    Easy_HTTPS_Client_Session(const Easy_HTTPS_Client::callback_type& callback,
+          const shptr<Session_Table>& table, uint64_t serial, const cow_string& default_host)
       :
         SSL_Socket(network_scheduler), HTTPS_Client_Session(default_host),
         m_callback(callback), m_wtable(table), m_serial(serial)
@@ -229,14 +228,14 @@ connect(const cow_string& addr, const callback_type& callback)
     if(!this->m_table)
       this->m_table = new_sh<X_Session_Table>();
 
-    // Initiate the connection.
-    plain_mutex::unique_lock lock(this->m_table->mutex);
-
-    auto session = new_sh<Easy_HTTPS_Client_Session>(
-                      sformat("$1:$2", caddr.host, caddr.port_num),
-                      callback, this->m_table, this->m_table->next_serial ++);
+    auto session = new_sh<Easy_HTTPS_Client_Session>(callback,
+                      this->m_table, this->m_table->next_serial.xadd(1),
+                      sformat("$1:$2", caddr.host, caddr.port_num));
     auto dns_task = new_sh<DNS_Connect_Task>(network_scheduler,
                        session, cow_string(caddr.host), caddr.port_num);
+
+    // Initiate the connection.
+    plain_mutex::unique_lock lock(this->m_table->mutex);
 
     task_scheduler.launch(dns_task);
     auto r = this->m_table->session_map.try_emplace(session->m_serial);
