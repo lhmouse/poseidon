@@ -255,7 +255,7 @@ foreach src : example_src
   shared_module('poseidon-' + src.replace('.cpp', '').underscorify(),
                 sources: [ src ],
                 link_with: libposeidon,
-                install: true)
+                install: false)
 endforeach
 
 #===========================================================
