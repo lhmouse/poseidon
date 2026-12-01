@@ -70,7 +70,7 @@ do_on_abstract_future_initialize()
         break;
 
       auto base = this->m_data.insert(this->m_data.end(), size_to_reserve, '*');
-      ::ssize_t ior = POSEIDON_SYSCALL_LOOP(::read(fd, &*base, size_to_reserve));
+      ::ssize_t ior = ::read(fd, &*base, size_to_reserve);
       if(ior < 0)
         POSEIDON_THROW((
             "Could not read file `$1`",

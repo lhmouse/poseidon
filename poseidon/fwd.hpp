@@ -36,15 +36,6 @@ extern "C++" void poseidon_module_main();  // see below
 #define POSEIDON_USING(Ts)  \
   template<typename... Ts> using
 
-#define POSEIDON_SYSCALL_LOOP(...)  \
-    __extension__  \
-      ({  \
-        auto wdLAlUiJ = (__VA_ARGS__);  \
-        while(ASTERIA_UNEXPECT(wdLAlUiJ < 0) && (errno == EINTR))  \
-          wdLAlUiJ = (__VA_ARGS__);  \
-        wdLAlUiJ;  \
-      })
-
 namespace poseidon {
 namespace noadl = poseidon;
 namespace fwd {

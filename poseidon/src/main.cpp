@@ -122,8 +122,8 @@ int
 do_exit_printf(int code, const char* fmt = nullptr, ...) noexcept
   {
     // Wait for pending logs to be flushed.
-    ::fflush(nullptr);
     logger.synchronize();
+    ::fflush(nullptr);
 
     if(fmt) {
       // Output the string to standard error.
@@ -221,19 +221,22 @@ do_set_working_directory()
 int
 do_waitpid_and_exit(::pid_t cpid)
   {
-    int wstat;
-    for(;;)
-      if(POSEIDON_SYSCALL_LOOP(::waitpid(cpid, &wstat, 0)) == -1) {
+    for(;;) {
+      int wstat;
+      ::pid_t wpid = ::waitpid(cpid, &wstat, 0);
+      if((wpid < 0) && (errno == EINTR))
+        continue;
+
+      if(wpid < 0)
         do_exit_printf(exit_system_error,
             "Failed to await child process %d: %m", static_cast<int>(cpid));
-      }
-      else if(WIFSIGNALED(wstat)) {
+      else if(WIFSIGNALED(wstat))
         do_exit_printf(128 + WTERMSIG(wstat),
             "Child process %d terminated by signal %d: %s",
             static_cast<int>(cpid), WTERMSIG(wstat), ::strsignal(WTERMSIG(wstat)));
-      }
       else if(WIFEXITED(wstat))
-        ::_Exit(WEXITSTATUS(wstat));
+        ::quick_exit(WEXITSTATUS(wstat));
+    }
   }
 
 ASTERIA_NEVER_INLINE
@@ -281,32 +284,35 @@ do_daemonize_start()
       do_exit_printf(exit_system_error, "Could not spawn grandchild process: %m");
     else if(cpid != 0) {
       ::close(pfds[1]);
-      if(POSEIDON_SYSCALL_LOOP(::read(pfds[0], &(pfds[1]), 1)) <= 0) {
-        // The GRANDCHILD has not exited normally, so wait, and forward
-        // its exit status.
-        do_waitpid_and_exit(cpid);
-      }
 
-      // Detach the GRANDCHILD.
-      ::fprintf(stderr, "Process %d detached successfully\n", static_cast<int>(cpid));
-      ::_Exit(0);
+      for(;;) {
+        char msg[8];
+        ::ssize_t len = ::read(pfds[0], msg, sizeof(msg));
+        if((len < 0) && (errno == EINTR))
+          continue;
+
+        if(!xmemeq(msg, "OK", static_cast<size_t>(len)))
+          do_waitpid_and_exit(cpid);
+        else
+          do_exit_printf(0, "Process %d detached successfully", static_cast<int>(cpid));
+      }
     }
 
     ::close(pfds[0]);
-    pfds[0] = ::socket(AF_UNIX, SOCK_STREAM, 0);
-    if(pfds[0] != -1) {
-      // Close standard streams in the GRANDCHILD, as it will be detached
-      // from the CHILD. An attempt to write data to these streams shall
-      // fail with `EPIPE`. Errors are ignored.
-      (void)! ::dup2(pfds[0], STDIN_FILENO);
-      (void)! ::dup2(pfds[0], STDOUT_FILENO);
-      (void)! ::dup2(pfds[0], STDERR_FILENO);
-      ::shutdown(pfds[0], SHUT_RDWR);
-      ::close(pfds[0]);
-    }
+    daemon_pipe_wfd.reset(pfds[1]);
+
+    // Close standard streams in the GRANDCHILD, as it will be detached from
+    // the CHILD. An attempt to write data to these streams shall fail.
+    int null_fd = ::socket(AF_UNIX, SOCK_STREAM, 0);
+    if(null_fd == -1)
+      do_exit_printf(exit_system_error, "Could not create null socket: %m");
+
+    (void)! ::dup2(null_fd, STDIN_FILENO);
+    (void)! ::dup2(null_fd, STDOUT_FILENO);
+    (void)! ::dup2(null_fd, STDERR_FILENO);
+    ::close(null_fd);
 
     // The GRANDCHILD shall continue execution.
-    daemon_pipe_wfd.reset(pfds[1]);
     return 1;
   }
 
@@ -318,7 +324,7 @@ do_daemonize_finish()
       return;
 
     // Notify the parent process. Errors are ignored.
-    POSEIDON_SYSCALL_LOOP(::write(daemon_pipe_wfd, "OK", 2));
+    ::write(daemon_pipe_wfd, "OK", 2);
     daemon_pipe_wfd.reset();
   }
 
