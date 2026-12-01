@@ -14,19 +14,29 @@
 #### Install dependencies
 
 ```sh
-# For Debian, Ubuntu, Linux Mint:
-# There is usually an outdated version of meson in the system APT source. Do
-# not use it; instead, install the latest one from pip.
-sudo apt-get install ninja-build python3 python3-pip pkgconf g++  \
-        libpcre2-dev libssl-dev zlib1g-dev libedit-dev uuid-dev
-sudo pip3 install meson
+# For Debian, Ubuntu, Linux Mint
+sudo apt-get install -y --no-install-recommends g++ meson ninja-build  \
+      python3 python3-pip pkgconf zlib1g-dev  \
+      lib{unwind,zstd,tirpc,sasl2,ldap,lz4,curl4-openssl,edit,pcre2,fido2}-dev
 ```
 
-#### Build and install submodules
+#### Build and install dependencies
 
 ```sh
 git submodule update --init
-git submodule foreach 'rm -f *.deb && ./makedeb.sh && sudo dpkg -i *.deb'
+
+cd asteria
+./makedeb.sh
+sudo dpkg -i *.deb
+cd ..
+
+cd dep
+./makedeb_hiredis.sh
+./makedeb_llhttp.sh
+./makedeb_mongo-c-driver.sh
+./makedeb_mysql-client.sh
+sudo dpkg -i *.deb
+cd ..
 ```
 
 #### Build Poseidon
@@ -39,7 +49,7 @@ meson compile -Cbuild_debug
 #### Start Poseidon in _build_debug_
 
 ```sh
-LD_LIBRARY_PATH=$(realpath -e build_debug) ./build_debug/poseidon ./etc/poseidon
+./build_debug/poseidon ./etc/poseidon
 ```
 
 # License
