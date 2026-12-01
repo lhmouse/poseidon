@@ -234,15 +234,15 @@ import('pkgconfig').generate(libposeidon,
 #===========================================================
 
 executable('poseidon',
-      build_subdir: 'bin',
-      implicit_include_directories: false,
-      include_directories: include_directories('.'),
-      cpp_pch: 'poseidon/src/xprecompiled.hpp',
-      sources: [ 'poseidon/src/main.cpp' ],
-      dependencies: [ dep_pthread, dep_asteria ],
-      link_with: libposeidon,
-      install_rpath: '$ORIGIN/lib:$ORIGIN/../lib',
-      install: true)
+           build_subdir: 'bin',
+           implicit_include_directories: false,
+           include_directories: include_directories('.'),
+           cpp_pch: 'poseidon/src/xprecompiled.hpp',
+           sources: [ 'poseidon/src/main.cpp' ],
+           dependencies: [ dep_pthread, dep_asteria ],
+           link_with: libposeidon,
+           install_rpath: '$ORIGIN/lib:$ORIGIN/../lib',
+           install: true)
 
 #===========================================================
 # Rules for default configuration files
