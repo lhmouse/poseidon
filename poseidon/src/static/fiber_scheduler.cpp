@@ -133,28 +133,37 @@ struct Fiber_Comparator
     bool
     operator()(steady_time lhs, const shptr<Queued_Fiber>& rhs) noexcept
       { return lhs > rhs->check_time;  }
-  }
-  constexpr s_fiber_comparator;
+  };
 
 thread_local shptr<Queued_Fiber> s_ep;  // current fiber
 thread_local ::ucontext_t s_sched_outer[1];  // yield target
-
 #ifdef __SANITIZE_ADDRESS__
 thread_local void* s_sched_asan_save;
-#  define do_sanitizer_start_switch_fiber()  \
-    ::__sanitizer_start_switch_fiber(  \
-          &(s_sched_asan_save),   \
-          s_ep->sched_inner->uc_link->uc_stack.ss_sp,  \
-          s_ep->sched_inner->uc_link->uc_stack.ss_size)  // no semicolon
-#  define do_sanitizer_finish_switch_fiber()  \
-    ::__sanitizer_finish_switch_fiber(  \
-          s_sched_asan_save,  \
-          &(const_cast<const void*&>(s_sched_outer->uc_stack.ss_sp)),  \
-          &(s_sched_outer->uc_stack.ss_size))  // no semicolon
-#else
-#  define do_sanitizer_start_switch_fiber()
-#  define do_sanitizer_finish_switch_fiber()
 #endif
+
+inline
+void
+do_sanitizer_start_switch_fiber()
+  {
+#ifdef __SANITIZE_ADDRESS__
+    ::__sanitizer_start_switch_fiber(
+          &(s_sched_asan_save),
+          s_ep->sched_inner->uc_link->uc_stack.ss_sp,
+          s_ep->sched_inner->uc_link->uc_stack.ss_size);
+#endif
+  }
+
+inline
+void
+do_sanitizer_finish_switch_fiber()
+  {
+#ifdef __SANITIZE_ADDRESS__
+    ::__sanitizer_finish_switch_fiber(
+          s_sched_asan_save,
+          &(const_cast<const void*&>(s_sched_outer->uc_stack.ss_sp)),
+          &(s_sched_outer->uc_stack.ss_size));
+#endif
+  }
 
 }  // namespace
 
@@ -301,7 +310,7 @@ thread_loop()
 
       if(remake_heap) {
         POSEIDON_LOG_TRACE(("Remaking heap: size = `$1`"), this->m_pq.size());
-        ::std::make_heap(this->m_pq.mut_begin(), this->m_pq.mut_end(), s_fiber_comparator);
+        ::std::make_heap(this->m_pq.mut_begin(), this->m_pq.mut_end(), Fiber_Comparator());
         time_to_wait = this->m_pq.front()->check_time - now;
       }
 
@@ -318,7 +327,7 @@ thread_loop()
       }
     }
 
-    ::std::pop_heap(this->m_pq.mut_begin(), this->m_pq.mut_end(), s_fiber_comparator);
+    ::std::pop_heap(this->m_pq.mut_begin(), this->m_pq.mut_end(), Fiber_Comparator());
     auto ep = this->m_pq.back();
     if(((ep->state == st_pending) && ep->fiber->m_abandoned.load()) || (ep->state == st_terminated)) {
       this->m_pq.pop_back();
@@ -332,7 +341,7 @@ thread_loop()
     steady_time next_check_time = min(ep->check_time + warn_timeout, ep->yield_time + fail_timeout);
     ep->async_time.cmpxchg(ep->check_time, next_check_time);
     ep->check_time = next_check_time;
-    ::std::push_heap(this->m_pq.mut_begin(), this->m_pq.mut_end(), s_fiber_comparator);
+    ::std::push_heap(this->m_pq.mut_begin(), this->m_pq.mut_end(), Fiber_Comparator());
 
     recursive_mutex::unique_lock sched_lock(ep->fiber->m_sched_mutex);
     ep->fiber->m_scheduler = this;
@@ -411,7 +420,7 @@ launch(const shptr<Abstract_Fiber>& fiber)
     // Insert it.
     plain_mutex::unique_lock lock(this->m_pq_mutex);
     this->m_pq.emplace_back(move(ep));
-    ::std::push_heap(this->m_pq.mut_begin(), this->m_pq.mut_end(), s_fiber_comparator);
+    ::std::push_heap(this->m_pq.mut_begin(), this->m_pq.mut_end(), Fiber_Comparator());
   }
 
 }  // namespace poseidon
