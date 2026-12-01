@@ -30,8 +30,7 @@ struct Timer_Comparator
     bool
     operator()(steady_time lhs, const Queued_Timer& rhs) noexcept
       { return lhs > rhs.next;  }
-  }
-  constexpr timer_comparator;
+  };
 
 }  // namespace
 
@@ -62,7 +61,7 @@ thread_loop()
       return;
     }
 
-    ::std::pop_heap(this->m_pq.mut_begin(), this->m_pq.mut_end(), timer_comparator);
+    ::std::pop_heap(this->m_pq.mut_begin(), this->m_pq.mut_end(), Timer_Comparator());
     steady_time next = this->m_pq.back().next;
     auto timer = this->m_pq.back().wtimer.lock();
     if(!timer || timer->m_abandoned.load()) {
@@ -73,7 +72,7 @@ thread_loop()
     else if(this->m_pq.back().period != 0s) {
       // Update the next time point and insert the timer back.
       this->m_pq.mut_back().next += this->m_pq.back().period;
-      ::std::push_heap(this->m_pq.mut_begin(), this->m_pq.mut_end(), timer_comparator);
+      ::std::push_heap(this->m_pq.mut_begin(), this->m_pq.mut_end(), Timer_Comparator());
     }
     else
       this->m_pq.pop_back();
@@ -110,7 +109,7 @@ insert_weak(const shptr<Abstract_Timer>& timer, milliseconds delay, milliseconds
     // Insert the timer.
     plain_mutex::unique_lock lock(this->m_pq_mutex);
     this->m_pq.emplace_back(move(elem));
-    ::std::push_heap(this->m_pq.mut_begin(), this->m_pq.mut_end(), timer_comparator);
+    ::std::push_heap(this->m_pq.mut_begin(), this->m_pq.mut_end(), Timer_Comparator());
     this->m_pq_avail.notify_one();
   }
 
