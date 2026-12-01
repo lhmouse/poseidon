@@ -17,7 +17,7 @@ project('poseidon',
         version: '0.3.alpha',
         license: 'BSD-3-Clause',
         default_options: [ 'cpp_std=c++17', 'warning_level=2' ],
-        meson_version: '>= 1.3.0')
+        meson_version: '>= 1.10.0')
 
 #===========================================================
 # List of files
@@ -209,6 +209,9 @@ install_headers(poseidon_include, preserve_path: true)
 #===========================================================
 
 libposeidon = shared_library('poseidon',
+      build_subdir: 'lib',
+      implicit_include_directories: false,
+      include_directories: include_directories('.'),
       cpp_pch: 'poseidon/src/xprecompiled.hpp',
       sources: [ version_h, poseidon_src ],
       dependencies: [ dep_pthread, dep_asteria, dep_libunwind, dep_openssl,
@@ -231,11 +234,14 @@ import('pkgconfig').generate(libposeidon,
 #===========================================================
 
 executable('poseidon',
-      sources: [ 'poseidon/src/main.cpp' ],
+      build_subdir: 'bin',
+      implicit_include_directories: false,
+      include_directories: include_directories('.'),
       cpp_pch: 'poseidon/src/xprecompiled.hpp',
+      sources: [ 'poseidon/src/main.cpp' ],
       dependencies: [ dep_pthread, dep_asteria ],
       link_with: libposeidon,
-      install_rpath: '$ORIGIN/../lib',
+      install_rpath: '$ORIGIN/lib:$ORIGIN/../lib',
       install: true)
 
 #===========================================================
@@ -253,6 +259,9 @@ install_data(poseidon_etc,
 
 foreach src : example_src
   shared_module('poseidon-' + src.replace('.cpp', '').underscorify(),
+                build_subdir: 'lib',
+                implicit_include_directories: false,
+                include_directories: include_directories('.'),
                 sources: [ src ],
                 link_with: libposeidon,
                 install: false)
