@@ -178,8 +178,7 @@ do_parse_command_line(int argc, char** argv)
 
         default:
           do_exit_printf(exit_invalid_argument,
-              "%s: invalid argument -- '%c'\nTry `%s -h` for help.",
-              argv[0], ::optopt, argv[0]);
+                "Try `%s -h` for help.", argv[0]);
         }
 
     // Check for early exit conditions.
@@ -194,8 +193,7 @@ do_parse_command_line(int argc, char** argv)
       // modules to load.
       if(!abs_path.reset(::realpath(argv[k], nullptr)))
         do_exit_printf(exit_system_error,
-            "%s: invalid path -- '%s': %m",
-            argv[0], argv[k]);
+              "%s: invalid path -- '%s': %m", argv[0], argv[k]);
 
       if(k == ::optind)
         cmdline.cd_here.assign(abs_path.get());
@@ -229,11 +227,11 @@ do_waitpid_and_exit(::pid_t cpid)
 
       if(wpid < 0)
         do_exit_printf(exit_system_error,
-            "Failed to await child process %d: %m", static_cast<int>(cpid));
+              "Failed to await child process %d: %m", static_cast<int>(cpid));
       else if(WIFSIGNALED(wstat))
         do_exit_printf(128 + WTERMSIG(wstat),
-            "Child process %d terminated by signal %d: %s",
-            static_cast<int>(cpid), WTERMSIG(wstat), ::strsignal(WTERMSIG(wstat)));
+              "Child process %d terminated by signal %d: %s",
+              static_cast<int>(cpid), WTERMSIG(wstat), ::strsignal(WTERMSIG(wstat)));
       else if(WIFEXITED(wstat))
         ::quick_exit(WEXITSTATUS(wstat));
     }
