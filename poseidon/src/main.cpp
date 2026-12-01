@@ -291,7 +291,7 @@ do_daemonize_start()
         if((len < 0) && (errno == EINTR))
           continue;
 
-        if(!xmemeq(msg, "OK", static_cast<size_t>(len)))
+        if(!xmemeq(msg, static_cast<size_t>(len), "OK", 2))
           do_waitpid_and_exit(cpid);
         else
           do_exit_printf(0, "Process %d detached successfully", static_cast<int>(cpid));
@@ -300,17 +300,6 @@ do_daemonize_start()
 
     ::close(pfds[0]);
     daemon_pipe_wfd.reset(pfds[1]);
-
-    // Close standard streams in the GRANDCHILD, as it will be detached from
-    // the CHILD. An attempt to write data to these streams shall fail.
-    int null_fd = ::socket(AF_UNIX, SOCK_STREAM, 0);
-    if(null_fd == -1)
-      do_exit_printf(exit_system_error, "Could not create null socket: %m");
-
-    (void)! ::dup2(null_fd, STDIN_FILENO);
-    (void)! ::dup2(null_fd, STDOUT_FILENO);
-    (void)! ::dup2(null_fd, STDERR_FILENO);
-    ::close(null_fd);
 
     // The GRANDCHILD shall continue execution.
     return 1;
@@ -322,6 +311,17 @@ do_daemonize_finish()
   {
     if(!daemon_pipe_wfd)
       return;
+
+    // Close standard streams in the GRANDCHILD, as it will be detached from
+    // the CHILD. An attempt to write data to these streams shall fail.
+    int null_fd = ::socket(AF_UNIX, SOCK_STREAM, 0);
+    if(null_fd == -1)
+      do_exit_printf(exit_system_error, "Could not create null socket: %m");
+
+    (void)! ::dup2(null_fd, STDIN_FILENO);
+    (void)! ::dup2(null_fd, STDOUT_FILENO);
+    (void)! ::dup2(null_fd, STDERR_FILENO);
+    ::close(null_fd);
 
     // Notify the parent process. Errors are ignored.
     ::write(daemon_pipe_wfd, "OK", 2);
