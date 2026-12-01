@@ -16,16 +16,16 @@ class IPv6_Address
 
     struct fields
       {
-        uint16_t addr_h[6];
-        uint8_t addr_l[4];
+        ::std::array<uint16_t, 6> addr_h;
+        ::std::array<uint8_t, 4> addr_l;
         uint16_t port;
       };
 
   private:
     union {
       ::std::array<uint8_t, 16> m_bytes = { };
+      ::std::array<uint64_t, 2> m_quads;
       ::in6_addr m_addr;
-      __m128i m_addr_stor;
     };
     uint16_t m_port = 0;
 
@@ -77,7 +77,7 @@ class IPv6_Address
     IPv6_Address&
     swap(IPv6_Address& other) noexcept
       {
-        ::std::swap(this->m_addr, other.m_addr);
+        this->m_quads.swap(other.m_quads);
         ::std::swap(this->m_port, other.m_port);
         return *this;
       }
@@ -126,9 +126,9 @@ class IPv6_Address
     bool
     equals(const IPv6_Address& other) const noexcept
       {
-        __m128i tval = _mm_load_si128(&(this->m_addr_stor));
-        __m128i oval = _mm_load_si128(&(other.m_addr_stor));
-        int mask_ne = _mm_movemask_epi8(_mm_cmpeq_epi16(tval, oval)) ^ 0xFFFF;
+        __m128i tv = _mm_loadu_si128(reinterpret_cast<const __m128i*>(&(this->m_bytes)));
+        __m128i ov = _mm_loadu_si128(reinterpret_cast<const __m128i*>(&(other.m_bytes)));
+        int mask_ne = _mm_movemask_epi8(_mm_cmpeq_epi16(tv, ov)) ^ 0xFFFF;
         mask_ne |= this->m_port ^ other.m_port;
         return mask_ne == 0;
       }
@@ -147,9 +147,9 @@ class IPv6_Address
     bool
     is_v4mapped() const noexcept
       {
-        __m128i tval = _mm_load_si128(&(this->m_addr_stor));
-        __m128i oval = _mm_setr_epi16(0, 0, 0, 0, 0, -1, 0, 0);
-        int mask_ne = _mm_movemask_epi8(_mm_cmpeq_epi16(tval, oval)) ^ 0xFFFF;
+        __m128i tv = _mm_loadu_si128(reinterpret_cast<const __m128i*>(&(this->m_bytes)));
+        __m128i ov = _mm_setr_epi16(0, 0, 0, 0, 0, -1, 0, 0);
+        int mask_ne = _mm_movemask_epi8(_mm_cmpeq_epi16(tv, ov)) ^ 0xFFFF;
         return (mask_ne & 0x0FFF) == 0;
       }
 
@@ -183,10 +183,10 @@ struct IPv6_Address::hash
     result_type
     operator()(const IPv6_Address& addr) const noexcept
       {
-        __m128i tval = _mm_load_si128(&(addr.m_addr_stor));
-        tval = _mm_hadd_epi32(tval, _mm_bsrli_si128(tval, 8));
-        tval = _mm_hadd_epi32(tval, tval);
-        return static_cast<size_t>(_mm_cvtsi128_si64(tval)) + addr.m_port;
+        __m128i tv = _mm_loadu_si128(reinterpret_cast<const __m128i*>(&(addr.m_bytes)));
+        tv = _mm_hadd_epi32(tv, _mm_bsrli_si128(tv, 8));
+        tv = _mm_hadd_epi32(tv, tv);
+        return static_cast<size_t>(_mm_cvtsi128_si64(tv)) + addr.m_port;
       }
   };
 

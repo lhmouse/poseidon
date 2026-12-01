@@ -24,7 +24,7 @@ class UUID
   private:
     union {
       ::std::array<uint8_t, 16> m_bytes = { };
-      __m128i m_stor;
+      ::std::array<uint64_t, 2> m_quads;
     };
 
   public:
@@ -69,7 +69,7 @@ class UUID
     UUID&
     swap(UUID& other) noexcept
       {
-        ::std::swap(this->m_stor, other.m_stor);
+        this->m_quads.swap(other.m_quads);
         return *this;
       }
 
@@ -143,18 +143,18 @@ class UUID
     bool
     is_nil() const noexcept
       {
-        __m128i tval = _mm_load_si128(&(this->m_stor));
-        __m128i oval = _mm_setzero_si128();
-        return _mm_movemask_epi8(_mm_cmpeq_epi8(tval, oval)) == 0xFFFF;
+        __m128i tv = _mm_loadu_si128(reinterpret_cast<const __m128i*>(&(this->m_bytes)));
+        __m128i ov = _mm_setzero_si128();
+        return _mm_movemask_epi8(_mm_cmpeq_epi8(tv, ov)) == 0xFFFF;
       }
 
     ASTERIA_PURE
     bool
     equals(const UUID& other) const noexcept
       {
-        __m128i tval = _mm_load_si128(&(this->m_stor));
-        __m128i oval = _mm_load_si128(&(other.m_stor));
-        return _mm_movemask_epi8(_mm_cmpeq_epi8(tval, oval)) == 0xFFFF;
+        __m128i tv = _mm_loadu_si128(reinterpret_cast<const __m128i*>(&(this->m_bytes)));
+        __m128i ov = _mm_loadu_si128(reinterpret_cast<const __m128i*>(&(other.m_bytes)));
+        return _mm_movemask_epi8(_mm_cmpeq_epi8(tv, ov)) == 0xFFFF;
       }
 
     ASTERIA_PURE
@@ -173,7 +173,7 @@ class UUID
     size_t
     parse(chars_view str) noexcept;
 
-    // Converts this UUID to its RFC 4112 form. Hexadecimal digits are written in
+    // Converts this UUID to its RFC 4122 form. Hexadecimal digits are written in
     // uppercase. The caller should supply a buffer for 37 characters. A null
     // terminator is always appended. The number of characters that have been written
     // is returned, which is always 36.
@@ -195,10 +195,10 @@ struct UUID::hash
     result_type
     operator()(const UUID& uuid) const noexcept
       {
-        __m128i tval = _mm_load_si128(&(uuid.m_stor));
-        tval = _mm_hadd_epi32(tval, _mm_bsrli_si128(tval, 8));
-        tval = _mm_hadd_epi32(tval, tval);
-        return static_cast<size_t>(_mm_cvtsi128_si64(tval));
+        __m128i tv = _mm_loadu_si128(reinterpret_cast<const __m128i*>(&(uuid.m_bytes)));
+        tv = _mm_hadd_epi32(tv, _mm_bsrli_si128(tv, 8));
+        tv = _mm_hadd_epi32(tv, tv);
+        return static_cast<size_t>(_mm_cvtsi128_si64(tv));
       }
   };
 

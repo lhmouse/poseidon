@@ -93,14 +93,17 @@ int
 UUID::
 compare(const UUID& other) const noexcept
   {
+    __m128i tv = _mm_loadu_si128(reinterpret_cast<const __m128i*>(&(this->m_bytes)));
+    __m128i ov = _mm_loadu_si128(reinterpret_cast<const __m128i*>(&(other.m_bytes)));
+
     __m128i bswap = _mm_setr_epi8(15,14,13,12,11,10,9,8,7,6,5,4,3,2,1,0);
     __m128i shift = _mm_set1_epi8(-128);
-    __m128i tval = _mm_xor_si128(_mm_shuffle_epi8(this->m_stor, bswap), shift);
-    __m128i oval = _mm_xor_si128(_mm_shuffle_epi8(other.m_stor, bswap), shift);
+    tv = _mm_xor_si128(_mm_shuffle_epi8(tv, bswap), shift);
+    ov = _mm_xor_si128(_mm_shuffle_epi8(ov, bswap), shift);
 
-    int gt = _mm_movemask_epi8(_mm_cmpgt_epi8(tval, oval));
-    int lt = _mm_movemask_epi8(_mm_cmpgt_epi8(oval, tval));
-    return gt - lt;
+    int gbe = _mm_movemask_epi8(_mm_cmpgt_epi8(tv, ov));
+    int lbe = _mm_movemask_epi8(_mm_cmpgt_epi8(ov, tv));
+    return gbe - lbe;
   }
 
 size_t
