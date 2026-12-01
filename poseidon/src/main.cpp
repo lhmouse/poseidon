@@ -330,7 +330,7 @@ do_daemonize_finish()
     (void)! ::dup2(null_fd, STDERR_FILENO);
 
     // Notify the parent process. Errors are ignored.
-    ::write(daemon_pipe_wfd, "OK", 2);
+    (void)! ::write(daemon_pipe_wfd, "OK", 2);
     daemon_pipe_wfd.reset();
   }
 
