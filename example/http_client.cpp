@@ -7,7 +7,7 @@
 #include "../poseidon/utils.hpp"
 using namespace ::poseidon;
 
-static constexpr char connect_addr[] = "www.example.org";
+static constexpr char connect_addr[] = "localhost:3806";
 static Easy_HTTP_Client my_client;
 static Easy_Timer my_timer;
 
