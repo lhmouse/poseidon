@@ -9,14 +9,15 @@ namespace poseidon {
 
 enum IP_Address_Class : uint8_t
   {
-    ip_address_unspecified  = 0,  // all zeroes
-    ip_address_reserved     = 1,
-    ip_address_public       = 2,
-    ip_address_loopback     = 3,
-    ip_address_private      = 4,
-    ip_address_link_local   = 5,
-    ip_address_multicast    = 6,
-    ip_address_broadcast    = 7,  // IPv4 only
+    ip_address_unspecified        = 0,  // all zeroes
+    ip_address_reserved           = 1,
+    ip_address_public             = 2,
+    ip_address_loopback           = 3,
+    ip_address_private            = 4,
+    ip_address_link_local         = 5,
+    ip_address_multicast          = 6,
+    ip_address_ipv4_broadcast     = 7,
+    ip_address_local_translation  = 8,
   };
 
 enum Socket_State : uint8_t
