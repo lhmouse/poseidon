@@ -32,7 +32,7 @@ SSL_Socket(unique_posix_fd&& fd, const Network_Scheduler& scheduler)
   }
 
 SSL_Socket::
-SSL_Socket(const Network_Scheduler& scheduler)
+SSL_Socket(const cow_string& host, const Network_Scheduler& scheduler)
   :
     Abstract_Socket(SOCK_STREAM, IPPROTO_TCP)
   {
@@ -47,6 +47,18 @@ SSL_Socket(const Network_Scheduler& scheduler)
           "Could not allocate SSL BIO",
           "[`SSL_set_fd()` failed: $1]"),
           ::ERR_reason_error_string(::ERR_get_error()));
+
+    // Set the hostname with no port. This is necessary for verification of
+    // server certificates by a client socket.
+    Network_Reference addr;
+    size_t len = parse_network_reference(addr, host);
+    if((len != 0) && (addr.host.n >= 1) && (addr.host.n <= 254)) {
+      ::std::array<char, 256> host_cstr;
+      ::memcpy(host_cstr.data(), addr.host.p, addr.host.n);
+      host_cstr[addr.host.n] = 0;
+      ::SSL_set1_host(this->m_ssl, host_cstr.data());
+      ::SSL_set_tlsext_host_name(this->m_ssl, host_cstr.data());
+    }
 
     ::SSL_set_connect_state(this->m_ssl);
   }

@@ -30,7 +30,7 @@ class SSL_Socket
 
     // Creates a socket for outgoing connections, using SSL configuration
     // from `scheduler`. [client-side constructor]
-    explicit SSL_Socket(const Network_Scheduler& scheduler);
+    SSL_Socket(const cow_string& host, const Network_Scheduler& scheduler);
 
   protected:
     // These callbacks implement `Abstract_Socket`.
