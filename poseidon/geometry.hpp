@@ -6,7 +6,7 @@
 
 #include "fwd.hpp"
 #include "details/trigonometry.hpp"
-#include <math.h>
+#include <cmath>
 #include <xmmintrin.h>
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wconversion"
@@ -65,8 +65,8 @@ struct degrees
     float
     sin() const noexcept
       {
-        if(ASTERIA_CONSTANT_P(::sinf(t * 0.0174532925F)))
-          return ::sinf(t * 0.0174532925F);
+        if(ASTERIA_CONSTANT_P(::std::sin(t * 0.0174532925F)))
+          return ::std::sin(t * 0.0174532925F);
         else
           return noadl::do_trig_degrees(t).sin;
       }
@@ -75,8 +75,8 @@ struct degrees
     float
     cos() const noexcept
       {
-        if(ASTERIA_CONSTANT_P(::cosf(t * 0.0174532925F)))
-          return ::cosf(t * 0.0174532925F);
+        if(ASTERIA_CONSTANT_P(::std::cos(t * 0.0174532925F)))
+          return ::std::cos(t * 0.0174532925F);
         else
           return noadl::do_trig_degrees(t).cos;
       }
@@ -85,8 +85,8 @@ struct degrees
     float
     tan() const noexcept
       {
-        if(ASTERIA_CONSTANT_P(::tanf(t * 0.0174532925F)))
-          return ::tanf(t * 0.0174532925F);
+        if(ASTERIA_CONSTANT_P(::std::tan(t * 0.0174532925F)))
+          return ::std::tan(t * 0.0174532925F);
         else
           return noadl::do_trig_degrees(t).tan;
       }
@@ -194,8 +194,8 @@ struct vector2
     float
     magnitude() const noexcept
       {
-        if(ASTERIA_CONSTANT_P(::hypotf(x, y)))
-          return ::hypotf(x, y);
+        if(ASTERIA_CONSTANT_P(::std::hypot(x, y)))
+          return ::std::hypot(x, y);
         else {
           __m128 ps = _mm_castpd_ps(_mm_load_sd(reinterpret_cast<const double*>(this)));
           __m128 r2 = _mm_hadd_ps(_mm_mul_ps(ps, ps), _mm_setzero_ps());
@@ -207,8 +207,8 @@ struct vector2
     degrees
     direction() const noexcept
       {
-        if(ASTERIA_CONSTANT_P(::atan2f(y, x) * 57.2957795F))
-          return degrees(::atan2f(y, x) * 57.2957795F);
+        if(ASTERIA_CONSTANT_P(::std::atan2(y, x) * 57.2957795F))
+          return degrees(::std::atan2(y, x) * 57.2957795F);
         else
           return degrees(noadl::do_arctan_degrees(y, x));
       }
@@ -218,12 +218,12 @@ struct vector2
     unit() const noexcept
       {
         if((y == 0) || (y != y))
-          return vector2(signbit(x) ? -1 : 1, 0);
+          return vector2(::std::signbit(x) ? -1 : 1, 0);
         else if((x == 0) || (x != x))
-          return vector2(0, signbit(y) ? -1 : 1);
+          return vector2(0, ::std::signbit(y) ? -1 : 1);
 
-        if(ASTERIA_CONSTANT_P(::hypotf(x, y)))
-          return vector2(x / ::hypotf(x, y), y / ::hypotf(x, y));
+        if(ASTERIA_CONSTANT_P(::std::hypot(x, y)))
+          return vector2(x / ::std::hypot(x, y), y / ::std::hypot(x, y));
         else {
           __m128 ps = _mm_castpd_ps(_mm_load_sd(reinterpret_cast<const double*>(this)));
           __m128 r2 = _mm_hadd_ps(_mm_mul_ps(ps, ps), _mm_setzero_ps());
@@ -406,12 +406,12 @@ operator*(int lhs, degrees rhs) noexcept
 constexpr
 degrees
 operator*(degrees lhs, float rhs) noexcept
-  { return degrees(::lrintf(lhs.t * rhs));  }
+  { return degrees(::std::lrint(lhs.t * rhs));  }
 
 constexpr
 degrees
 operator*(float lhs, degrees rhs) noexcept
-  { return degrees(::lrintf(lhs * rhs.t));  }
+  { return degrees(::std::lrint(lhs * rhs.t));  }
 
 constexpr
 vector2
