@@ -175,6 +175,7 @@ http_request(HTTP_Request_Headers& req, chars_view data)
 
     tinyfmt_ln fmt;
     req.encode(fmt);
+    fmt.putn(data.p, data.n);
 
     plain_mutex::unique_lock pipeline_lock(this->m_pipeline_mutex);
     this->m_pipeline.putn(reinterpret_cast<const char*>(&(req.method)), sizeof(req.method));
