@@ -1,15 +1,15 @@
 // This file is part of Poseidon.
 // Copyright (C) 2022-2026 LH_Mouse. All wrongs reserved.
 
-#include "../poseidon/src/xprecompiled.hpp"
 #include "../poseidon/easy/easy_udp_server.hpp"
 #include "../poseidon/utils.hpp"
+namespace {
 using namespace ::poseidon;
 
-static constexpr char bind_addr[] = "[::]:3801";
-static Easy_UDP_Server my_server;
+constexpr char bind_addr[] = "[::]:3801";
+Easy_UDP_Server my_server;
 
-static void
+void
 my_server_callback(const shptr<UDP_Socket>& socket, Abstract_Fiber& fiber,
       IPv6_Address&& addr, linear_buffer&& data)
   {
@@ -19,6 +19,8 @@ my_server_callback(const shptr<UDP_Socket>& socket, Abstract_Fiber& fiber,
     socket->udp_send(addr, data);
     data.clear();
   }
+
+}  // namespace
 
 void
 poseidon_module_main()

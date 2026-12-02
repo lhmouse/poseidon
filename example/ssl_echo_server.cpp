@@ -1,15 +1,15 @@
 // This file is part of Poseidon.
 // Copyright (C) 2022-2026 LH_Mouse. All wrongs reserved.
 
-#include "../poseidon/src/xprecompiled.hpp"
 #include "../poseidon/easy/easy_ssl_server.hpp"
 #include "../poseidon/utils.hpp"
+namespace {
 using namespace ::poseidon;
 
-static constexpr char bind_addr[] = "[::]:3803";
-static Easy_SSL_Server my_server;
+constexpr char bind_addr[] = "[::]:3803";
+Easy_SSL_Server my_server;
 
-static void
+void
 my_server_callback(const shptr<SSL_Socket>& socket, Abstract_Fiber& fiber,
       Easy_Stream_Event event, linear_buffer& data, int code)
   {
@@ -38,6 +38,8 @@ my_server_callback(const shptr<SSL_Socket>& socket, Abstract_Fiber& fiber,
         ASTERIA_TERMINATE(("shouldn't happen: event = $1"), event);
       }
   }
+
+}  // namespace
 
 void
 poseidon_module_main()

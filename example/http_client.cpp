@@ -1,17 +1,17 @@
 // This file is part of Poseidon.
 // Copyright (C) 2022-2026 LH_Mouse. All wrongs reserved.
 
-#include "../poseidon/src/xprecompiled.hpp"
 #include "../poseidon/easy/easy_http_client.hpp"
 #include "../poseidon/easy/easy_timer.hpp"
 #include "../poseidon/utils.hpp"
+namespace {
 using namespace ::poseidon;
 
-static constexpr char connect_addr[] = "localhost:3806";
-static Easy_HTTP_Client my_client;
-static Easy_Timer my_timer;
+constexpr char connect_addr[] = "localhost:3806";
+Easy_HTTP_Client my_client;
+Easy_Timer my_timer;
 
-static void
+void
 my_client_callback(const shptr<HTTP_Client_Session>& session, Abstract_Fiber& fiber,
       Easy_HTTP_Event event, HTTP_Response_Headers&& resp, linear_buffer&& data)
   {
@@ -44,7 +44,7 @@ my_client_callback(const shptr<HTTP_Client_Session>& session, Abstract_Fiber& fi
       }
   }
 
-static void
+void
 my_timer_callback(const shptr<Abstract_Timer>& timer,
       Abstract_Fiber& fiber, steady_time now)
   {
@@ -106,6 +106,8 @@ my_timer_callback(const shptr<Abstract_Timer>& timer,
         my_client_session.reset();
       }
   }
+
+}  // namespace
 
 void
 poseidon_module_main()

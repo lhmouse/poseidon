@@ -1,17 +1,17 @@
 // This file is part of Poseidon.
 // Copyright (C) 2022-2026 LH_Mouse. All wrongs reserved.
 
-#include "../poseidon/src/xprecompiled.hpp"
 #include "../poseidon/easy/easy_wss_client.hpp"
 #include "../poseidon/easy/easy_timer.hpp"
 #include "../poseidon/utils.hpp"
+namespace {
 using namespace ::poseidon;
 
-static constexpr char connect_addr[] = "localhost:3807/some/caddr";
-static Easy_WSS_Client my_client;
-static Easy_Timer my_timer;
+constexpr char connect_addr[] = "localhost:3807/some/caddr";
+Easy_WSS_Client my_client;
+Easy_Timer my_timer;
 
-static void
+void
 my_client_callback(const shptr<WSS_Client_Session>& session,
       Abstract_Fiber& fiber, Easy_WS_Event event, linear_buffer&& data)
   {
@@ -45,7 +45,7 @@ my_client_callback(const shptr<WSS_Client_Session>& session,
       }
   }
 
-static void
+void
 my_timer_callback(const shptr<Abstract_Timer>& timer,
       Abstract_Fiber& fiber, steady_time now)
   {
@@ -143,7 +143,7 @@ my_timer_callback(const shptr<Abstract_Timer>& timer,
         }
         break;
 
-      case 5:
+      case 4:
         {
           // HACKS; DO NOT PLAY WITH THESE AT HOME.
           WebSocket_Frame_Header header;
@@ -206,6 +206,8 @@ my_timer_callback(const shptr<Abstract_Timer>& timer,
         my_client_session.reset();
       }
   }
+
+}  // namespace
 
 void
 poseidon_module_main()

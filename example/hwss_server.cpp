@@ -1,15 +1,15 @@
 // This file is part of Poseidon.
 // Copyright (C) 2022-2026 LH_Mouse. All wrongs reserved.
 
-#include "../poseidon/src/xprecompiled.hpp"
 #include "../poseidon/easy/easy_hwss_server.hpp"
 #include "../poseidon/utils.hpp"
+namespace {
 using namespace ::poseidon;
 
-static constexpr char bind_addr[] = "[::]:3807";
-static Easy_HWSS_Server my_server;
+constexpr char bind_addr[] = "[::]:3807";
+Easy_HWSS_Server my_server;
 
-static void
+void
 my_server_callback(const shptr<WSS_Server_Session>& session,
       Abstract_Fiber& fiber, Easy_HWS_Event event, linear_buffer&& data)
   {
@@ -66,6 +66,8 @@ my_server_callback(const shptr<WSS_Server_Session>& session,
         ASTERIA_TERMINATE(("shouldn't happen: event = $1"), event);
       }
   }
+
+}  // namespace
 
 void
 poseidon_module_main()
