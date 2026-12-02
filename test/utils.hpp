@@ -78,7 +78,4 @@ static const auto poseidon_test_terminate = ::std::set_terminate(
       ::_Exit(1);
     });
 
-// Set kill timer.
-static const auto poseidon_test_alarm = ::alarm(30);
-
 #endif
