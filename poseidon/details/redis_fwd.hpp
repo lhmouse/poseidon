@@ -6,24 +6,24 @@
 
 #include "../fwd.hpp"
 #include <hiredis/hiredis.h>
-namespace poseidon {
+namespace poseidon::details_redis {
 
-struct redisContext_deleter
+struct Context_deleter
   {
     void
     operator()(::redisContext* p) const noexcept
       { ::redisFree(p);  }
   };
 
-struct redisReply_deleter
+struct Reply_deleter
   {
     void
     operator()(::redisReply* p) const noexcept
       { ::freeReplyObject(p);  }
   };
 
-using uniptr_redisContext = ::asteria::unique_ptr<::redisContext, redisContext_deleter>;
-using uniptr_redisReply = ::asteria::unique_ptr<::redisReply, redisReply_deleter>;
+using uniptr_context = ::asteria::unique_ptr<::redisContext, Context_deleter>;
+using uniptr_reply = ::asteria::unique_ptr<::redisReply, Reply_deleter>;
 
-}  // namespace poseidon
+}  // namespace poseidon::details_redis
 #endif

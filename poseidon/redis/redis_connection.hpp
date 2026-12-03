@@ -19,8 +19,8 @@ class Redis_Connection
     bool m_connected;
     bool m_reset_clear;
 
-    uniptr_redisContext m_redis;
-    uniptr_redisReply m_reply;
+    details_redis::uniptr_context m_redis;
+    details_redis::uniptr_reply m_reply;
 
   public:
     // Sets connection parameters. This function does not attempt to connect
