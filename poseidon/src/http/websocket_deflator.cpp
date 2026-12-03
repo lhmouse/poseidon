@@ -116,7 +116,7 @@ inflate_message_stream(plain_mutex::unique_lock& lock,
       this->m_inflate.get_buffers(out_ptr, in_ptr);
       this->m_inf_buf.accept(static_cast<size_t>(out_ptr - this->m_inf_buf.mut_end()));
 
-      if(is_none_of(err, { Z_OK, Z_BUF_ERROR }))
+      if(is_none_of(err, { Z_OK, Z_BUF_ERROR, Z_STREAM_END }))
         POSEIDON_THROW((
             "Failed to decompress WebSocket message; zlib error: $1",
             "[`inflate()` returned `$2`]"),
