@@ -51,7 +51,9 @@ class MySQL_Check_Table_Future
     // Gets the MySQL table structure. This field is set by the constructor.
     const MySQL_Table_Structure&
     table() const noexcept
-      { return this->m_table;  }
+      {
+        return this->m_table;
+      }
 
     // Indicates whether the table has been altered after the operation has
     // completed successfully. If `successful()` yields `false`, an exception is

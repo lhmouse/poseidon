@@ -193,24 +193,34 @@ class Mongo_Value
 
     Mongo_Value_Type
     type() const noexcept
-      { return static_cast<Mongo_Value_Type>(this->m_stor.index());  }
+      {
+        return static_cast<Mongo_Value_Type>(this->m_stor.index());
+      }
 
     void
     clear() noexcept
-      { this->m_stor.emplace<nullptr_t>();  }
+      {
+        this->m_stor.emplace<nullptr_t>();
+      }
 
     // Access raw data.
     bool
     is_null() const noexcept
-      { return this->m_stor.index() == mongo_value_null;  }
+      {
+        return this->m_stor.index() == mongo_value_null;
+      }
 
     bool
     is_boolean() const noexcept
-      { return this->m_stor.index() == mongo_value_boolean;  }
+      {
+        return this->m_stor.index() == mongo_value_boolean;
+      }
 
     const bool&
     as_boolean() const
-      { return this->m_stor.as<bool>();  }
+      {
+        return this->m_stor.as<bool>();
+      }
 
     bool&
     open_boolean() noexcept
@@ -223,11 +233,15 @@ class Mongo_Value
 
     bool
     is_integer() const noexcept
-      { return this->m_stor.index() == mongo_value_integer;  }
+      {
+        return this->m_stor.index() == mongo_value_integer;
+      }
 
     const int64_t&
     as_integer() const
-      { return this->m_stor.as<int64_t>();  }
+      {
+        return this->m_stor.as<int64_t>();
+      }
 
     int64_t&
     open_integer() noexcept
@@ -240,11 +254,15 @@ class Mongo_Value
 
     bool
     is_double() const noexcept
-      { return this->m_stor.index() == mongo_value_double;  }
+      {
+        return this->m_stor.index() == mongo_value_double;
+      }
 
     const double&
     as_double() const
-      { return this->m_stor.as<double>();  }
+      {
+        return this->m_stor.as<double>();
+      }
 
     double&
     open_double() noexcept
@@ -257,19 +275,27 @@ class Mongo_Value
 
     bool
     is_utf8() const noexcept
-      { return this->m_stor.index() == mongo_value_utf8;  }
+      {
+        return this->m_stor.index() == mongo_value_utf8;
+      }
 
     const cow_string&
     as_utf8() const
-      { return this->m_stor.as<cow_string>();  }
+      {
+        return this->m_stor.as<cow_string>();
+      }
 
     const char*
     as_utf8_c_str() const
-      { return this->m_stor.as<cow_string>().c_str();  }
+      {
+        return this->m_stor.as<cow_string>().c_str();
+      }
 
     size_t
     as_utf8_length() const
-      { return this->m_stor.as<cow_string>().length();  }
+      {
+        return this->m_stor.as<cow_string>().length();
+      }
 
     cow_string&
     open_utf8() noexcept
@@ -282,19 +308,27 @@ class Mongo_Value
 
     bool
     is_binary() const noexcept
-      { return this->m_stor.index() == mongo_value_binary;  }
+      {
+        return this->m_stor.index() == mongo_value_binary;
+      }
 
     const cow_bstring&
     as_binary() const
-      { return this->m_stor.as<cow_bstring>();  }
+      {
+        return this->m_stor.as<cow_bstring>();
+      }
 
     const uint8_t*
     as_binary_data() const
-      { return this->m_stor.as<cow_bstring>().data();  }
+      {
+        return this->m_stor.as<cow_bstring>().data();
+      }
 
     size_t
     as_binary_size() const
-      { return this->m_stor.as<cow_bstring>().size();  }
+      {
+        return this->m_stor.as<cow_bstring>().size();
+      }
 
     cow_bstring&
     open_binary() noexcept
@@ -307,11 +341,15 @@ class Mongo_Value
 
     bool
     is_array() const noexcept
-      { return this->m_stor.index() == mongo_value_array;  }
+      {
+        return this->m_stor.index() == mongo_value_array;
+      }
 
     const Mongo_Array&
     as_array() const
-      { return this->m_stor.as<Mongo_Array>();  }
+      {
+        return this->m_stor.as<Mongo_Array>();
+      }
 
     Mongo_Array&
     open_array() noexcept
@@ -324,11 +362,15 @@ class Mongo_Value
 
     bool
     is_document() const noexcept
-      { return this->m_stor.index() == mongo_value_document;  }
+      {
+        return this->m_stor.index() == mongo_value_document;
+      }
 
     const Mongo_Document&
     as_document() const
-      { return this->m_stor.as<Mongo_Document>();  }
+      {
+        return this->m_stor.as<Mongo_Document>();
+      }
 
     Mongo_Document&
     open_document() noexcept
@@ -341,11 +383,15 @@ class Mongo_Value
 
     bool
     is_oid() const noexcept
-      { return this->m_stor.index() == mongo_value_oid;  }
+      {
+        return this->m_stor.index() == mongo_value_oid;
+      }
 
     const ::bson_oid_t&
     as_oid() const
-      { return this->m_stor.as<::bson_oid_t>();  }
+      {
+        return this->m_stor.as<::bson_oid_t>();
+      }
 
     ::bson_oid_t&
     open_oid() noexcept
@@ -358,15 +404,21 @@ class Mongo_Value
 
     bool
     is_datetime() const noexcept
-      { return this->m_stor.index() == mongo_value_datetime;  }
+      {
+        return this->m_stor.index() == mongo_value_datetime;
+      }
 
     const DateTime&
     as_datetime() const
-      { return this->m_stor.as<DateTime>();  }
+      {
+        return this->m_stor.as<DateTime>();
+      }
 
     system_time
     as_system_time() const
-      { return this->m_stor.as<DateTime>().as_system_time();  }
+      {
+        return this->m_stor.as<DateTime>().as_system_time();
+      }
 
     DateTime&
     open_datetime() noexcept
@@ -389,12 +441,16 @@ class Mongo_Value
 inline
 void
 swap(Mongo_Value& lhs, Mongo_Value& rhs) noexcept
-  { lhs.swap(rhs);  }
+  {
+    lhs.swap(rhs);
+  }
 
 inline
 tinyfmt&
 operator<<(tinyfmt& fmt, const Mongo_Value& value)
-  { return value.print_to(fmt);  }
+  {
+    return value.print_to(fmt);
+  }
 
 }  // namespace poseidon
 extern template class POSEIDON_MONGO_VALUE_VARIANT_TYPE_;

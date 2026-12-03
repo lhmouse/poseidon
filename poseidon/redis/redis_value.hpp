@@ -106,24 +106,34 @@ class Redis_Value
 
     Redis_Value_Type
     type() const noexcept
-      { return static_cast<Redis_Value_Type>(this->m_stor.index());  }
+      {
+        return static_cast<Redis_Value_Type>(this->m_stor.index());
+      }
 
     void
     clear() noexcept
-      { this->m_stor.emplace<nullptr_t>();  }
+      {
+        this->m_stor.emplace<nullptr_t>();
+      }
 
     // Access raw data.
     bool
     is_nil() const noexcept
-      { return this->m_stor.index() == redis_value_nil;  }
+      {
+        return this->m_stor.index() == redis_value_nil;
+      }
 
     bool
     is_integer() const noexcept
-      { return this->m_stor.index() == redis_value_integer;  }
+      {
+        return this->m_stor.index() == redis_value_integer;
+      }
 
     const int64_t&
     as_integer() const
-      { return this->m_stor.as<int64_t>();  }
+      {
+        return this->m_stor.as<int64_t>();
+      }
 
     int64_t&
     open_integer() noexcept
@@ -136,19 +146,27 @@ class Redis_Value
 
     bool
     is_string() const noexcept
-      { return this->m_stor.index() == redis_value_string;  }
+      {
+        return this->m_stor.index() == redis_value_string;
+      }
 
     const cow_string&
     as_string() const
-      { return this->m_stor.as<cow_string>();  }
+      {
+        return this->m_stor.as<cow_string>();
+      }
 
     const char*
     as_string_c_str() const
-      { return this->m_stor.as<cow_string>().c_str();  }
+      {
+        return this->m_stor.as<cow_string>().c_str();
+      }
 
     size_t
     as_string_length() const
-      { return this->m_stor.as<cow_string>().length();  }
+      {
+        return this->m_stor.as<cow_string>().length();
+      }
 
     cow_string&
     open_string() noexcept
@@ -161,11 +179,15 @@ class Redis_Value
 
     bool
     is_array() const noexcept
-      { return this->m_stor.index() == redis_value_array;  }
+      {
+        return this->m_stor.index() == redis_value_array;
+      }
 
     const Redis_Array&
     as_array() const
-      { return this->m_stor.as<Redis_Array>();  }
+      {
+        return this->m_stor.as<Redis_Array>();
+      }
 
     Redis_Array&
     open_array() noexcept
@@ -188,12 +210,16 @@ class Redis_Value
 inline
 void
 swap(Redis_Value& lhs, Redis_Value& rhs) noexcept
-  { lhs.swap(rhs);  }
+  {
+    lhs.swap(rhs);
+  }
 
 inline
 tinyfmt&
 operator<<(tinyfmt& fmt, const Redis_Value& value)
-  { return value.print_to(fmt);  }
+  {
+    return value.print_to(fmt);
+  }
 
 }  // namespace poseidon
 extern template class POSEIDON_REDIS_VALUE_VARIANT_TYPE_;

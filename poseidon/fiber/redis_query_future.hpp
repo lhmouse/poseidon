@@ -52,7 +52,9 @@ class Redis_Query_Future
     // Gets the command to execute. This field is set by the constructor.
     const cow_vector<cow_string>&
     cmd() const noexcept
-      { return this->m_cmd;  }
+      {
+        return this->m_cmd;
+      }
 
     // Gets the result status after the operation has completed successfully.
     // If `successful()` yields `false`, an exception is thrown, and there is

@@ -30,7 +30,9 @@ class Appointment
     // is empty, -1 is returned.
     int
     index() const noexcept
-      { return this->m_index;  }
+      {
+        return this->m_index;
+      }
 
     // Locks the file that is denoted by `path`. If the file can't be locked,
     // an exception is thrown, and no file is locked.

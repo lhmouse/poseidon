@@ -51,7 +51,9 @@ class Redis_Scan_and_Get_Future
     // Gets the scan pattern. This field is set by the constructor.
     const cow_string&
     pattern() const noexcept
-      { return this->m_pattern;  }
+      {
+        return this->m_pattern;
+      }
 
     // Gets the result key-value pairs after the operation has completed
     // successfully. If `successful()` yields `false`, an exception is thrown,

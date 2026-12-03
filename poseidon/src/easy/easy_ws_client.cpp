@@ -47,7 +47,8 @@ struct Easy_WS_Client_Fiber final : Abstract_Fiber
           const shptr<Session_Table>& table, uint64_t serial)
       :
         m_callback(callback), m_wtable(table), m_serial(serial)
-      { }
+      {
+      }
 
     virtual
     void
@@ -122,7 +123,8 @@ struct Easy_WS_Client_Session final : WS_Client_Session
         TCP_Socket(), HTTP_Client_Session(host), WS_Client_Session(path, query),
         m_callback(callback), m_wtable(table), m_serial(serial), m_path(path),
         m_query(query)
-      { }
+      {
+      }
 
     void
     do_push_event_common(Event&& event)

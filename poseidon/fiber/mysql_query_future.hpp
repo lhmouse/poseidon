@@ -57,13 +57,17 @@ class MySQL_Query_Future
     // Gets the statement to execute. This field is set by the constructor.
     const cow_string&
     stmt() const noexcept
-      { return this->m_stmt;  }
+      {
+        return this->m_stmt;
+      }
 
     // Gets the arguments for the statement to execute. This field is set by
     // the constructor.
     const cow_vector<MySQL_Value>&
     stmt_args() const noexcept
-      { return this->m_stmt_args;  }
+      {
+        return this->m_stmt_args;
+      }
 
     // Gets the number of warnings of the last operation. This can indicate
     // whether an INSERT IGNORE operation fails due to a key conflict. If

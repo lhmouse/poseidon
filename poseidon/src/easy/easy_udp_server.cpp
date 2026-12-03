@@ -37,7 +37,8 @@ struct Easy_UDP_Server_Fiber final : Abstract_Fiber
           const shptr<Packet_Queue>& queue)
       :
         m_callback(callback), m_wqueue(queue)
-      { }
+      {
+      }
 
     virtual
     void
@@ -90,7 +91,8 @@ struct Easy_UDP_Server_Socket final : UDP_Socket
       :
         UDP_Socket(addr),
         m_callback(callback), m_wqueue(queue)
-      { }
+      {
+      }
 
     virtual
     void

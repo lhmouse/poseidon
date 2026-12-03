@@ -19,7 +19,8 @@ class HTTP_Method
     constexpr HTTP_Method(HTTP_Method_Number number = http_method_null) noexcept
       :
         m_number(number)
-      { }
+      {
+      }
 
     HTTP_Method&
     operator=(HTTP_Method_Number number) & noexcept
@@ -45,7 +46,9 @@ class HTTP_Method
     constexpr
     uint64_t
     as_number() const noexcept
-      { return this->m_number;  }
+      {
+        return this->m_number;
+      }
 
     // Tries parsing a method string and returns the number of characters that
     // have been parsed successfully.
@@ -68,42 +71,58 @@ class HTTP_Method
 inline
 void
 swap(HTTP_Method& lhs, HTTP_Method& rhs) noexcept
-  { lhs.swap(rhs);  }
+  {
+    lhs.swap(rhs);
+  }
 
 inline
 tinyfmt&
 operator<<(tinyfmt& fmt, const HTTP_Method& value)
-  { return value.print_to(fmt);  }
+  {
+    return value.print_to(fmt);
+  }
 
 inline
 bool
 operator==(const HTTP_Method& lhs, const HTTP_Method& rhs) noexcept
-  { return lhs.as_number() == rhs.as_number();  }
+  {
+    return lhs.as_number() == rhs.as_number();
+  }
 
 inline
 bool
 operator==(const HTTP_Method& lhs, HTTP_Method_Number rhs) noexcept
-  { return lhs.as_number() == rhs;  }
+  {
+    return lhs.as_number() == rhs;
+  }
 
 inline
 bool
 operator==(HTTP_Method_Number lhs, const HTTP_Method& rhs) noexcept
-  { return lhs == rhs.as_number();  }
+  {
+    return lhs == rhs.as_number();
+  }
 
 inline
 bool
 operator!=(const HTTP_Method& lhs, const HTTP_Method& rhs) noexcept
-  { return lhs.as_number() != rhs.as_number();  }
+  {
+    return lhs.as_number() != rhs.as_number();
+  }
 
 inline
 bool
 operator!=(const HTTP_Method& lhs, HTTP_Method_Number rhs) noexcept
-  { return lhs.as_number() != rhs;  }
+  {
+    return lhs.as_number() != rhs;
+  }
 
 inline
 bool
 operator!=(HTTP_Method_Number lhs, const HTTP_Method& rhs) noexcept
-  { return lhs != rhs.as_number();  }
+  {
+    return lhs != rhs.as_number();
+  }
 
 }  // namespace poseidon
 #endif

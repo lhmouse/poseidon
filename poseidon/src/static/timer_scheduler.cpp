@@ -20,15 +20,21 @@ struct Timer_Comparator
   {
     bool
     operator()(const Queued_Timer& lhs, const Queued_Timer& rhs) noexcept
-      { return lhs.next > rhs.next;  }
+      {
+        return lhs.next > rhs.next;
+      }
 
     bool
     operator()(const Queued_Timer& lhs, steady_time rhs) noexcept
-      { return lhs.next > rhs;  }
+      {
+        return lhs.next > rhs;
+      }
 
     bool
     operator()(steady_time lhs, const Queued_Timer& rhs) noexcept
-      { return lhs > rhs.next;  }
+      {
+        return lhs > rhs.next;
+      }
   };
 
 }  // namespace

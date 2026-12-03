@@ -37,7 +37,8 @@ struct Easy_Timer_Fiber final : Abstract_Fiber
           const shptr<Event_Queue>& queue)
       :
         m_callback(callback), m_wqueue(queue)
-      { }
+      {
+      }
 
     virtual
     void
@@ -90,7 +91,8 @@ struct Easy_Timer_Timer final : Abstract_Timer
           const shptr<Event_Queue>& queue)
       :
         m_callback(callback), m_wqueue(queue)
-      { }
+      {
+      }
 
     virtual
     void

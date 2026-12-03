@@ -59,12 +59,16 @@ class Abstract_Future
     // Checks whether initialization has completed.
     bool
     initialized() const noexcept
-      { return this->m_init.load();  }
+      {
+        return this->m_init.load();
+      }
 
     // Checks whether initialization has completed without an exception.
     bool
     successful() const noexcept
-      { return this->m_init.load() && !this->m_init_except;  }
+      {
+        return this->m_init.load() && !this->m_init_except;
+      }
 
     // Checks whether this future has been initialized. If an exception has been
     // caught and saved, it is rethrown.

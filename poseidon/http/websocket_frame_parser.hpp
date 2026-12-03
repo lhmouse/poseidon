@@ -70,47 +70,67 @@ class WebSocket_Frame_Parser
     // Get configuration values.
     int
     default_compression_level() const noexcept
-      { return this->m_default_compression_level;  }
+      {
+        return this->m_default_compression_level;
+      }
 
     uint32_t
     max_message_length() const noexcept
-      { return this->m_max_message_length;  }
+      {
+        return this->m_max_message_length;
+      }
 
     // Has an error occurred?
     bool
     error() const noexcept
-      { return this->m_wsf == wsf_error;  }
+      {
+        return this->m_wsf == wsf_error;
+      }
 
     const char*
     description() const noexcept
-      { return this->m_error_desc ? this->m_error_desc : "success";  }
+      {
+        return this->m_error_desc ? this->m_error_desc : "success";
+      }
 
     // Get the operating mode.
     bool
     is_client_mode() const noexcept
-      { return this->m_wshs == wshs_c_accepted;  }
+      {
+        return this->m_wshs == wshs_c_accepted;
+      }
 
     bool
     is_server_mode() const noexcept
-      { return this->m_wshs == wshs_s_accepted;  }
+      {
+        return this->m_wshs == wshs_s_accepted;
+      }
 
     // Get parameters of the per-message compression extension (PMCE). If PMCE
     // is not active, these functions return zero.
     int
     pmce_compression_level() const noexcept
-      { return this->m_pmce_compression_level_m2 + 2;  }
+      {
+        return this->m_pmce_compression_level_m2 + 2;
+      }
 
     bool
     pmce_sender_no_context_takeover() const noexcept
-      { return this->m_pmce_sender_no_context_takeover;  }
+      {
+        return this->m_pmce_sender_no_context_takeover;
+      }
 
     uint8_t
     pmce_sender_window_bits() const noexcept
-      { return this->m_pmce_sender_window_bits;  }
+      {
+        return this->m_pmce_sender_window_bits;
+      }
 
     uint8_t
     pmce_receiver_window_bits() const noexcept
-      { return this->m_pmce_receiver_window_bits;  }
+      {
+        return this->m_pmce_receiver_window_bits;
+      }
 
     // Clears all fields. This function shall not be called unless the parser is
     // to be reused for another stream.
@@ -157,15 +177,21 @@ class WebSocket_Frame_Parser
     // Get the parsed frame header.
     bool
     frame_header_complete() const noexcept
-      { return this->m_wsf >= wsf_header_done;  }
+      {
+        return this->m_wsf >= wsf_header_done;
+      }
 
     const WebSocket_Frame_Header&
     frame_header() const noexcept
-      { return this->m_frm_header;  }
+      {
+        return this->m_frm_header;
+      }
 
     WebSocket_Frame_Header&
     mut_frame_header() noexcept
-      { return this->m_frm_header;  }
+      {
+        return this->m_frm_header;
+      }
 
     // Parses the payload of a frame. `data` may be consumed partially, and must
     // be preserved between calls. If `frame_payload_complete()` returns `true`
@@ -177,15 +203,21 @@ class WebSocket_Frame_Parser
     // contains unmasked data.
     bool
     frame_payload_complete() const noexcept
-      { return this->m_wsf >= wsf_payload_done;  }
+      {
+        return this->m_wsf >= wsf_payload_done;
+      }
 
     const linear_buffer&
     frame_payload() const noexcept
-      { return this->m_frm_payload;  }
+      {
+        return this->m_frm_payload;
+      }
 
     linear_buffer&
     mut_frame_payload() noexcept
-      { return this->m_frm_payload;  }
+      {
+        return this->m_frm_payload;
+      }
 
     // Get header bits of the current (maybe fragmented) data message, which can
     // be `1` for a text message or `2` for a binary message. If this function is
@@ -194,23 +226,33 @@ class WebSocket_Frame_Parser
     // returned.
     bool
     message_fin() const noexcept
-      { return this->m_fin;  }
+      {
+        return this->m_fin;
+      }
 
     bool
     message_rsv1() const noexcept
-      { return this->m_rsv1;  }
+      {
+        return this->m_rsv1;
+      }
 
     bool
     message_rsv2() const noexcept
-      { return this->m_rsv2;  }
+      {
+        return this->m_rsv2;
+      }
 
     bool
     message_rsv3() const noexcept
-      { return this->m_rsv3;  }
+      {
+        return this->m_rsv3;
+      }
 
     uint8_t
     message_opcode() const noexcept
-      { return this->m_opcode;  }
+      {
+        return this->m_opcode;
+      }
 
     // Clears the current complete frame, so the parser can start the next one.
     void

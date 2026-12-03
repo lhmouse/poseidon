@@ -32,7 +32,9 @@ class HTTP_Server_Session
     // Checks whether the protocol has changed.
     bool
     do_has_upgraded() const noexcept
-      { return this->m_upgrade_ack.load();  }
+      {
+        return this->m_upgrade_ack.load();
+      }
 
     // This callback is invoked by the network thread after all headers of a
     // request have been received, just before the content of it. This callback

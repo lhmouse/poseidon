@@ -37,7 +37,9 @@ class MySQL_Connection
     // Gets the URI from the constructor.
     const cow_string&
     service_uri() const noexcept
-      { return this->m_service_uri;  }
+      {
+        return this->m_service_uri;
+      }
 
     // Resets the connection so it can be reused by another thread. This is a
     // blocking functions. DO NOT ATTEMPT TO REUSE THE CONNECTION IF THIS

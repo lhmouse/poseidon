@@ -40,12 +40,16 @@ class Config_File
     // If no file has been loaded, an empty string is returned.
     cow_string
     path() const noexcept
-      { return this->m_path;  }
+      {
+        return this->m_path;
+      }
 
     // Gets the root object.
     ::asteria::V_object
     root() const noexcept
-      { return this->m_root;  }
+      {
+        return this->m_root;
+      }
 
     // Clears existent data.
     void
@@ -120,7 +124,9 @@ class Config_File
 inline
 void
 swap(Config_File& lhs, Config_File& rhs) noexcept
-  { lhs.swap(rhs);  }
+  {
+    lhs.swap(rhs);
+  }
 
 }  // namespace poseidon
 #endif

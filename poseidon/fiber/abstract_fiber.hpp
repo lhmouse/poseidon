@@ -42,7 +42,9 @@ class Abstract_Fiber
     // operation cannot be undone.
     void
     abandon() noexcept
-      { this->m_abandoned.store(true);  }
+      {
+        this->m_abandoned.store(true);
+      }
 
     // Suspends execution of the current fiber. If `futr_opt` is not null, it
     // is suspended until `*futr_opt` becomes ready.

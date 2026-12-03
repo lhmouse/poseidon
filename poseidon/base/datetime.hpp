@@ -19,7 +19,8 @@ class DateTime
     constexpr DateTime(system_time tp) noexcept
       :
         m_tp(tp)
-      { }
+      {
+      }
 
     DateTime&
     operator=(system_time tp) & noexcept
@@ -44,11 +45,15 @@ class DateTime
     constexpr
     system_time
     as_system_time() const noexcept
-      { return this->m_tp;  }
+      {
+        return this->m_tp;
+      }
 
     void
     set_system_time(system_time tp) noexcept
-      { this->m_tp = tp;  }
+      {
+        this->m_tp = tp;
+      }
 
     // Tries parsing an HTTP date/time in the formal RFC 1123 format. An example
     // is `Sun, 06 Nov 1994 08:49:37 GMT`. This function returns the number of
@@ -139,42 +144,58 @@ class DateTime
 constexpr
 bool
 operator==(const DateTime& lhs, const DateTime& rhs) noexcept
-  { return lhs.as_system_time() == rhs.as_system_time();  }
+  {
+    return lhs.as_system_time() == rhs.as_system_time();
+  }
 
 constexpr
 bool
 operator!=(const DateTime& lhs, const DateTime& rhs) noexcept
-  { return lhs.as_system_time() != rhs.as_system_time();  }
+  {
+    return lhs.as_system_time() != rhs.as_system_time();
+  }
 
 constexpr
 bool
 operator<(const DateTime& lhs, const DateTime& rhs) noexcept
-  { return lhs.as_system_time() < rhs.as_system_time();  }
+  {
+    return lhs.as_system_time() < rhs.as_system_time();
+  }
 
 constexpr
 bool
 operator>(const DateTime& lhs, const DateTime& rhs) noexcept
-  { return lhs.as_system_time() > rhs.as_system_time();  }
+  {
+    return lhs.as_system_time() > rhs.as_system_time();
+  }
 
 constexpr
 bool
 operator<=(const DateTime& lhs, const DateTime& rhs) noexcept
-  { return lhs.as_system_time() <= rhs.as_system_time();  }
+  {
+    return lhs.as_system_time() <= rhs.as_system_time();
+  }
 
 constexpr
 bool
 operator>=(const DateTime& lhs, const DateTime& rhs) noexcept
-  { return lhs.as_system_time() >= rhs.as_system_time();  }
+  {
+    return lhs.as_system_time() >= rhs.as_system_time();
+  }
 
 inline
 void
 swap(DateTime& lhs, DateTime& rhs) noexcept
-  { lhs.swap(rhs);  }
+  {
+    lhs.swap(rhs);
+  }
 
 inline
 tinyfmt&
 operator<<(tinyfmt& fmt, const DateTime& ts)
-  { return ts.print_to(fmt);  }
+  {
+    return ts.print_to(fmt);
+  }
 
 }  // namespace poseidon
 #endif

@@ -36,7 +36,9 @@ class HTTP_Client_Session
     // Checks whether the protocol has changed.
     bool
     do_has_upgraded() const noexcept
-      { return this->m_upgrade_ack.load();  }
+      {
+        return this->m_upgrade_ack.load();
+      }
 
     // This callback is invoked by the network thread after all headers of a
     // response have been received, just before the content of it. This callback
@@ -83,7 +85,9 @@ class HTTP_Client_Session
     // string is used. This is required by HTTP/1.1.
     const cow_string&
     http_default_host() const noexcept
-      { return this->m_default_host;  }
+      {
+        return this->m_default_host;
+      }
 
     // Sends a simple request, possibly with the complete content. Callers should
     // not supply `Content-Length` or `Transfer-Encoding` headers, as they

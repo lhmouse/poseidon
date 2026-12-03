@@ -46,7 +46,9 @@ class Abstract_Socket
     // classes.
     int
     do_socket_fd() const noexcept
-      { return this->m_fd.get();  }
+      {
+        return this->m_fd.get();
+      }
 
     bool
     do_socket_test_change(Socket_State from, Socket_State to) noexcept
@@ -94,12 +96,16 @@ class Abstract_Socket
     // Get the file descriptor.
     int
     fd() noexcept
-      { return this->m_fd.get();  }
+      {
+        return this->m_fd.get();
+      }
 
     // Get the connection state.
     Socket_State
     socket_state() const noexcept
-      { return this->m_state.load();  }
+      {
+        return this->m_state.load();
+      }
 
     // Get the local or bound address of this socket. In case of errors,
     // `ipv6_invalid` is returned. The result is cached and will not reflect

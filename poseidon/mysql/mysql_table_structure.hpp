@@ -47,7 +47,9 @@ struct MySQL_Table_Structure
 inline
 void
 swap(MySQL_Table_Structure& lhs, MySQL_Table_Structure& rhs) noexcept
-  { lhs.swap(rhs);  }
+  {
+    lhs.swap(rhs);
+  }
 
 }  // namespace poseidon
 #endif

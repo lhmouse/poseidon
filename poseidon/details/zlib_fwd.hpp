@@ -65,11 +65,15 @@ class scoped_Deflate
 
     operator
     ::z_stream*() const noexcept
-      { return this->m_strm;  }
+      {
+        return this->m_strm;
+      }
 
     const char*
     msg() const noexcept
-      { return this->m_strm->msg ? this->m_strm->msg : "no error";  }
+      {
+        return this->m_strm->msg ? this->m_strm->msg : "no error";
+      }
 
     void
     get_buffers(char*& ocur, const char*& icur) noexcept
@@ -131,11 +135,15 @@ class scoped_Inflate
 
     operator
     ::z_stream*() const noexcept
-      { return this->m_strm;  }
+      {
+        return this->m_strm;
+      }
 
     const char*
     msg() const noexcept
-      { return this->m_strm->msg ? this->m_strm->msg : "no error";  }
+      {
+        return this->m_strm->msg ? this->m_strm->msg : "no error";
+      }
 
     void
     get_buffers(char*& ocur, const char*& icur) noexcept

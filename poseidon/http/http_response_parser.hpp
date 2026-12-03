@@ -45,20 +45,28 @@ class HTTP_Response_Parser
     // Get configuration values.
     int
     default_compression_level() const noexcept
-      { return this->m_default_compression_level;  }
+      {
+        return this->m_default_compression_level;
+      }
 
     uint32_t
     max_header_length() const noexcept
-      { return this->m_max_header_length;  }
+      {
+        return this->m_max_header_length;
+      }
 
     uint32_t
     max_content_length() const noexcept
-      { return this->m_max_content_length;  }
+      {
+        return this->m_max_content_length;
+      }
 
     // Has an error occurred?
     bool
     error() const noexcept
-      { return this->m_llhttp_parser.error != HPE_OK;  }
+      {
+        return this->m_llhttp_parser.error != HPE_OK;
+      }
 
     // Clears the current complete message, so the parser can start the next one.
     void
@@ -83,19 +91,27 @@ class HTTP_Response_Parser
     // Get the parsed headers.
     bool
     should_close_after_content() const noexcept
-      { return this->m_close_after_content;  }
+      {
+        return this->m_close_after_content;
+      }
 
     bool
     headers_complete() const noexcept
-      { return this->m_hresp >= hresp_headers_done;  }
+      {
+        return this->m_hresp >= hresp_headers_done;
+      }
 
     const HTTP_Response_Headers&
     headers() const noexcept
-      { return this->m_headers;  }
+      {
+        return this->m_headers;
+      }
 
     HTTP_Response_Headers&
     mut_headers() noexcept
-      { return this->m_headers;  }
+      {
+        return this->m_headers;
+      }
 
     // Parses the content of an HTTP response from a stream. `data` may be consumed
     // partially, and must be preserved between calls. If `content_complete()`
@@ -106,15 +122,21 @@ class HTTP_Response_Parser
     // Get the parsed content.
     bool
     content_complete() const noexcept
-      { return this->m_hresp >= hresp_content_done;  }
+      {
+        return this->m_hresp >= hresp_content_done;
+      }
 
     const linear_buffer&
     content() const noexcept
-      { return this->m_content;  }
+      {
+        return this->m_content;
+      }
 
     linear_buffer&
     mut_content() noexcept
-      { return this->m_content;  }
+      {
+        return this->m_content;
+      }
   };
 
 }  // namespace poseidon

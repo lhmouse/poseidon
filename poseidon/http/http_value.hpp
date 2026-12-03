@@ -215,7 +215,9 @@ class HTTP_Value
     // Access individual fields. These are always synchronized.
     bool
     is_null() const noexcept
-      { return !(this->m_vm & vm_str_valid);  }
+      {
+        return !(this->m_vm & vm_str_valid);
+      }
 
     const cow_string&
     as_string() const noexcept
@@ -223,39 +225,57 @@ class HTTP_Value
 
     const char*
     as_string_c_str() const noexcept
-      { return this->m_str.c_str();  }
+      {
+        return this->m_str.c_str();
+      }
 
     size_t
     as_string_length() const noexcept
-      { return this->m_str.length();  }
+      {
+        return this->m_str.length();
+      }
 
     bool
     is_integer() const noexcept
-      { return this->m_vm & vm_int_valid;  }
+      {
+        return this->m_vm & vm_int_valid;
+      }
 
     int64_t
     as_integer() const noexcept
-      { return this->m_int;  }
+      {
+        return this->m_int;
+      }
 
     bool
     is_double() const noexcept
-      { return this->m_vm & vm_dbl_valid;  }
+      {
+        return this->m_vm & vm_dbl_valid;
+      }
 
     double
     as_double() const noexcept
-      { return this->m_dbl;  }
+      {
+        return this->m_dbl;
+      }
 
     bool
     is_datetime() const noexcept
-      { return this->m_vm & vm_dt_valid;  }
+      {
+        return this->m_vm & vm_dt_valid;
+      }
 
     const DateTime&
     as_datetime() const noexcept
-      { return this->m_dt;  }
+      {
+        return this->m_dt;
+      }
 
     system_time
     as_system_time() const noexcept
-      { return this->m_dt.as_system_time();  }
+      {
+        return this->m_dt.as_system_time();
+      }
 
     // Sets raw data.
     void
@@ -319,12 +339,16 @@ class HTTP_Value
 inline
 void
 swap(HTTP_Value& lhs, HTTP_Value& rhs) noexcept
-  { lhs.swap(rhs);  }
+  {
+    lhs.swap(rhs);
+  }
 
 inline
 tinyfmt&
 operator<<(tinyfmt& fmt, const HTTP_Value& value)
-  { return value.print_to(fmt);  }
+  {
+    return value.print_to(fmt);
+  }
 
 }  // namespace poseidon
 #endif

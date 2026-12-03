@@ -35,21 +35,27 @@ class scoped_MYSQL
 
     operator
     ::MYSQL*() const noexcept
-      { return this->m_mysql;  }
+      {
+        return this->m_mysql;
+      }
   };
 
 struct STMT_deleter
   {
     void
     operator()(::MYSQL_STMT* p) const noexcept
-      { ::mysql_stmt_close(p);  }
+      {
+        ::mysql_stmt_close(p);
+      }
   };
 
 struct RES_deleter
   {
     void
     operator()(::MYSQL_RES* p) const noexcept
-      { ::mysql_free_result(p);  }
+      {
+        ::mysql_free_result(p);
+      }
   };
 
 using uniptr_STMT = ::asteria::unique_ptr<::MYSQL_STMT, STMT_deleter>;

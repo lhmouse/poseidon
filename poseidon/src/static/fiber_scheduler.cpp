@@ -123,15 +123,21 @@ struct Fiber_Comparator
   {
     bool
     operator()(const shptr<Queued_Fiber>& lhs, const shptr<Queued_Fiber>& rhs) noexcept
-      { return lhs->check_time > rhs->check_time;  }
+      {
+        return lhs->check_time > rhs->check_time;
+      }
 
     bool
     operator()(const shptr<Queued_Fiber>& lhs, steady_time rhs) noexcept
-      { return lhs->check_time > rhs;  }
+      {
+        return lhs->check_time > rhs;
+      }
 
     bool
     operator()(steady_time lhs, const shptr<Queued_Fiber>& rhs) noexcept
-      { return lhs > rhs->check_time;  }
+      {
+        return lhs > rhs->check_time;
+      }
   };
 
 thread_local shptr<Queued_Fiber> s_ep;  // current fiber

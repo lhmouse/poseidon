@@ -43,13 +43,17 @@ class DNS_Query_Future
     // Gets the hostname to look up. This field is set by the constructor.
     const cow_string&
     host() const noexcept
-      { return this->m_host;  }
+      {
+        return this->m_host;
+      }
 
     // Gets the port to set in the result addresses. This field is set by the
     // constructor.
     uint16_t
     port() const noexcept
-      { return this->m_port;  }
+      {
+        return this->m_port;
+      }
 
     // Gets the result after the operation has completed successfully. If
     // `successful()` yields `false`, an exception is thrown, and there is no

@@ -48,7 +48,8 @@ struct Easy_TCP_Server_Fiber final : Abstract_Fiber
           const shptr<Session_Table>& table, uint64_t serial)
       :
         m_callback(callback), m_wtable(table), m_serial(serial)
-      { }
+      {
+      }
 
     virtual
     void
@@ -125,7 +126,8 @@ struct Easy_TCP_Server_Socket final : TCP_Socket
           const shptr<Session_Table>& table, uint64_t serial)
       :
         TCP_Socket(move(fd)), m_callback(callback), m_wtable(table), m_serial(serial)
-      { }
+      {
+      }
 
     void
     do_push_event_common(Event&& event)
@@ -206,7 +208,8 @@ struct Easy_TCP_Server_Acceptor final : TCP_Acceptor
       :
         TCP_Acceptor(addr),
         m_callback(callback), m_wtable(table)
-      { }
+      {
+      }
 
     virtual
     shptr<Abstract_Socket>

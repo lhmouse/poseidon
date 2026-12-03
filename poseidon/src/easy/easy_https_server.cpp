@@ -49,7 +49,8 @@ struct Easy_HTTPS_Server_Fiber final : Abstract_Fiber
           const shptr<Session_Table>& table, uint64_t serial)
       :
         m_callback(callback), m_wtable(table), m_serial(serial)
-      { }
+      {
+      }
 
     virtual
     void
@@ -130,7 +131,8 @@ struct Easy_HTTPS_Server_Session final : HTTPS_Server_Session
       :
         SSL_Socket(move(fd), network_scheduler), HTTPS_Server_Session(),
         m_callback(callback), m_wtable(table), m_serial(serial)
-      { }
+      {
+      }
 
     void
     do_push_event_common(Event&& event)

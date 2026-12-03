@@ -48,7 +48,8 @@ struct Easy_SSL_Server_Fiber final : Abstract_Fiber
           const shptr<Session_Table>& table, uint64_t serial)
       :
         m_callback(callback), m_wtable(table), m_serial(serial)
-      { }
+      {
+      }
 
     virtual
     void
@@ -126,7 +127,8 @@ struct Easy_SSL_Server_Socket final : SSL_Socket
       :
         SSL_Socket(move(fd), network_scheduler), m_callback(callback),
         m_wtable(table), m_serial(serial)
-      { }
+      {
+      }
 
     void
     do_push_event_common(Event&& event)
@@ -207,7 +209,8 @@ struct Easy_SSL_Server_Acceptor final : TCP_Acceptor
       :
         TCP_Acceptor(addr),
         m_callback(callback), m_wtable(table)
-      { }
+      {
+      }
 
     virtual
     shptr<Abstract_Socket>

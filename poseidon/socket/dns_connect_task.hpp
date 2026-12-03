@@ -40,15 +40,21 @@ class DNS_Connect_Task
 
     shptr<Abstract_Socket>
     socket_opt() const noexcept
-      { return this->m_wsock.lock();  }
+      {
+        return this->m_wsock.lock();
+      }
 
     const cow_string&
     host() const noexcept
-      { return this->m_host;  }
+      {
+        return this->m_host;
+      }
 
     uint16_t
     port() const noexcept
-      { return this->m_port;  }
+      {
+        return this->m_port;
+      }
   };
 
 }  // namespace poseidon

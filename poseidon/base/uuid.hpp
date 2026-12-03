@@ -60,7 +60,8 @@ class UUID
     constexpr UUID(const ::std::array<uint8_t, 16>& bytes) noexcept
       :
         m_bytes(bytes)
-      { }
+      {
+      }
 
     // Parses a UUID from a string, like `parse()`.
     // An exception is thrown if the UUID string is not valid.
@@ -117,27 +118,37 @@ class UUID
     constexpr
     const ::std::array<uint8_t, 16>&
     as_array() const noexcept
-      { return this->m_bytes;  }
+      {
+        return this->m_bytes;
+      }
 
     constexpr
     const uint8_t*
     data() const noexcept
-      { return this->m_bytes.data();  }
+      {
+        return this->m_bytes.data();
+      }
 
     constexpr
     size_t
     size() const noexcept
-      { return 16;  }
+      {
+        return 16;
+      }
 
     constexpr
     const uint8_t*
     begin() const noexcept
-      { return this->m_bytes.begin();  }
+      {
+        return this->m_bytes.begin();
+      }
 
     constexpr
     const uint8_t*
     end() const noexcept
-      { return this->m_bytes.end();  }
+      {
+        return this->m_bytes.end();
+      }
 
     ASTERIA_PURE
     bool
@@ -209,42 +220,58 @@ struct UUID::hash
 inline
 void
 swap(UUID& lhs, UUID& rhs) noexcept
-  { lhs.swap(rhs);  }
+  {
+    lhs.swap(rhs);
+  }
 
 inline
 tinyfmt&
 operator<<(tinyfmt& fmt, const UUID& value)
-  { return value.print_to(fmt);  }
+  {
+    return value.print_to(fmt);
+  }
 
 inline
 bool
 operator==(const UUID& lhs, const UUID& rhs) noexcept
-  { return lhs.equals(rhs);  }
+  {
+    return lhs.equals(rhs);
+  }
 
 inline
 bool
 operator!=(const UUID& lhs, const UUID& rhs) noexcept
-  { return !lhs.equals(rhs);  }
+  {
+    return !lhs.equals(rhs);
+  }
 
 inline
 bool
 operator<(const UUID& lhs, const UUID& rhs) noexcept
-  { return lhs.compare(rhs) < 0;  }
+  {
+    return lhs.compare(rhs) < 0;
+  }
 
 inline
 bool
 operator>(const UUID& lhs, const UUID& rhs) noexcept
-  { return lhs.compare(rhs) > 0;  }
+  {
+    return lhs.compare(rhs) > 0;
+  }
 
 inline
 bool
 operator<=(const UUID& lhs, const UUID& rhs) noexcept
-  { return lhs.compare(rhs) <= 0;  }
+  {
+    return lhs.compare(rhs) <= 0;
+  }
 
 inline
 bool
 operator>=(const UUID& lhs, const UUID& rhs) noexcept
-  { return lhs.compare(rhs) >= 0;  }
+  {
+    return lhs.compare(rhs) >= 0;
+  }
 
 }  // namespace poseidon
 #endif

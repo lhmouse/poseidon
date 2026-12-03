@@ -35,27 +35,35 @@ struct degrees
     constexpr degrees() noexcept
       :
         t(0)
-      { }
+      {
+      }
 
     explicit constexpr degrees(int n1) noexcept
       :
         t(n1)
-      { }
+      {
+      }
 
     constexpr
     bool
     operator==(degrees rhs) const noexcept
-      { return t == rhs.t;  }
+      {
+        return t == rhs.t;
+      }
 
     constexpr
     bool
     operator!=(degrees rhs) const noexcept
-      { return t != rhs.t;  }
+      {
+        return t != rhs.t;
+      }
 
     constexpr
     degrees
     abs() const noexcept
-      { return degrees(::std::abs(t));  }
+      {
+        return degrees(::std::abs(t));
+      }
 
     constexpr
     degrees
@@ -127,22 +135,28 @@ struct point2
     constexpr point2() noexcept
       :
         x(0), y(0)
-      { }
+      {
+      }
 
     constexpr point2(float x1, float y1) noexcept
       :
         x(x1), y(y1)
-      { }
+      {
+      }
 
     constexpr
     bool
     operator==(point2 rhs) const noexcept
-      { return (x == rhs.x) && (y == rhs.y);  }
+      {
+        return (x == rhs.x) && (y == rhs.y);
+      }
 
     constexpr
     bool
     operator!=(point2 rhs) const noexcept
-      { return (x != rhs.x) || (y != rhs.y);  }
+      {
+        return (x != rhs.x) || (y != rhs.y);
+      }
   };
 
 inline
@@ -167,42 +181,54 @@ struct vector2
     constexpr vector2() noexcept
       :
         x(0), y(0)
-      { }
+      {
+      }
 
     constexpr vector2(float x1, float y1) noexcept
       :
         x(x1), y(y1)
-      { }
+      {
+      }
 
     constexpr vector2(float rho, degrees theta) noexcept
       :
         x(rho * theta.cos()), y(rho * theta.sin())
-      { }
+      {
+      }
 
     constexpr vector2(point2 from, point2 to) noexcept
       :
         x(to.x - from.x), y(to.y - from.y)
-      { }
+      {
+      }
 
     constexpr
     bool
     operator==(vector2 rhs) const noexcept
-      { return (x == rhs.x) && (y == rhs.y);  }
+      {
+        return (x == rhs.x) && (y == rhs.y);
+      }
 
     constexpr
     bool
     operator!=(vector2 rhs) const noexcept
-      { return (x != rhs.x) || (y != rhs.y);  }
+      {
+        return (x != rhs.x) || (y != rhs.y);
+      }
 
     constexpr
     float
     dot(vector2 rhs) const noexcept
-      { return x * rhs.x + y * rhs.y;  }
+      {
+        return x * rhs.x + y * rhs.y;
+      }
 
     constexpr
     float
     cross(vector2 rhs) const noexcept
-      { return x * rhs.y - y * rhs.x;  }
+      {
+        return x * rhs.y - y * rhs.x;
+      }
 
     constexpr
     float
@@ -285,257 +311,359 @@ operator<<(tinyfmt& fmt, vector2 v)
 constexpr
 degrees
 abs(degrees d) noexcept
-  { return d.abs();  }
+  {
+    return d.abs();
+  }
 
 constexpr
 degrees
 reduce360(degrees d) noexcept
-  { return d.reduce360();  }
+  {
+    return d.reduce360();
+  }
 
 constexpr
 degrees
 reduce180(degrees d) noexcept
-  { return d.reduce180();  }
+  {
+    return d.reduce180();
+  }
 
 constexpr
 float
 sin(degrees d) noexcept
-  { return d.sin();  }
+  {
+    return d.sin();
+  }
 
 constexpr
 float
 cos(degrees d) noexcept
-  { return d.cos();  }
+  {
+    return d.cos();
+  }
 
 constexpr
 float
 tan(degrees d) noexcept
-  { return d.tan();  }
+  {
+    return d.tan();
+  }
 
 constexpr
 float
 dot(vector2 lhs, vector2 rhs) noexcept
-  { return lhs.dot(rhs);  }
+  {
+    return lhs.dot(rhs);
+  }
 
 constexpr
 float
 cross(vector2 lhs, vector2 rhs) noexcept
-  { return lhs.cross(rhs);  }
+  {
+    return lhs.cross(rhs);
+  }
 
 constexpr
 float
 magnitude(vector2 v) noexcept
-  { return v.magnitude();  }
+  {
+    return v.magnitude();
+  }
 
 constexpr
 degrees
 direction(vector2 v) noexcept
-  { return v.direction();  }
+  {
+    return v.direction();
+  }
 
 constexpr
 vector2
 unit(vector2 v) noexcept
-  { return v.unit();  }
+  {
+    return v.unit();
+  }
 
 constexpr
 vector2
 rotate(vector2 v, degrees theta) noexcept
-  { return v.rotate(theta);  }
+  {
+    return v.rotate(theta);
+  }
 
 constexpr
 degrees
 angle(vector2 from, vector2 to) noexcept
-  { return to.angle_from(from);  }
+  {
+    return to.angle_from(from);
+  }
 
 constexpr
 degrees
 operator+(degrees rhs) noexcept
-  { return rhs;  }
+  {
+    return rhs;
+  }
 
 constexpr
 vector2
 operator+(vector2 rhs) noexcept
-  { return rhs;  }
+  {
+    return rhs;
+  }
 
 constexpr
 degrees
 operator-(degrees rhs) noexcept
-  { return degrees(- rhs.t);  }
+  {
+    return degrees(- rhs.t);
+  }
 
 constexpr
 vector2
 operator-(vector2 rhs) noexcept
-  { return vector2(- rhs.x, - rhs.y);  }
+  {
+    return vector2(- rhs.x, - rhs.y);
+  }
 
 constexpr
 degrees
 operator+(degrees lhs, degrees rhs) noexcept
-  { return degrees(lhs.t + rhs.t);  }
+  {
+    return degrees(lhs.t + rhs.t);
+  }
 
 constexpr
 vector2
 operator+(vector2 lhs, vector2 rhs) noexcept
-  { return vector2(lhs.x + rhs.x, lhs.y + rhs.y);  }
+  {
+    return vector2(lhs.x + rhs.x, lhs.y + rhs.y);
+  }
 
 constexpr
 point2
 operator+(vector2 lhs, point2 rhs) noexcept
-  { return point2(lhs.x + rhs.x, lhs.y + rhs.y);  }
+  {
+    return point2(lhs.x + rhs.x, lhs.y + rhs.y);
+  }
 
 constexpr
 point2
 operator+(point2 lhs, vector2 rhs) noexcept
-  { return point2(lhs.x + rhs.x, lhs.y + rhs.y);  }
+  {
+    return point2(lhs.x + rhs.x, lhs.y + rhs.y);
+  }
 
 constexpr
 degrees
 operator-(degrees lhs, degrees rhs) noexcept
-  { return degrees(lhs.t - rhs.t);  }
+  {
+    return degrees(lhs.t - rhs.t);
+  }
 
 constexpr
 vector2
 operator-(vector2 lhs, vector2 rhs) noexcept
-  { return vector2(lhs.x - rhs.x, lhs.y - rhs.y);  }
+  {
+    return vector2(lhs.x - rhs.x, lhs.y - rhs.y);
+  }
 
 constexpr
 point2
 operator-(point2 lhs, vector2 rhs) noexcept
-  { return point2(lhs.x - rhs.x, lhs.y - rhs.y);  }
+  {
+    return point2(lhs.x - rhs.x, lhs.y - rhs.y);
+  }
 
 constexpr
 vector2
 operator-(point2 lhs, point2 rhs) noexcept
-  { return vector2(lhs.x - rhs.x, lhs.y - rhs.y);  }
+  {
+    return vector2(lhs.x - rhs.x, lhs.y - rhs.y);
+  }
 
 constexpr
 degrees
 operator*(degrees lhs, int rhs) noexcept
-  { return degrees(lhs.t * rhs);  }
+  {
+    return degrees(lhs.t * rhs);
+  }
 
 constexpr
 degrees
 operator*(int lhs, degrees rhs) noexcept
-  { return degrees(lhs * rhs.t);  }
+  {
+    return degrees(lhs * rhs.t);
+  }
 
 constexpr
 degrees
 operator*(degrees lhs, float rhs) noexcept
-  { return degrees(::std::lrint(lhs.t * rhs));  }
+  {
+    return degrees(::std::lrint(lhs.t * rhs));
+  }
 
 constexpr
 degrees
 operator*(float lhs, degrees rhs) noexcept
-  { return degrees(::std::lrint(lhs * rhs.t));  }
+  {
+    return degrees(::std::lrint(lhs * rhs.t));
+  }
 
 constexpr
 vector2
 operator*(vector2 lhs, int rhs) noexcept
-  { return vector2(lhs.x * rhs, lhs.y * rhs);  }
+  {
+    return vector2(lhs.x * rhs, lhs.y * rhs);
+  }
 
 constexpr
 vector2
 operator*(int lhs, vector2 rhs) noexcept
-  { return vector2(lhs * rhs.x, lhs * rhs.y);  }
+  {
+    return vector2(lhs * rhs.x, lhs * rhs.y);
+  }
 
 constexpr
 vector2
 operator*(vector2 lhs, float rhs) noexcept
-  { return vector2(lhs.x * rhs, lhs.y * rhs);  }
+  {
+    return vector2(lhs.x * rhs, lhs.y * rhs);
+  }
 
 constexpr
 vector2
 operator*(float lhs, vector2 rhs) noexcept
-  { return vector2(lhs * rhs.x, lhs * rhs.y);  }
+  {
+    return vector2(lhs * rhs.x, lhs * rhs.y);
+  }
 
 constexpr
 degrees
 operator/(degrees lhs, int rhs) noexcept
-  { return degrees(lhs.t / rhs);  }
+  {
+    return degrees(lhs.t / rhs);
+  }
 
 constexpr
 degrees
 operator/(degrees lhs, float rhs) noexcept
-  { return degrees(lhs.t / rhs);  }
+  {
+    return degrees(lhs.t / rhs);
+  }
 
 constexpr
 vector2
 operator/(vector2 lhs, int rhs) noexcept
-  { return vector2(lhs.x / rhs, lhs.y / rhs);  }
+  {
+    return vector2(lhs.x / rhs, lhs.y / rhs);
+  }
 
 constexpr
 vector2
 operator/(vector2 lhs, float rhs) noexcept
-  { return vector2(lhs.x / rhs, lhs.y / rhs);  }
+  {
+    return vector2(lhs.x / rhs, lhs.y / rhs);
+  }
 
 constexpr
 degrees&
 operator+=(degrees& lhs, degrees rhs) noexcept
-  { return lhs = lhs + rhs;  }
+  {
+    return lhs = lhs + rhs;
+  }
 
 constexpr
 vector2&
 operator+=(vector2& lhs, vector2 rhs) noexcept
-  { return lhs = lhs + rhs;  }
+  {
+    return lhs = lhs + rhs;
+  }
 
 constexpr
 point2&
 operator+=(point2& lhs, vector2 rhs) noexcept
-  { return lhs = lhs + rhs;  }
+  {
+    return lhs = lhs + rhs;
+  }
 
 constexpr
 degrees&
 operator-=(degrees& lhs, degrees rhs) noexcept
-  { return lhs = lhs - rhs;  }
+  {
+    return lhs = lhs - rhs;
+  }
 
 constexpr
 vector2&
 operator-=(vector2& lhs, vector2 rhs) noexcept
-  { return lhs = lhs - rhs;  }
+  {
+    return lhs = lhs - rhs;
+  }
 
 constexpr
 point2&
 operator-=(point2& lhs, vector2 rhs) noexcept
-  { return lhs = lhs - rhs;  }
+  {
+    return lhs = lhs - rhs;
+  }
 
 constexpr
 degrees&
 operator*=(degrees& lhs, int rhs) noexcept
-  { return lhs = lhs * rhs;  }
+  {
+    return lhs = lhs * rhs;
+  }
 
 constexpr
 degrees&
 operator*=(degrees& lhs, float rhs) noexcept
-  { return lhs = lhs * rhs;  }
+  {
+    return lhs = lhs * rhs;
+  }
 
 constexpr
 vector2&
 operator*=(vector2& lhs, int rhs) noexcept
-  { return lhs = lhs * rhs;  }
+  {
+    return lhs = lhs * rhs;
+  }
 
 constexpr
 vector2&
 operator*=(vector2& lhs, float rhs) noexcept
-  { return lhs = lhs * rhs;  }
+  {
+    return lhs = lhs * rhs;
+  }
 
 constexpr
 degrees&
 operator/=(degrees& lhs, int rhs) noexcept
-  { return lhs = lhs / rhs;  }
+  {
+    return lhs = lhs / rhs;
+  }
 
 constexpr
 degrees&
 operator/=(degrees& lhs, float rhs) noexcept
-  { return lhs = lhs / rhs;  }
+  {
+    return lhs = lhs / rhs;
+  }
 
 constexpr
 vector2&
 operator/=(vector2& lhs, int rhs) noexcept
-  { return lhs = lhs / rhs;  }
+  {
+    return lhs = lhs / rhs;
+  }
 
 constexpr
 vector2&
 operator/=(vector2& lhs, float rhs) noexcept
-  { return lhs = lhs / rhs;  }
+  {
+    return lhs = lhs / rhs;
+  }
 
 }  // namespace poseidon
 #pragma GCC diagnostic pop

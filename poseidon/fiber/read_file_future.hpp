@@ -50,17 +50,23 @@ class Read_File_Future
     // Gets the path to the file. This field is set by the constructor.
     const cow_string&
     path() const noexcept
-      { return this->m_path;  }
+      {
+        return this->m_path;
+      }
 
     // Gets the file offset to start from. This field is set by the constructor.
     int64_t
     offset_req() const noexcept
-      { return this->m_offset_req;  }
+      {
+        return this->m_offset_req;
+      }
 
     // Gets the max number of bytes to read. This field is set by the constructor.
     size_t
     limit() const noexcept
-      { return this->m_limit;  }
+      {
+        return this->m_limit;
+      }
 
     // Gets the time of last access after the operation has completed successfully.
     // If `successful()` yields `false`, an exception is thrown, and there is no

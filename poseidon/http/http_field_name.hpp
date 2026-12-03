@@ -24,7 +24,8 @@ class HTTP_Field_Name
       noexcept(::std::is_nothrow_constructible<cow_string, xstringT&&>::value)
       :
         m_str(forward<xstringT>(xstr))
-      { }
+      {
+      }
 
     template<typename xstringT,
     ASTERIA_ENABLE_IF(::std::is_assignable<cow_string&, xstringT&&>::value)>
@@ -54,118 +55,170 @@ class HTTP_Field_Name
     constexpr
     const cow_string&
     rdstr() const noexcept
-      { return this->m_str;  }
+      {
+        return this->m_str;
+      }
 
     operator
     const cow_string&() const noexcept
-      { return this->m_str;  }
+      {
+        return this->m_str;
+      }
 
     constexpr
     const cow_string&
     str() const noexcept
-      { return this->m_str;  }
+      {
+        return this->m_str;
+      }
 
     cow_string&
     mut_str() noexcept
-      { return this->m_str;  }
+      {
+        return this->m_str;
+      }
 
     constexpr
     bool
     empty() const noexcept
-      { return this->m_str.empty();  }
+      {
+        return this->m_str.empty();
+      }
 
     constexpr
     size_t
     size() const noexcept
-      { return this->m_str.size();  }
+      {
+        return this->m_str.size();
+      }
 
     constexpr
     size_t
     length() const noexcept
-      { return this->m_str.length();  }
+      {
+        return this->m_str.length();
+      }
 
     void
     clear() noexcept
-      { this->m_str.clear();  }
+      {
+        this->m_str.clear();
+      }
 
     constexpr
     size_t
     max_size() const noexcept
-      { return this->m_str.max_size();  }
+      {
+        return this->m_str.max_size();
+      }
 
     constexpr
     ptrdiff_t
     ssize() const noexcept
-      { return this->m_str.ssize();  }
+      {
+        return this->m_str.ssize();
+      }
 
     constexpr
     size_t
     capacity() const noexcept
-      { return this->m_str.capacity();  }
+      {
+        return this->m_str.capacity();
+      }
 
     cow_string::const_iterator
     begin() const noexcept
-      { return this->m_str.begin();  }
+      {
+        return this->m_str.begin();
+      }
 
     cow_string::const_iterator
     end() const noexcept
-      { return this->m_str.end();  }
+      {
+        return this->m_str.end();
+      }
 
     cow_string::iterator
     mut_begin()
-      { return this->m_str.mut_begin();  }
+      {
+        return this->m_str.mut_begin();
+      }
 
     cow_string::iterator
     mut_end()
-      { return this->m_str.mut_end();  }
+      {
+        return this->m_str.mut_end();
+      }
 
     cow_string::const_reverse_iterator
     rbegin() const noexcept
-      { return this->m_str.rbegin();  }
+      {
+        return this->m_str.rbegin();
+      }
 
     cow_string::const_reverse_iterator
     rend() const noexcept
-      { return this->m_str.rend();  }
+      {
+        return this->m_str.rend();
+      }
 
     cow_string::reverse_iterator
     mut_rbegin()
-      { return this->m_str.mut_rbegin();  }
+      {
+        return this->m_str.mut_rbegin();
+      }
 
     cow_string::reverse_iterator
     mut_rend()
-      { return this->m_str.mut_rend();  }
+      {
+        return this->m_str.mut_rend();
+      }
 
     constexpr
     const char*
     c_str() const noexcept
-      { return this->m_str.c_str();  }
+      {
+        return this->m_str.c_str();
+      }
 
     constexpr
     const char*
     data() const noexcept
-      { return this->m_str.data();  }
+      {
+        return this->m_str.data();
+      }
 
     char*
     mut_data()
-      { return this->m_str.mut_data();  }
+      {
+        return this->m_str.mut_data();
+      }
 
     const char&
     at(size_t pos) const
-      { return this->m_str.at(pos);  }
+      {
+        return this->m_str.at(pos);
+      }
 
     constexpr
     const char&
     operator[](size_t pos) const noexcept
-      { return this->m_str[pos];  }
+      {
+        return this->m_str[pos];
+      }
 
     char&
     mut(size_t pos)
-      { return this->m_str.mut(pos);  }
+      {
+        return this->m_str.mut(pos);
+      }
 
     template<typename... xParams>
     void
     assign(xParams&&... xparams)
-      { this->m_str.assign(forward<xParams>(xparams)...);  }
+      {
+        this->m_str.assign(forward<xParams>(xparams)...);
+      }
 
     // Compare names in a case-insensitive way.
     constexpr ASTERIA_PURE
@@ -210,168 +263,234 @@ struct HTTP_Field_Name::hash
   {
     size_t
     operator()(const HTTP_Field_Name& name) const noexcept
-      { return name.rdhash();  }
+      {
+        return name.rdhash();
+      }
   };
 
 inline
 void
 swap(HTTP_Field_Name& lhs, HTTP_Field_Name& rhs) noexcept
-  { lhs.swap(rhs);  }
+  {
+    lhs.swap(rhs);
+  }
 
 inline
 bool
 operator==(const HTTP_Field_Name& lhs, const HTTP_Field_Name& rhs) noexcept
-  { return lhs.equals(rhs);  }
+  {
+    return lhs.equals(rhs);
+  }
 
 inline
 bool
 operator==(const HTTP_Field_Name& lhs, const cow_string& rhs) noexcept
-  { return lhs.equals(rhs);  }
+  {
+    return lhs.equals(rhs);
+  }
 
 inline
 bool
 operator==(const HTTP_Field_Name& lhs, const char* rhs) noexcept
-  { return lhs.equals(rhs);  }
+  {
+    return lhs.equals(rhs);
+  }
 
 inline
 bool
 operator==(const cow_string& lhs, const HTTP_Field_Name& rhs) noexcept
-  { return rhs.equals(lhs);  }
+  {
+    return rhs.equals(lhs);
+  }
 
 inline
 bool
 operator==(const char* lhs, const HTTP_Field_Name& rhs) noexcept
-  { return rhs.equals(lhs);  }
+  {
+    return rhs.equals(lhs);
+  }
 
 inline
 bool
 operator!=(const HTTP_Field_Name& lhs, const HTTP_Field_Name& rhs) noexcept
-  { return !lhs.equals(rhs);  }
+  {
+    return !lhs.equals(rhs);
+  }
 
 inline
 bool
 operator!=(const HTTP_Field_Name& lhs, const cow_string& rhs) noexcept
-  { return !lhs.equals(rhs);  }
+  {
+    return !lhs.equals(rhs);
+  }
 
 inline
 bool
 operator!=(const HTTP_Field_Name& lhs, const char* rhs) noexcept
-  { return !lhs.equals(rhs);  }
+  {
+    return !lhs.equals(rhs);
+  }
 
 inline
 bool
 operator!=(const cow_string& lhs, const HTTP_Field_Name& rhs) noexcept
-  { return !rhs.equals(lhs);  }
+  {
+    return !rhs.equals(lhs);
+  }
 
 inline
 bool
 operator!=(const char* lhs, const HTTP_Field_Name& rhs) noexcept
-  { return !rhs.equals(lhs);  }
+  {
+    return !rhs.equals(lhs);
+  }
 
 inline
 bool
 operator<(const HTTP_Field_Name& lhs, const HTTP_Field_Name& rhs) noexcept
-  { return lhs.compare(rhs) < 0;  }
+  {
+    return lhs.compare(rhs) < 0;
+  }
 
 inline
 bool
 operator<(const HTTP_Field_Name& lhs, const cow_string& rhs) noexcept
-  { return lhs.compare(rhs) < 0;  }
+  {
+    return lhs.compare(rhs) < 0;
+  }
 
 inline
 bool
 operator<(const HTTP_Field_Name& lhs, const char* rhs) noexcept
-  { return lhs.compare(rhs) < 0;  }
+  {
+    return lhs.compare(rhs) < 0;
+  }
 
 inline
 bool
 operator<(const cow_string& lhs, const HTTP_Field_Name& rhs) noexcept
-  { return rhs.compare(lhs) > 0;  }
+  {
+    return rhs.compare(lhs) > 0;
+  }
 
 inline
 bool
 operator<(const char* lhs, const HTTP_Field_Name& rhs) noexcept
-  { return rhs.compare(lhs) > 0;  }
+  {
+    return rhs.compare(lhs) > 0;
+  }
 
 inline
 bool
 operator<=(const HTTP_Field_Name& lhs, const HTTP_Field_Name& rhs) noexcept
-  { return lhs.compare(rhs) <= 0;  }
+  {
+    return lhs.compare(rhs) <= 0;
+  }
 
 inline
 bool
 operator<=(const HTTP_Field_Name& lhs, const cow_string& rhs) noexcept
-  { return lhs.compare(rhs) <= 0;  }
+  {
+    return lhs.compare(rhs) <= 0;
+  }
 
 inline
 bool
 operator<=(const HTTP_Field_Name& lhs, const char* rhs) noexcept
-  { return lhs.compare(rhs) <= 0;  }
+  {
+    return lhs.compare(rhs) <= 0;
+  }
 
 inline
 bool
 operator<=(const cow_string& lhs, const HTTP_Field_Name& rhs) noexcept
-  { return rhs.compare(lhs) >= 0;  }
+  {
+    return rhs.compare(lhs) >= 0;
+  }
 
 inline
 bool
 operator<=(const char* lhs, const HTTP_Field_Name& rhs) noexcept
-  { return rhs.compare(lhs) >= 0;  }
+  {
+    return rhs.compare(lhs) >= 0;
+  }
 
 inline
 bool
 operator>(const HTTP_Field_Name& lhs, const HTTP_Field_Name& rhs) noexcept
-  { return lhs.compare(rhs) > 0;  }
+  {
+    return lhs.compare(rhs) > 0;
+  }
 
 inline
 bool
 operator>(const HTTP_Field_Name& lhs, const cow_string& rhs) noexcept
-  { return lhs.compare(rhs) > 0;  }
+  {
+    return lhs.compare(rhs) > 0;
+  }
 
 inline
 bool
 operator>(const HTTP_Field_Name& lhs, const char* rhs) noexcept
-  { return lhs.compare(rhs) > 0;  }
+  {
+    return lhs.compare(rhs) > 0;
+  }
 
 inline
 bool
 operator>(const cow_string& lhs, const HTTP_Field_Name& rhs) noexcept
-  { return rhs.compare(lhs) < 0;  }
+  {
+    return rhs.compare(lhs) < 0;
+  }
 
 inline
 bool
 operator>(const char* lhs, const HTTP_Field_Name& rhs) noexcept
-  { return rhs.compare(lhs) < 0;  }
+  {
+    return rhs.compare(lhs) < 0;
+  }
 
 inline
 bool
 operator>=(const HTTP_Field_Name& lhs, const HTTP_Field_Name& rhs) noexcept
-  { return lhs.compare(rhs) >= 0;  }
+  {
+    return lhs.compare(rhs) >= 0;
+  }
 
 inline
 bool
 operator>=(const HTTP_Field_Name& lhs, const cow_string& rhs) noexcept
-  { return lhs.compare(rhs) >= 0;  }
+  {
+    return lhs.compare(rhs) >= 0;
+  }
 
 inline
 bool
 operator>=(const HTTP_Field_Name& lhs, const char* rhs) noexcept
-  { return lhs.compare(rhs) >= 0;  }
+  {
+    return lhs.compare(rhs) >= 0;
+  }
 
 inline
 bool
 operator>=(const cow_string& lhs, const HTTP_Field_Name& rhs) noexcept
-  { return rhs.compare(lhs) <= 0;  }
+  {
+    return rhs.compare(lhs) <= 0;
+  }
 
 inline
 bool
 operator>=(const char* lhs, const HTTP_Field_Name& rhs) noexcept
-  { return rhs.compare(lhs) <= 0;  }
+  {
+    return rhs.compare(lhs) <= 0;
+  }
 
 inline
 tinyfmt&
 operator<<(tinyfmt& fmt, const HTTP_Field_Name& name)
-  { return fmt << name.rdstr();  }
+  {
+    return fmt << name.rdstr();
+  }
 
 }  // namespace poseidon
 #endif

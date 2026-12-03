@@ -12,14 +12,18 @@ struct Context_deleter
   {
     void
     operator()(::redisContext* p) const noexcept
-      { ::redisFree(p);  }
+      {
+        ::redisFree(p);
+      }
   };
 
 struct Reply_deleter
   {
     void
     operator()(::redisReply* p) const noexcept
-      { ::freeReplyObject(p);  }
+      {
+        ::freeReplyObject(p);
+      }
   };
 
 using uniptr_context = ::asteria::unique_ptr<::redisContext, Context_deleter>;

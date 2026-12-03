@@ -13,21 +13,27 @@ struct BIO_deleter
   {
     void
     operator()(::BIO* p) const noexcept
-      { ::BIO_free(p);  }
+      {
+        ::BIO_free(p);
+      }
   };
 
 struct SSL_deleter
   {
     void
     operator()(::SSL* p) const noexcept
-      { ::SSL_free(p);  }
+      {
+        ::SSL_free(p);
+      }
   };
 
 struct SSL_CTX_deleter
   {
     void
     operator()(::SSL_CTX* p) const noexcept
-      { ::SSL_CTX_free(p);  }
+      {
+        ::SSL_CTX_free(p);
+      }
   };
 
 using uniptr_BIO = ::asteria::unique_ptr<::BIO, BIO_deleter>;

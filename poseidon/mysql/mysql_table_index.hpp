@@ -44,7 +44,9 @@ struct MySQL_Table_Index
 inline
 void
 swap(MySQL_Table_Index& lhs, MySQL_Table_Index& rhs) noexcept
-  { lhs.swap(rhs);  }
+  {
+    lhs.swap(rhs);
+  }
 
 }  // namespace poseidon
 #endif

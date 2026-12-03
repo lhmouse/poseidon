@@ -151,24 +151,34 @@ class MySQL_Value
 
     MySQL_Value_Type
     type() const noexcept
-      { return static_cast<MySQL_Value_Type>(this->m_stor.index());  }
+      {
+        return static_cast<MySQL_Value_Type>(this->m_stor.index());
+      }
 
     void
     clear() noexcept
-      { this->m_stor.emplace<nullptr_t>();  }
+      {
+        this->m_stor.emplace<nullptr_t>();
+      }
 
     // Access raw data.
     bool
     is_null() const noexcept
-      { return this->m_stor.index() == mysql_value_null;  }
+      {
+        return this->m_stor.index() == mysql_value_null;
+      }
 
     bool
     is_integer() const noexcept
-      { return this->m_stor.index() == mysql_value_integer;  }
+      {
+        return this->m_stor.index() == mysql_value_integer;
+      }
 
     const int64_t&
     as_integer() const
-      { return this->m_stor.as<int64_t>();  }
+      {
+        return this->m_stor.as<int64_t>();
+      }
 
     int64_t&
     open_integer() noexcept
@@ -181,11 +191,15 @@ class MySQL_Value
 
     bool
     is_double() const noexcept
-      { return this->m_stor.index() == mysql_value_double;  }
+      {
+        return this->m_stor.index() == mysql_value_double;
+      }
 
     const double&
     as_double() const
-      { return this->m_stor.as<double>();  }
+      {
+        return this->m_stor.as<double>();
+      }
 
     double&
     open_double() noexcept
@@ -198,19 +212,27 @@ class MySQL_Value
 
     bool
     is_blob() const noexcept
-      { return this->m_stor.index() == mysql_value_blob;  }
+      {
+        return this->m_stor.index() == mysql_value_blob;
+      }
 
     const cow_string&
     as_blob() const
-      { return this->m_stor.as<cow_string>();  }
+      {
+        return this->m_stor.as<cow_string>();
+      }
 
     const char*
     as_blob_data() const
-      { return this->m_stor.as<cow_string>().data();  }
+      {
+        return this->m_stor.as<cow_string>().data();
+      }
 
     size_t
     as_blob_size() const
-      { return this->m_stor.as<cow_string>().size();  }
+      {
+        return this->m_stor.as<cow_string>().size();
+      }
 
     cow_string&
     open_blob() noexcept
@@ -223,15 +245,21 @@ class MySQL_Value
 
     bool
     is_datetime() const noexcept
-      { return this->m_stor.index() == mysql_value_datetime;  }
+      {
+        return this->m_stor.index() == mysql_value_datetime;
+      }
 
     const DateTime&
     as_datetime() const
-      { return this->m_stor.as<DateTime>();  }
+      {
+        return this->m_stor.as<DateTime>();
+      }
 
     system_time
     as_system_time() const
-      { return this->m_stor.as<DateTime>().as_system_time();  }
+      {
+        return this->m_stor.as<DateTime>().as_system_time();
+      }
 
     DateTime&
     open_datetime() noexcept
@@ -254,12 +282,16 @@ class MySQL_Value
 inline
 void
 swap(MySQL_Value& lhs, MySQL_Value& rhs) noexcept
-  { lhs.swap(rhs);  }
+  {
+    lhs.swap(rhs);
+  }
 
 inline
 tinyfmt&
 operator<<(tinyfmt& fmt, const MySQL_Value& value)
-  { return value.print_to(fmt);  }
+  {
+    return value.print_to(fmt);
+  }
 
 }  // namespace poseidon
 extern template class POSEIDON_MYSQL_VALUE_VARIANT_TYPE_;

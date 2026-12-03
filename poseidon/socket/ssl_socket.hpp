@@ -69,11 +69,15 @@ class SSL_Socket
     // Get user-defined private data. This value is not used by the framework.
     const ::asteria::Value&
     socket_user_data() const noexcept
-      { return this->m_user_data;  }
+      {
+        return this->m_user_data;
+      }
 
     ::asteria::Value&
     mut_socket_user_data() noexcept
-      { return this->m_user_data;  }
+      {
+        return this->m_user_data;
+      }
 
     // Gets the maximum segment size (MSS) for outgoing packets.
     uint32_t

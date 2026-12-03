@@ -57,11 +57,15 @@ class UDP_Socket
     // Get user-defined private data. This value is not used by the framework.
     const ::asteria::Value&
     socket_user_data() const noexcept
-      { return this->m_user_data;  }
+      {
+        return this->m_user_data;
+      }
 
     ::asteria::Value&
     mut_socket_user_data() noexcept
-      { return this->m_user_data;  }
+      {
+        return this->m_user_data;
+      }
 
     // Joins/leaves a multicast group.
     // `maddr` is the multicast group to join/leave, and must be a valid multicast

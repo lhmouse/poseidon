@@ -63,12 +63,14 @@ class IPv6_Address
     constexpr IPv6_Address(const ::in6_addr& addr, uint16_t port) noexcept
       :
         m_addr(addr), m_port(port)
-      { }
+      {
+      }
 
     constexpr IPv6_Address(const IPv6_Address& other, uint16_t port) noexcept
       :
         m_addr(other.m_addr), m_port(port)
-      { }
+      {
+      }
 
     // Parses an address from a string, like `parse()`.
     // An exception is thrown if the address string is not valid.
@@ -87,32 +89,46 @@ class IPv6_Address
     constexpr
     const ::in6_addr&
     addr() const noexcept
-      { return this->m_addr;  }
+      {
+        return this->m_addr;
+      }
 
     constexpr
     uint16_t
     port() const noexcept
-      { return this->m_port;  }
+      {
+        return this->m_port;
+      }
 
     const uint8_t*
     data() const noexcept
-      { return reinterpret_cast<const uint8_t*>(&(this->m_addr));  }
+      {
+        return reinterpret_cast<const uint8_t*>(&(this->m_addr));
+      }
 
     uint8_t*
     mut_data() noexcept
-      { return reinterpret_cast<uint8_t*>(&(this->m_addr));  }
+      {
+        return reinterpret_cast<uint8_t*>(&(this->m_addr));
+      }
 
     ::in6_addr&
     mut_addr() noexcept
-      { return this->m_addr;  }
+      {
+        return this->m_addr;
+      }
 
     void
     set_addr(const ::in6_addr& addr) noexcept
-      { this->m_addr = addr;  }
+      {
+        this->m_addr = addr;
+      }
 
     void
     set_port(uint16_t port) noexcept
-      { this->m_port = port;  }
+      {
+        this->m_port = port;
+      }
 
     void
     clear() noexcept
@@ -210,42 +226,58 @@ extern const IPv6_Address ipv4_broadcast;    // [::ffff:255.255.255.255]:0
 inline
 void
 swap(IPv6_Address& lhs, IPv6_Address& rhs) noexcept
-  { lhs.swap(rhs);  }
+  {
+    lhs.swap(rhs);
+  }
 
 inline
 tinyfmt&
 operator<<(tinyfmt& fmt, const IPv6_Address& addr)
-  { return addr.print_to(fmt);  }
+  {
+    return addr.print_to(fmt);
+  }
 
 inline
 bool
 operator==(const IPv6_Address& lhs, const IPv6_Address& rhs) noexcept
-  { return lhs.equals(rhs);  }
+  {
+    return lhs.equals(rhs);
+  }
 
 inline
 bool
 operator!=(const IPv6_Address& lhs, const IPv6_Address& rhs) noexcept
-  { return !lhs.equals(rhs);  }
+  {
+    return !lhs.equals(rhs);
+  }
 
 inline
 bool
 operator<(const IPv6_Address& lhs, const IPv6_Address& rhs) noexcept
-  { return lhs.compare(rhs) < 0;  }
+  {
+    return lhs.compare(rhs) < 0;
+  }
 
 inline
 bool
 operator>(const IPv6_Address& lhs, const IPv6_Address& rhs) noexcept
-  { return lhs.compare(rhs) > 0;  }
+  {
+    return lhs.compare(rhs) > 0;
+  }
 
 inline
 bool
 operator<=(const IPv6_Address& lhs, const IPv6_Address& rhs) noexcept
-  { return lhs.compare(rhs) <= 0;  }
+  {
+    return lhs.compare(rhs) <= 0;
+  }
 
 inline
 bool
 operator>=(const IPv6_Address& lhs, const IPv6_Address& rhs) noexcept
-  { return lhs.compare(rhs) >= 0;  }
+  {
+    return lhs.compare(rhs) >= 0;
+  }
 
 }  // namespace poseidon
 #endif

@@ -35,7 +35,9 @@ class HTTP_Query_Parser
     // Has an error occurred?
     bool
     error() const noexcept
-      { return this->m_hpos == error_hpos;  }
+      {
+        return this->m_hpos == error_hpos;
+      }
 
     // Clears all fields.
     void
@@ -53,20 +55,28 @@ class HTTP_Query_Parser
     // Get the name of the current element.
     const HTTP_Field_Name&
     current_name() const noexcept
-      { return this->m_name;  }
+      {
+        return this->m_name;
+      }
 
     HTTP_Field_Name&
     mut_current_name() noexcept
-      { return this->m_name;  }
+      {
+        return this->m_name;
+      }
 
     // Get the value of the current element.
     const HTTP_Value&
     current_value() const noexcept
-      { return this->m_value;  }
+      {
+        return this->m_value;
+      }
 
     HTTP_Value&
     mut_current_value() noexcept
-      { return this->m_value;  }
+      {
+        return this->m_value;
+      }
   };
 
 }  // namespace poseidon

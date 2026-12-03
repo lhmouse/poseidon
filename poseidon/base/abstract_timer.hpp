@@ -39,7 +39,9 @@ class Abstract_Timer
     // operation cannot be undone.
     void
     abandon() noexcept
-      { this->m_abandoned.store(true);  }
+      {
+        this->m_abandoned.store(true);
+      }
   };
 
 }  // namespace poseidon
