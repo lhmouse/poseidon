@@ -7,7 +7,7 @@
 #include "../fwd.hpp"
 #include "../base/datetime.hpp"
 #include <mysql/mysql.h>
-namespace poseidon {
+namespace poseidon::details_mysql {
 
 class scoped_MYSQL
   {
@@ -38,22 +38,22 @@ class scoped_MYSQL
       { return this->m_mysql;  }
   };
 
-struct MYSQL_STMT_deleter
+struct STMT_deleter
   {
     void
     operator()(::MYSQL_STMT* p) const noexcept
       { ::mysql_stmt_close(p);  }
   };
 
-struct MYSQL_RES_deleter
+struct RES_deleter
   {
     void
     operator()(::MYSQL_RES* p) const noexcept
       { ::mysql_free_result(p);  }
   };
 
-using uniptr_MYSQL_STMT = ::asteria::unique_ptr<::MYSQL_STMT, MYSQL_STMT_deleter>;
-using uniptr_MYSQL_RES = ::asteria::unique_ptr<::MYSQL_RES, MYSQL_RES_deleter>;
+using uniptr_STMT = ::asteria::unique_ptr<::MYSQL_STMT, STMT_deleter>;
+using uniptr_RES = ::asteria::unique_ptr<::MYSQL_RES, RES_deleter>;
 
-}  // namespace poseidon
+}  // namespace poseidon::details_mysql
 #endif

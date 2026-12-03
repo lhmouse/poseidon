@@ -19,10 +19,10 @@ class MySQL_Connection
     bool m_connected;
     bool m_reset_clear;
 
-    scoped_MYSQL m_mysql;
-    uniptr_MYSQL_STMT m_stmt;
-    uniptr_MYSQL_RES m_meta;
-    uniptr_MYSQL_RES m_res;
+    details_mysql::scoped_MYSQL m_mysql;
+    details_mysql::uniptr_STMT m_stmt;
+    details_mysql::uniptr_RES m_meta;
+    details_mysql::uniptr_RES m_res;
 
   public:
     // Sets connection parameters. This function does not attempt to connect
