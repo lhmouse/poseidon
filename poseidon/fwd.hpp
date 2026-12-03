@@ -38,7 +38,6 @@ extern "C++" void poseidon_module_main();  // see below
 
 namespace poseidon {
 namespace noadl = poseidon;
-namespace fwd {
 
 // Aliases
 using ::std::initializer_list;
@@ -430,8 +429,142 @@ operator!=(const char* lhs, chars_view rhs) noexcept
     return (::asteria::xstrlen(lhs) != rhs.n) || (::asteria::xmemcmp(lhs, rhs.p, rhs.n) != 0);
   }
 
-}  // namespace fwd
-using namespace fwd;
+// Log helpers
+class Abstract_Log_Composer
+  {
+  private:
+    const char* m_func;
+    const char* m_file;
+    uint32_t m_line;
+
+  public:
+    Abstract_Log_Composer(const char* func, const char* file, uint32_t line) noexcept
+      :
+        m_func(func), m_file(file), m_line(line)
+      {
+      }
+
+  public:
+    Abstract_Log_Composer(const Abstract_Log_Composer&) = delete;
+    Abstract_Log_Composer& operator=(const Abstract_Log_Composer&) & = delete;
+    virtual ~Abstract_Log_Composer() = default;
+
+    const char*
+    func() const noexcept
+      {
+        return this->m_func;
+      }
+
+    const char*
+    file() const noexcept
+      {
+        return this->m_file;
+      }
+
+    uint32_t
+    line() const noexcept
+      {
+        return this->m_line;
+      }
+
+    virtual
+    void
+    compose(tinyfmt& fmt) const = 0;
+  };
+
+template<class xCompose>
+class Log_Composer
+  :
+    public Abstract_Log_Composer
+  {
+  private:
+    static_assert(::std::is_nothrow_copy_constructible<xCompose>::value, "!nothrow copy");
+    static_assert(::std::is_nothrow_move_constructible<xCompose>::value, "!nothrow move");
+    xCompose m_compose;
+
+  public:
+    Log_Composer(const char* func, const char* file, uint32_t line, const xCompose& c) noexcept
+      :
+        Abstract_Log_Composer(func, file, line), m_compose(c)
+      {
+      }
+
+    Log_Composer(const char* func, const char* file, uint32_t line, xCompose&& c) noexcept
+      :
+        Abstract_Log_Composer(func, file, line), m_compose(move(c))
+      {
+      }
+
+  public:
+    virtual
+    void
+    compose(tinyfmt& fmt) const override
+      {
+        this->m_compose(fmt);
+      }
+  };
+
+template<class xCompose>
+Log_Composer<typename ::std::decay<xCompose>::type>
+make_log_composer(const char* func, const char* file, uint32_t line, xCompose&& c)
+  {
+    return Log_Composer<typename ::std::decay<xCompose>::type>(
+                             func, file, line, forward<xCompose>(c));
+  }
+
+__attribute__((__const__, __leaf__))
+bool
+is_log_enabled(uint8_t level) noexcept;
+
+bool
+push_log_message(uint8_t level, const Abstract_Log_Composer& composer) noexcept;
+
+::std::runtime_error
+create_runtime_error(const Abstract_Log_Composer& composer);
+
+// Compose a log message and enqueue it into the global logger. The `TEMPLATE`
+// argument shall be a list of string literals in parentheses. Multiple strings
+// are joined with line separators. `format()` is to be found via ADL.
+#define POSEIDON_LOG_(LEVEL, TEMPLATE, ...)  \
+  (::poseidon::is_log_enabled(LEVEL)  \
+   && ::poseidon::push_log_message(LEVEL, ::poseidon::make_log_composer(  \
+             __func__, __FILE__, __LINE__,  \
+             [&](::asteria::tinyfmt& fmt_Fgc8rb56) {  \
+               using ::asteria::format;  \
+               format(fmt_Fgc8rb56,  \
+                   (::asteria::make_string_template TEMPLATE), ##__VA_ARGS__);  \
+             })))
+
+#define POSEIDON_LOG_FATAL(...)   POSEIDON_LOG_(0, __VA_ARGS__)
+#define POSEIDON_LOG_ERROR(...)   POSEIDON_LOG_(1, __VA_ARGS__)
+#define POSEIDON_LOG_WARN(...)    POSEIDON_LOG_(2, __VA_ARGS__)
+#define POSEIDON_LOG_INFO(...)    POSEIDON_LOG_(3, __VA_ARGS__)
+#define POSEIDON_LOG_DEBUG(...)   POSEIDON_LOG_(4, __VA_ARGS__)
+#define POSEIDON_LOG_TRACE(...)   POSEIDON_LOG_(5, __VA_ARGS__)
+
+// Throws an `std::runtime_error` object. The `TEMPLATE` argument shall be a
+// list of string literals in parentheses. Multiple strings are joined with
+// line separators. `format()` is to be found via ADL.
+#define POSEIDON_THROW(TEMPLATE, ...)  \
+  (throw ::poseidon::create_runtime_error(::poseidon::make_log_composer(  \
+             __func__, __FILE__, __LINE__,  \
+             [&](::asteria::tinyfmt& fmt_Fgc8rb56) {  \
+               using ::asteria::format;  \
+               format(fmt_Fgc8rb56,  \
+                   (::asteria::make_string_template TEMPLATE), ##__VA_ARGS__);  \
+             })))
+
+#define POSEIDON_CATCH_EVERYTHING(...)  \
+  do  \
+    try { static_cast<void>(__VA_ARGS__);  }  \
+    catch(::std::exception& ex_si8R)  \
+    { POSEIDON_LOG_WARN(("POSEIDON_CATCH_EVERYTHING: $1"), ex_si8R);  }  \
+  while(false)  // no semicolon
+
+#define POSEIDON_CHECK(...)  \
+  (static_cast<bool>(__VA_ARGS__)  \
+    ? void()  \
+    : POSEIDON_THROW(("POSEIDON_CHECK: " #__VA_ARGS__)));
 
 // Base types
 class UUID;
@@ -548,6 +681,7 @@ extern const phcow_string empty_phcow_string;
 
 extern class Main_Config main_config;
 extern class Logger logger;
+
 extern class Timer_Scheduler timer_scheduler;
 extern class Task_Scheduler task_scheduler;
 extern class Network_Scheduler network_scheduler;
