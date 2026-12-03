@@ -89,17 +89,15 @@ class Mongo_Value
         return *this;
       }
 
-    template<typename ycharT, size_t N,
-    ASTERIA_ENABLE_IF(::std::is_same<ycharT, char>::value)>
-    Mongo_Value(const ycharT (*ps)[N]) noexcept
+    template<size_t N>
+    Mongo_Value(const char (*ps)[N]) noexcept
       {
         this->m_stor.emplace<cow_string>(ps);
       }
 
-    template<typename ycharT, size_t N,
-    ASTERIA_ENABLE_IF(::std::is_same<ycharT, char>::value)>
+    template<size_t N>
     Mongo_Value&
-    operator=(const ycharT (*ps)[N]) noexcept
+    operator=(const char (*ps)[N]) noexcept
       {
         this->open_utf8() = ps;
         return *this;

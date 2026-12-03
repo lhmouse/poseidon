@@ -95,17 +95,15 @@ class MySQL_Value
         return *this;
       }
 
-    template<typename ycharT, size_t N,
-    ASTERIA_ENABLE_IF(::std::is_same<ycharT, char>::value)>
-    MySQL_Value(const ycharT (*ps)[N]) noexcept
+    template<size_t N>
+    MySQL_Value(const char (*ps)[N]) noexcept
       {
         this->m_stor.emplace<cow_string>(ps);
       }
 
-    template<typename ycharT, size_t N,
-    ASTERIA_ENABLE_IF(::std::is_same<ycharT, char>::value)>
+    template<size_t N>
     MySQL_Value&
-    operator=(const ycharT (*ps)[N]) &
+    operator=(const char (*ps)[N]) &
       {
         this->open_blob() = ps;
         return *this;

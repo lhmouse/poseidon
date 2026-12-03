@@ -62,17 +62,15 @@ class Redis_Value
         return *this;
       }
 
-    template<typename ycharT, size_t N,
-    ASTERIA_ENABLE_IF(::std::is_same<ycharT, char>::value)>
-    Redis_Value(const ycharT (*ps)[N]) noexcept
+    template<size_t N>
+    Redis_Value(const char (*ps)[N]) noexcept
       {
         this->m_stor.emplace<cow_string>(ps);
       }
 
-    template<typename ycharT, size_t N,
-    ASTERIA_ENABLE_IF(::std::is_same<ycharT, char>::value)>
+    template<size_t N>
     Redis_Value&
-    operator=(const ycharT (*ps)[N]) &
+    operator=(const char (*ps)[N]) &
       {
         this->open_string() = ps;
         return *this;

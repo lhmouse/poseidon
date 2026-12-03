@@ -60,9 +60,8 @@ class HTTP_Value
         return *this;
       }
 
-    template<typename ycharT, size_t N,
-    ASTERIA_ENABLE_IF(::std::is_same<ycharT, char>::value)>
-    HTTP_Value(const ycharT (*ps)[N])
+    template<size_t N>
+    HTTP_Value(const char (*ps)[N])
       :
         m_str(ps),
         m_vm(vm_str_valid)
@@ -70,10 +69,9 @@ class HTTP_Value
         this->do_update_variants();
       }
 
-    template<typename ycharT, size_t N,
-    ASTERIA_ENABLE_IF(::std::is_same<ycharT, char>::value)>
+    template<size_t N>
     HTTP_Value&
-    operator=(const ycharT (*ps)[N]) &
+    operator=(const char (*ps)[N]) &
       {
         this->m_str = ps;
         this->m_vm = vm_str_valid;
