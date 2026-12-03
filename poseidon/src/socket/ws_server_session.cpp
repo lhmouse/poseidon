@@ -77,6 +77,9 @@ do_on_http_upgraded_stream(linear_buffer& data, bool eof)
         return;
       }
 
+      auto& header = this->m_parser.mut_frame_header();
+      auto& payload = this->m_parser.mut_frame_payload();
+
       if(!this->m_parser.frame_header_complete()) {
         this->m_parser.parse_frame_header_from_stream(data);
 
@@ -88,6 +91,16 @@ do_on_http_upgraded_stream(linear_buffer& data, bool eof)
 
         if(!this->m_parser.frame_header_complete())
           return;
+
+        // A non-continuation data frame starts a new message.
+        if((header.opcode > ws_opcode_CONTINUATION) && (header.opcode < ws_opcode_CLOSE)) {
+          this->m_msg.clear();
+          if(this->m_pmce_opt) {
+            plain_mutex::unique_lock lock;
+            auto& out_buf = this->m_pmce_opt->inflate_output_buffer(lock);
+            out_buf.clear();
+          }
+        }
       }
 
       if(!this->m_parser.frame_payload_complete()) {
@@ -99,20 +112,7 @@ do_on_http_upgraded_stream(linear_buffer& data, bool eof)
           return;
         }
 
-        auto& payload = this->m_parser.mut_frame_payload();
-
-        if(this->m_parser.frame_header().opcode <= 7) {
-          // This is a data frame. If it is not a CONTINUATION, it must start a
-          // new message.
-          if(this->m_parser.frame_header().opcode != 0) {
-            this->m_msg.clear();
-            if(this->m_pmce_opt) {
-              plain_mutex::unique_lock lock;
-              auto& out_buf = this->m_pmce_opt->inflate_output_buffer(lock);
-              out_buf.clear();
-            }
-          }
-
+        if(header.opcode < ws_opcode_CLOSE) {
           // The RSV1 bit indicates part of a compressed message.
           if(this->m_parser.message_rsv1()) {
             if(!this->m_pmce_opt) {
@@ -145,8 +145,8 @@ do_on_http_upgraded_stream(linear_buffer& data, bool eof)
 
         // Handle this frame. Fragmented data frames have already been handled, so
         // don't do it again. Control frames must be processed as a whole.
-        if(this->m_parser.frame_header().fin)
-          switch(this->m_parser.frame_header().opcode)
+        if(header.fin)
+          switch(header.opcode)
             {
             case ws_opcode_CONTINUATION:
             case ws_opcode_TEXT:
