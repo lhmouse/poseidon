@@ -30,12 +30,10 @@ struct Message
     cow_string text;
   };
 
-#define NEL_HT_  "\x1B\x45\t"
-
 constexpr char s_escapes[][5] =
   {
     "\\0",   "\\x01", "\\x02", "\\x03", "\\x04", "\\x05", "\\x06", "\\a",
-    "\\b",   "\t",    NEL_HT_, "\\v",   "\\f",   "\\r",   "\\x0E", "\\x0F",
+    "\\b",   "\t",    "\eE\t", "\\v",   "\\f",   "\\r",   "\\x0E", "\\x0F",
     "\\x10", "\\x11", "\\x12", "\\x13", "\\x14", "\\x15", "\\x16", "\\x17",
     "\\x18", "\\x19", "\\x1A", "\\x1B", "\\x1C", "\\x1D", "\\x1E", "\\x1F",
     " ",     "!",     "\"",    "#",     "$",     "%",     "&",     "\'",
@@ -149,7 +147,7 @@ do_write_nothrow(xFiles& io_files, const Level_Config& lconf, const Message& msg
 
     // Terminate the message.
     do_color(mtext, lconf, "0");  // reset
-    mtext.puts(NEL_HT_);
+    mtext.puts("\eE\t");
 
     // Write the thread name and ID.
     do_color(mtext, lconf, "90");  // grey
@@ -169,7 +167,7 @@ do_write_nothrow(xFiles& io_files, const Level_Config& lconf, const Message& msg
     mtext.putc(':');
     nump.put_DU(msg.line);
     mtext.putn(nump.data(), nump.size());
-    mtext.puts("'" NEL_HT_);
+    mtext.puts("'\eE\t");
 
     // Append a genuine new line for grep'ing.
     mtext.unaccept(1);
