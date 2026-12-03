@@ -5,31 +5,41 @@
 #define POSEIDON_UTILS_
 
 #include "fwd.hpp"
-#include "details/error_handling.hpp"
 namespace poseidon {
+
+// Helper routines
+__attribute__((__const__, __leaf__))
+bool
+is_log_enabled(uint8_t level) noexcept;
+
+bool
+push_log_message(uint8_t level, const char* func, const char* file, uint32_t line,
+      void* composer, vfn<tinyfmt&, void*>* composer_fn);
+
+::std::runtime_error
+create_runtime_error(const char* func, const char* file, uint32_t line,
+      void* composer, vfn<tinyfmt&, void*>* composer_fn);
 
 // Compose a log message and enqueue it into the global logger. The `TEMPLATE`
 // argument shall be a list of string literals in parentheses. Multiple strings
 // are joined with line separators. `format()` is to be found via ADL.
 #define POSEIDON_LOG_(LEVEL, TEMPLATE, ...)  \
-  (::poseidon::do_is_log_enabled(LEVEL)  \
+  (::poseidon::is_log_enabled(LEVEL)  \
    &&  \
-   ([&](const char* func_ce7d) -> bool  \
+   ([&](const char* func_wcFF5PSH) -> bool  \
       __attribute__((__nothrow__, __noinline__))  \
     {  \
+      auto c_BShdx2Tl = [&](::asteria::tinyfmt& fmt_Fgc8rb56)  \
+        {  \
+          using ::asteria::format;  \
+          format(fmt_Fgc8rb56, (::asteria::make_string_template TEMPLATE), ##__VA_ARGS__);  \
+        };  \
+      \
       try {  \
-        auto c_Ru6q = [&](::asteria::tinyfmt& fmt_Ko0i)  \
-          {  \
-            using ::asteria::format;  \
-            format(fmt_Ko0i, (::asteria::make_string_template TEMPLATE),  \
-                    ##__VA_ARGS__);  \
-          };  \
-        \
-        ::poseidon::do_push_log_message(\
-            LEVEL, func_ce7d, __FILE__, __LINE__,  \
-            &c_Ru6q,  \
-            [](::asteria::tinyfmt& fmt_Ko0i, void* p_5Gae)  \
-              { (*(static_cast<decltype(c_Ru6q)*>(p_5Gae)))(fmt_Ko0i);  });  \
+        ::poseidon::push_log_message(\
+              LEVEL, func_wcFF5PSH, __FILE__, __LINE__, &c_BShdx2Tl,  \
+              [](::asteria::tinyfmt& fmt_Fgc8rb56, void* p_m9fWCgC7)  \
+                { (*(static_cast<decltype(c_BShdx2Tl)*>(p_m9fWCgC7)))(fmt_Fgc8rb56);  });  \
       }  \
       catch(...) { }  \
       return true;  \
@@ -47,21 +57,19 @@ namespace poseidon {
 // line separators. `format()` is to be found via ADL.
 #define POSEIDON_THROW(TEMPLATE, ...)  \
   (throw \
-   ([&](const char* func_ce7d) -> ::std::runtime_error  \
+   ([&](const char* func_wcFF5PSH) -> ::std::runtime_error  \
       __attribute__((__noinline__))  \
     {  \
-      auto c_Ru6q = [&](::asteria::tinyfmt& fmt_Ko0i)  \
+      auto c_BShdx2Tl = [&](::asteria::tinyfmt& fmt_Fgc8rb56)  \
         {  \
           using ::asteria::format;  \
-          format(fmt_Ko0i, (::asteria::make_string_template TEMPLATE),  \
-                  ##__VA_ARGS__);  \
+          format(fmt_Fgc8rb56, (::asteria::make_string_template TEMPLATE), ##__VA_ARGS__);  \
         };  \
       \
-      return ::poseidon::do_create_runtime_error(\
-          func_ce7d, __FILE__, __LINE__,  \
-          &c_Ru6q,  \
-          [](::asteria::tinyfmt& fmt_Ko0i, void* p_5Gae)  \
-            { (*(static_cast<decltype(c_Ru6q)*>(p_5Gae)))(fmt_Ko0i);  });  \
+      return ::poseidon::create_runtime_error(\
+              func_wcFF5PSH, __FILE__, __LINE__, &c_BShdx2Tl,  \
+              [](::asteria::tinyfmt& fmt_Fgc8rb56, void* p_m9fWCgC7)  \
+                { (*(static_cast<decltype(c_BShdx2Tl)*>(p_m9fWCgC7)))(fmt_Fgc8rb56);  });  \
     } (__func__)))
 
 #define POSEIDON_CATCH_EVERYTHING(...)  \

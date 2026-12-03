@@ -12,13 +12,13 @@
 namespace poseidon {
 
 bool
-do_is_log_enabled(uint8_t level) noexcept
+is_log_enabled(uint8_t level) noexcept
   {
     return logger.enabled(level);
   }
 
 bool
-do_push_log_message(uint8_t level, const char* func, const char* file, uint32_t line,
+push_log_message(uint8_t level, const char* func, const char* file, uint32_t line,
       void* composer, vfn<tinyfmt&, void*>* composer_fn)
   {
     ::asteria::tinyfmt_str fmt;
@@ -32,7 +32,7 @@ do_push_log_message(uint8_t level, const char* func, const char* file, uint32_t 
   }
 
 ::std::runtime_error
-do_create_runtime_error(const char* func, const char* file, uint32_t line,
+create_runtime_error(const char* func, const char* file, uint32_t line,
       void* composer, vfn<tinyfmt&, void*>* composer_fn)
   {
     ::asteria::tinyfmt_str fmt;

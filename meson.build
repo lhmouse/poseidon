@@ -68,8 +68,7 @@ poseidon_include = [
   'poseidon/details/redis_fwd.hpp', 'poseidon/static/redis_connector.hpp',
   'poseidon/redis/enums.hpp', 'poseidon/redis/redis_value.hpp',
   'poseidon/redis/redis_connection.hpp', 'poseidon/fiber/redis_query_future.hpp',
-  'poseidon/fiber/redis_scan_and_get_future.hpp', 'poseidon/details/error_handling.hpp',
-  'poseidon/base/appointment.hpp', 'poseidon/details/trigonometry.hpp',
+  'poseidon/fiber/redis_scan_and_get_future.hpp', 'poseidon/base/appointment.hpp',
   'poseidon/geometry.hpp' ]
 
 poseidon_src = [

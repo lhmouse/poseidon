@@ -5,7 +5,6 @@
 #define POSEIDON_GEOMETRY_
 
 #include "fwd.hpp"
-#include "details/trigonometry.hpp"
 #include <cmath>
 #include <xmmintrin.h>
 #pragma GCC diagnostic push
@@ -13,6 +12,21 @@
 #pragma GCC diagnostic ignored "-Wfloat-conversion"
 #pragma GCC diagnostic error "-Wdouble-promotion"
 namespace poseidon {
+
+struct Trigonometric
+  {
+    float sin;
+    float cos;
+    float tan;
+  };
+
+__attribute__((__const__, __leaf__))
+const Trigonometric&
+trig_degrees(int theta) noexcept;
+
+__attribute__((__const__, __leaf__))
+int
+arctan_degrees(float y, float x) noexcept;
 
 struct degrees
   {
@@ -68,7 +82,7 @@ struct degrees
         if(ASTERIA_CONSTANT_P(::std::sin(t * 0.0174532925F)))
           return ::std::sin(t * 0.0174532925F);
         else
-          return noadl::do_trig_degrees(t).sin;
+          return noadl::trig_degrees(t).sin;
       }
 
     constexpr
@@ -78,7 +92,7 @@ struct degrees
         if(ASTERIA_CONSTANT_P(::std::cos(t * 0.0174532925F)))
           return ::std::cos(t * 0.0174532925F);
         else
-          return noadl::do_trig_degrees(t).cos;
+          return noadl::trig_degrees(t).cos;
       }
 
     constexpr
@@ -88,7 +102,7 @@ struct degrees
         if(ASTERIA_CONSTANT_P(::std::tan(t * 0.0174532925F)))
           return ::std::tan(t * 0.0174532925F);
         else
-          return noadl::do_trig_degrees(t).tan;
+          return noadl::trig_degrees(t).tan;
       }
   };
 
@@ -210,7 +224,7 @@ struct vector2
         if(ASTERIA_CONSTANT_P(::std::atan2(y, x) * 57.2957795F))
           return degrees(::std::atan2(y, x) * 57.2957795F);
         else
-          return degrees(noadl::do_arctan_degrees(y, x));
+          return degrees(noadl::arctan_degrees(y, x));
       }
 
     constexpr
