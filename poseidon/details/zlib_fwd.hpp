@@ -8,24 +8,24 @@
 #define ZLIB_CONST 1
 #define Z_SOLO 1
 #include <zlib.h>
-namespace poseidon {
+namespace poseidon::details_zlib {
 
-enum zlib_Format : uint8_t
+enum Format : uint8_t
   {
-    zlib_deflate  = 0,  // deflate data with zlib header
-    zlib_raw      = 1,  // raw deflate data
-    zlib_gzip     = 2,  // deflate data with gzip header
+    format_deflate  = 0,  // deflate data with zlib header
+    format_raw      = 1,  // raw deflate data
+    format_gzip     = 2,  // deflate data with gzip header
   };
 
-class scoped_deflate_stream
+class scoped_Deflate
   {
   private:
     mutable ::z_stream m_strm[1];
 
   public:
-    scoped_deflate_stream(zlib_Format fmt, uint8_t wbits, int level = Z_DEFAULT_COMPRESSION)
+    scoped_Deflate(Format fmt, uint8_t wbits, int level = -1)
       {
-        if((fmt != zlib_deflate) && (fmt != zlib_raw) && (fmt != zlib_gzip))
+        if((fmt != format_deflate) && (fmt != format_raw) && (fmt != format_gzip))
           ::asteria::sprintf_and_throw<::std::invalid_argument>(
                 "scoped_deflate_stream: format `%d` not valid", fmt);
 
@@ -44,9 +44,9 @@ class scoped_deflate_stream
         this->m_strm->avail_in = 0;
 
         int fmt_wbits = wbits;
-        if(fmt == zlib_raw)
+        if(fmt == format_raw)
           fmt_wbits *= -1;
-        else if(fmt == zlib_gzip)
+        else if(fmt == format_gzip)
           fmt_wbits += 16;
 
         if(::deflateInit2(this->m_strm, level, Z_DEFLATED, fmt_wbits, 9,
@@ -55,13 +55,13 @@ class scoped_deflate_stream
                 "scoped_deflate_stream: insufficient memory");
       }
 
-    ~scoped_deflate_stream()
+    ~scoped_Deflate()
       {
         ::deflateEnd(this->m_strm);
       }
 
-    scoped_deflate_stream(const scoped_deflate_stream&) = delete;
-    scoped_deflate_stream& operator=(const scoped_deflate_stream&) & = delete;
+    scoped_Deflate(const scoped_Deflate&) = delete;
+    scoped_Deflate& operator=(const scoped_Deflate&) & = delete;
 
     operator
     ::z_stream*() const noexcept
@@ -88,15 +88,15 @@ class scoped_deflate_stream
       }
   };
 
-class scoped_inflate_stream
+class scoped_Inflate
   {
   private:
     mutable ::z_stream m_strm[1];
 
   public:
-    scoped_inflate_stream(zlib_Format fmt, uint8_t wbits)
+    scoped_Inflate(Format fmt, uint8_t wbits)
       {
-        if((fmt != zlib_deflate) && (fmt != zlib_raw) && (fmt != zlib_gzip))
+        if((fmt != format_deflate) && (fmt != format_raw) && (fmt != format_gzip))
           ::asteria::sprintf_and_throw<::std::invalid_argument>(
                 "scoped_inflate_stream: format `%d` not valid", fmt);
 
@@ -111,9 +111,9 @@ class scoped_inflate_stream
         this->m_strm->avail_in = 0;
 
         int fmt_wbits = wbits;
-        if(fmt == zlib_raw)
+        if(fmt == format_raw)
           fmt_wbits *= -1;
-        else if(fmt == zlib_gzip)
+        else if(fmt == format_gzip)
           fmt_wbits += 16;
 
         if(::inflateInit2(this->m_strm, fmt_wbits) != Z_OK)
@@ -121,13 +121,13 @@ class scoped_inflate_stream
                 "scoped_inflate_stream: insufficient memory");
       }
 
-    ~scoped_inflate_stream()
+    ~scoped_Inflate()
       {
         ::inflateEnd(this->m_strm);
       }
 
-    scoped_inflate_stream(const scoped_inflate_stream&) = delete;
-    scoped_inflate_stream& operator=(const scoped_inflate_stream&) & = delete;
+    scoped_Inflate(const scoped_Inflate&) = delete;
+    scoped_Inflate& operator=(const scoped_Inflate&) & = delete;
 
     operator
     ::z_stream*() const noexcept
@@ -154,5 +154,5 @@ class scoped_inflate_stream
       }
   };
 
-}  // namespace poseidon
+}  // namespace poseidon::details_zlib
 #endif

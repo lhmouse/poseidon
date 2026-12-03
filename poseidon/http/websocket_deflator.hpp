@@ -13,12 +13,12 @@ class WebSocket_Deflator
   private:
     // deflator (send)
     mutable plain_mutex m_def_mtx;
-    scoped_deflate_stream m_def_strm;
+    details_zlib::scoped_Deflate m_deflate;
     linear_buffer m_def_buf;
 
     // inflator (recv)
     mutable plain_mutex m_inf_mtx;
-    scoped_inflate_stream m_inf_strm;
+    details_zlib::scoped_Inflate m_inflate;
     linear_buffer m_inf_buf;
 
   public:

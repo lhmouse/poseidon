@@ -10,8 +10,10 @@ namespace poseidon {
 WebSocket_Deflator::
 WebSocket_Deflator(const WebSocket_Frame_Parser& parser)
   :
-    m_def_strm(zlib_raw, parser.pmce_sender_window_bits(), parser.pmce_compression_level()),
-    m_inf_strm(zlib_raw, parser.pmce_receiver_window_bits())
+    m_deflate(details_zlib::format_raw,
+               parser.pmce_sender_window_bits(), parser.pmce_compression_level()),
+    m_inflate(details_zlib::format_raw,
+               parser.pmce_receiver_window_bits())
   {
   }
 
@@ -25,7 +27,7 @@ WebSocket_Deflator::
 deflate_reset(plain_mutex::unique_lock& lock) noexcept
   {
     lock.lock(this->m_def_mtx);
-    ::deflateReset(this->m_def_strm);
+    ::deflateReset(this->m_deflate);
   }
 
 void
@@ -44,17 +46,17 @@ deflate_message_stream(plain_mutex::unique_lock& lock, chars_view data)
       // Allocate an output buffer and write compressed data there.
       size_t out_size = this->m_def_buf.reserve_after_end(1024);
       char* out_ptr = this->m_def_buf.mut_end();
-      this->m_def_strm.set_buffers(out_ptr, out_ptr + out_size, in_ptr, in_end);
-      err = ::deflate(this->m_def_strm, Z_NO_FLUSH);
+      this->m_deflate.set_buffers(out_ptr, out_ptr + out_size, in_ptr, in_end);
+      err = ::deflate(this->m_deflate, Z_NO_FLUSH);
 
-      this->m_def_strm.get_buffers(out_ptr, in_ptr);
+      this->m_deflate.get_buffers(out_ptr, in_ptr);
       this->m_def_buf.accept(static_cast<size_t>(out_ptr - this->m_def_buf.mut_end()));
 
       if(is_none_of(err, { Z_OK, Z_BUF_ERROR }))
         POSEIDON_THROW((
             "Failed to compress WebSocket message; zlib error: $1",
             "[`deflate()` returned `$2`]"),
-            this->m_def_strm.msg(), err);
+            this->m_deflate.msg(), err);
     }
     while((in_ptr != in_end) && (err == Z_OK));
   }
@@ -72,17 +74,17 @@ deflate_message_finish(plain_mutex::unique_lock& lock)
       // Allocate an output buffer and write compressed data there.
       size_t out_size = this->m_def_buf.reserve_after_end(16);
       char* out_ptr = this->m_def_buf.mut_end();
-      this->m_def_strm.set_buffers(out_ptr, out_ptr + out_size, in_ptr, in_end);
-      err = ::deflate(this->m_def_strm, Z_SYNC_FLUSH);
+      this->m_deflate.set_buffers(out_ptr, out_ptr + out_size, in_ptr, in_end);
+      err = ::deflate(this->m_deflate, Z_SYNC_FLUSH);
 
-      this->m_def_strm.get_buffers(out_ptr, in_ptr);
+      this->m_deflate.get_buffers(out_ptr, in_ptr);
       this->m_def_buf.accept(static_cast<size_t>(out_ptr - this->m_def_buf.mut_end()));
 
       if(is_none_of(err, { Z_OK, Z_BUF_ERROR }))
         POSEIDON_THROW((
             "Failed to compress WebSocket message; zlib error: $1",
             "[`deflate()` returned `$2`]"),
-            this->m_def_strm.msg(), err);
+            this->m_deflate.msg(), err);
     }
     while(err == Z_OK);
 
@@ -108,17 +110,17 @@ inflate_message_stream(plain_mutex::unique_lock& lock,
       // Allocate an output buffer and write compressed data there.
       size_t out_size = this->m_inf_buf.reserve_after_end(1024);
       char* out_ptr = this->m_inf_buf.mut_end();
-      this->m_inf_strm.set_buffers(out_ptr, out_ptr + out_size, in_ptr, in_end);
-      err = ::inflate(this->m_inf_strm, Z_SYNC_FLUSH);
+      this->m_inflate.set_buffers(out_ptr, out_ptr + out_size, in_ptr, in_end);
+      err = ::inflate(this->m_inflate, Z_SYNC_FLUSH);
 
-      this->m_inf_strm.get_buffers(out_ptr, in_ptr);
+      this->m_inflate.get_buffers(out_ptr, in_ptr);
       this->m_inf_buf.accept(static_cast<size_t>(out_ptr - this->m_inf_buf.mut_end()));
 
       if(is_none_of(err, { Z_OK, Z_BUF_ERROR }))
         POSEIDON_THROW((
             "Failed to decompress WebSocket message; zlib error: $1",
             "[`inflate()` returned `$2`]"),
-            this->m_inf_strm.msg(), err);
+            this->m_inflate.msg(), err);
 
       if(this->m_inf_buf.size() > max_message_length)
         POSEIDON_THROW((
@@ -141,17 +143,17 @@ inflate_message_finish(plain_mutex::unique_lock& lock)
       // Allocate an output buffer and write compressed data there.
       size_t out_size = this->m_inf_buf.reserve_after_end(16);
       char* out_ptr = this->m_inf_buf.mut_end();
-      this->m_inf_strm.set_buffers(out_ptr, out_ptr + out_size, in_ptr, in_end);
-      err = ::inflate(this->m_inf_strm, Z_SYNC_FLUSH);
+      this->m_inflate.set_buffers(out_ptr, out_ptr + out_size, in_ptr, in_end);
+      err = ::inflate(this->m_inflate, Z_SYNC_FLUSH);
 
-      this->m_inf_strm.get_buffers(out_ptr, in_ptr);
+      this->m_inflate.get_buffers(out_ptr, in_ptr);
       this->m_inf_buf.accept(static_cast<size_t>(out_ptr - this->m_inf_buf.mut_end()));
 
       if(is_none_of(err, { Z_OK, Z_BUF_ERROR }))
         POSEIDON_THROW((
             "Failed to decompress WebSocket message; zlib error: $1",
             "[`inflate()` returned `$2`]"),
-            this->m_inf_strm.msg(), err);
+            this->m_inflate.msg(), err);
     }
     while(err == Z_OK);
   }

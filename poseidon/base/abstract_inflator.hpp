@@ -11,11 +11,11 @@ namespace poseidon {
 class Abstract_Inflator
   {
   private:
-    scoped_inflate_stream m_strm;
+    details_zlib::scoped_Inflate m_strm;
 
   public:
     // Constructs a data decompressor.
-    explicit Abstract_Inflator(zlib_Format format);
+    explicit Abstract_Inflator(details_zlib::Format format);
 
   protected:
     // This callback is invoked to request an output buffer if none has been

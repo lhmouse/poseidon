@@ -11,11 +11,11 @@ namespace poseidon {
 class Abstract_Deflator
   {
   private:
-    scoped_deflate_stream m_strm;
+    details_zlib::scoped_Deflate m_strm;
 
   public:
     // Constructs a data compressor.
-    explicit Abstract_Deflator(zlib_Format format, int level = Z_DEFAULT_COMPRESSION);
+    explicit Abstract_Deflator(details_zlib::Format format, int level = -1);
 
   protected:
     // This callback is invoked to request an output buffer if none has been

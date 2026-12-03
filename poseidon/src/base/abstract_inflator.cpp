@@ -7,7 +7,7 @@
 namespace poseidon {
 
 Abstract_Inflator::
-Abstract_Inflator(zlib_Format format)
+Abstract_Inflator(details_zlib::Format format)
   :
     m_strm(format, 15)
   {
