@@ -45,7 +45,6 @@ do_abstract_socket_on_readable()
     auto& queue = this->do_abstract_socket_lock_read_queue(io_lock);
 
     for(;;) {
-      queue.clear();
       queue.reserve_after_end(0xFFFF);
       ::ssize_t ior = ::recv(this->do_socket_fd(), queue.mut_end(),
                              queue.capacity_after_end(), 0);

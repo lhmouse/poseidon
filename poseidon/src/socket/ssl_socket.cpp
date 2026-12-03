@@ -86,7 +86,6 @@ do_abstract_socket_on_readable()
     auto& queue = this->do_abstract_socket_lock_read_queue(io_lock);
 
     for(;;) {
-      queue.clear();
       queue.reserve_after_end(0xFFFF);
       size_t nread = queue.capacity_after_end();
       int ret = ::SSL_read_ex(this->m_ssl, queue.mut_end(), nread, &nread);
