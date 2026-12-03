@@ -49,14 +49,14 @@ do_on_ssl_stream(linear_buffer& data, bool eof)
         // Check headers.
         auto& req = this->m_req_parser.mut_headers();
 
-        if(req.is_proxy == false)
-          req.is_ssl = true;
-
         if(req.raw_host.empty()) {
           data.clear();
           this->do_on_https_request_error(req.method, http_status_bad_request);
           return;
         }
+
+        if(!req.is_proxy)
+          req.is_ssl = true;
 
         bool connection_close = this->m_req_parser.should_close_after_content();
         this->do_on_https_request_headers(req, connection_close);
