@@ -139,7 +139,7 @@ do_on_http_upgraded_stream(linear_buffer& data, bool eof)
 
           // If this is a data frame or continuation, its payload is part of a
           // (potentially fragmented) data message, so combine it.
-          auto opcode = static_cast<WS_Opcode>(this->m_parser.message_opcode());
+          WS_Opcode opcode = this->m_parser.message_opcode();
           ASTERIA_ASSERT(is_any_of(opcode, { ws_opcode_TEXT, ws_opcode_BINARY }));
           this->do_on_ws_message_data_stream(opcode, splice_buffers(this->m_msg, move(payload)));
         }
@@ -156,7 +156,7 @@ do_on_http_upgraded_stream(linear_buffer& data, bool eof)
             case ws_opcode_TEXT:
             case ws_opcode_BINARY:
               {
-                auto opcode = static_cast<WS_Opcode>(this->m_parser.message_opcode());
+                WS_Opcode opcode = this->m_parser.message_opcode();
                 ASTERIA_ASSERT(is_any_of(opcode, { ws_opcode_TEXT, ws_opcode_BINARY }));
                 this->do_on_ws_message_finish(opcode, move(this->m_msg));
                 break;

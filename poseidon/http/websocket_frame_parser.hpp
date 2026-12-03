@@ -144,18 +144,15 @@ class WebSocket_Frame_Parser
     // Creates a WebSocket handshake request from a client. The user may modify
     // the request URI or append new headers after this function returns. The
     // request headers shall be sent to a WebSocket server without a request body.
-    // This function requests PMCE. If PMCE is not desired, the caller should
-    // remove `Sec-WebSocket-Extensions` from `req.headers` after this function
-    // returns.
+    // This function requests PMCE unless compression is disabled by configuration.
     void
     create_handshake_request(HTTP_Request_Headers& req);
 
     // Accepts a WebSocket handshake request from a client, and composes a
     // corresponding response from the server. The response headers shall be sent
     // back to the WebSocket client verbatim, without a response body.
-    // This function enables PMCE if the client has requested it. If PMCE is not
-    // desired, the caller should remove `Sec-WebSocket-Extensions` from
-    // `resp.headers` after this function returns.
+    // This function enables PMCE for a supported offer unless compression is
+    // disabled by configuration.
     // This function doesn't report errors directly. After this function returns,
     // if `resp.status` equals `101`, a WebSocket connection will have been
     // established. Otherwise, the handshake will have failed and the connection
@@ -163,8 +160,8 @@ class WebSocket_Frame_Parser
     void
     accept_handshake_request(HTTP_Response_Headers& resp, const HTTP_Request_Headers& req);
 
-    // Accepts a WebSocket handshake response from the server. Users shall check
-    // whether `resp.status` equals `101`.
+    // Accepts a WebSocket handshake response from the server. On failure,
+    // `error()` returns true and the connection is not established.
     void
     accept_handshake_response(const HTTP_Response_Headers& resp);
 
@@ -248,10 +245,10 @@ class WebSocket_Frame_Parser
         return this->m_rsv3;
       }
 
-    uint8_t
+    WS_Opcode
     message_opcode() const noexcept
       {
-        return this->m_opcode;
+        return static_cast<WS_Opcode>(this->m_opcode);
       }
 
     // Clears the current complete frame, so the parser can start the next one.
