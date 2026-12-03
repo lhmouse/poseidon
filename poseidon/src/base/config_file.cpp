@@ -50,8 +50,7 @@ Config_File::
 query(chars_view vpath) const
   {
     enum Parser_State
-      {
-                         // "  main . array [ 123 ]  . value  "
+      {                  // "  main . array [ 123 ]  . value  "
         parser_name_i,   //  ^^     ^^               ^^
         parser_name,     //    ^^^^   ^^^^^            ^^^^^
         parser_name_t,   //        ^       ^      ^^^       ^^
