@@ -20,9 +20,9 @@ class Mongo_Connection
     bool m_reply_available;
     bool m_reset_clear;
 
-    uniptr_mongoc_client m_mongo;
-    scoped_bson m_reply;
-    uniptr_mongoc_cursor m_cursor;
+    details_mongo::uniptr_client m_mongo;
+    details_mongo::scoped_bson m_reply;
+    details_mongo::uniptr_cursor m_cursor;
 
   public:
     // Sets connection parameters. This function does not attempt to connect

@@ -11,7 +11,7 @@
 #include <bson/bson.h>
 #include <mongoc/mongoc.h>
 #pragma GCC diagnostic pop
-namespace poseidon {
+namespace poseidon::details_mongo {
 
 class scoped_bson
   {
@@ -45,30 +45,30 @@ class scoped_bson
       { return this->m_bson->len;  }
   };
 
-struct mongoc_uri_deleter
+struct URI_deleter
   {
     void
     operator()(::mongoc_uri_t* p) const noexcept
       { ::mongoc_uri_destroy(p);  }
   };
 
-struct mongoc_client_deleter
+struct Client_deleter
   {
     void
     operator()(::mongoc_client_t* p) const noexcept
       { ::mongoc_client_destroy(p);  }
   };
 
-struct mongoc_cursor_deleter
+struct Cursor_deleter
   {
     void
     operator()(::mongoc_cursor_t* p) const noexcept
       { ::mongoc_cursor_destroy(p);  }
   };
 
-using uniptr_mongoc_uri = ::asteria::unique_ptr<::mongoc_uri_t, mongoc_uri_deleter>;
-using uniptr_mongoc_client = ::asteria::unique_ptr<::mongoc_client_t, mongoc_client_deleter>;
-using uniptr_mongoc_cursor = ::asteria::unique_ptr<::mongoc_cursor_t, mongoc_cursor_deleter>;
+using uniptr_uri = ::asteria::unique_ptr<::mongoc_uri_t, URI_deleter>;
+using uniptr_client = ::asteria::unique_ptr<::mongoc_client_t, Client_deleter>;
+using uniptr_cursor = ::asteria::unique_ptr<::mongoc_cursor_t, Cursor_deleter>;
 
-}  // namespace poseidon
+}  // namespace poseidon::details_mongo
 #endif

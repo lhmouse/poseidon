@@ -17,7 +17,7 @@ Mongo_Connection(const cow_string& service_uri, const cow_string& password)
     // Parse the service URI.
     cow_string full_uri = "mongodb://" + service_uri;
     ::bson_error_t error;
-    uniptr_mongoc_uri uri;
+    details_mongo::uniptr_uri uri;
     if(!uri.reset(::mongoc_uri_new_with_error(full_uri.c_str(), &error)))
       POSEIDON_THROW((
           "Invalid Mongo service URI: ERROR $1.$2: $3",
@@ -101,7 +101,7 @@ execute(const Mongo_Document& cmd)
         ::bson_t temp;
       };
 
-    scoped_bson bson_cmd;
+    details_mongo::scoped_bson bson_cmd;
     ::std::forward_list<xFrame> stack;
     bool success = true;
     const Mongo_Array* cur_a = nullptr;
