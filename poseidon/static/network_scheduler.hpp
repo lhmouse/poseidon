@@ -15,8 +15,8 @@ class Network_Scheduler
     mutable plain_mutex m_conf_mutex;
     uint32_t m_event_buffer_size = 0;
     uint32_t m_throttle_size = 0;
-    uniptr_SSL_CTX m_server_ssl_ctx;
-    uniptr_SSL_CTX m_client_ssl_ctx;
+    details_openssl::uniptr_SSL_CTX m_server_ssl_ctx;
+    details_openssl::uniptr_SSL_CTX m_client_ssl_ctx;
 
     mutable plain_mutex m_epoll_mutex;
     unique_posix_fd m_epoll_fd;
@@ -44,7 +44,7 @@ class Network_Scheduler
     // The certificate is sent to clients for verification. If the server SSL
     // context is not available, an exception is thrown.
     // This function is thread-safe.
-    uniptr_SSL_CTX
+    details_openssl::uniptr_SSL_CTX
     server_ssl_ctx() const;
 
     // Gets the client SSL context for outgoing connections, which is always
@@ -52,7 +52,7 @@ class Network_Scheduler
     // specified in 'main.conf', server certificate verification is enabled;
     // otherwise, a warning is printed and no verification is performed.
     // This function is thread-safe.
-    uniptr_SSL_CTX
+    details_openssl::uniptr_SSL_CTX
     client_ssl_ctx() const;
 
     // Reloads configuration from 'main.conf'.

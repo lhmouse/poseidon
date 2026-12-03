@@ -20,7 +20,7 @@ class SSL_Socket
     friend class HTTPS_Server_Session;
     friend class HTTPS_Client_Session;
 
-    uniptr_SSL m_ssl;
+    details_openssl::uniptr_SSL m_ssl;
     ::asteria::Value m_user_data;
 
   protected:

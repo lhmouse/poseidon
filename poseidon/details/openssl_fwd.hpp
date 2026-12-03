@@ -7,7 +7,7 @@
 #include "../fwd.hpp"
 #include <openssl/bio.h>
 #include <openssl/ssl.h>
-namespace poseidon {
+namespace poseidon::details_openssl {
 
 struct BIO_deleter
   {
@@ -34,5 +34,5 @@ using uniptr_BIO = ::asteria::unique_ptr<::BIO, BIO_deleter>;
 using uniptr_SSL = ::asteria::unique_ptr<::SSL, SSL_deleter>;
 using uniptr_SSL_CTX = ::asteria::unique_ptr<::SSL_CTX, SSL_CTX_deleter>;
 
-}  // namespace poseidon
+}  // namespace poseidon::details_openssl
 #endif

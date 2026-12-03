@@ -59,7 +59,7 @@ do_find_socket_nolock(volatile Abstract_Socket* socket) noexcept
     __builtin_unreachable();
   }
 
-uniptr_SSL_CTX
+details_openssl::uniptr_SSL_CTX
 Network_Scheduler::
 server_ssl_ctx() const
   {
@@ -71,10 +71,10 @@ server_ssl_ctx() const
     // Increment the reference count of the SSL context, as configuration may
     // be reloaded once this function returns.
     ::SSL_CTX_up_ref(ptr);
-    return uniptr_SSL_CTX(ptr);
+    return details_openssl::uniptr_SSL_CTX(ptr);
   }
 
-uniptr_SSL_CTX
+details_openssl::uniptr_SSL_CTX
 Network_Scheduler::
 client_ssl_ctx() const
   {
@@ -86,7 +86,7 @@ client_ssl_ctx() const
     // Increment the reference count of the SSL context, as configuration may
     // be reloaded once this function returns.
     ::SSL_CTX_up_ref(ptr);
-    return uniptr_SSL_CTX(ptr);
+    return details_openssl::uniptr_SSL_CTX(ptr);
   }
 
 void
@@ -121,7 +121,7 @@ reload(const Config_File& conf_file)
 
     // The server SSL context is optional, and is created only if a certificate
     // is configured.
-    uniptr_SSL_CTX server_ssl_ctx;
+    details_openssl::uniptr_SSL_CTX server_ssl_ctx;
     if(def_cert != "") {
       if(!server_ssl_ctx.reset(::SSL_CTX_new(::TLS_server_method())))
         POSEIDON_THROW((
@@ -173,7 +173,7 @@ reload(const Config_File& conf_file)
     }
 
     // The client SSL context is always created for outgoing connections.
-    uniptr_SSL_CTX client_ssl_ctx;
+    details_openssl::uniptr_SSL_CTX client_ssl_ctx;
     if(!client_ssl_ctx.reset(::SSL_CTX_new(::TLS_client_method())))
       POSEIDON_THROW((
           "Could not allocate client SSL context: $1",
