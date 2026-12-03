@@ -33,13 +33,15 @@ do_on_ssl_stream(linear_buffer& data, bool eof)
         return;
       }
 
+      auto& req = this->m_req_parser.mut_headers();
+      auto& content = this->m_req_parser.mut_content();
+
       if(!this->m_req_parser.headers_complete()) {
         this->m_req_parser.parse_headers_from_stream(data, eof);
 
         if(this->m_req_parser.error()) {
           data.clear();
-          this->do_on_https_request_error(this->m_req_parser.headers().method,
-                                          this->m_req_parser.http_status_from_error());
+          this->do_on_https_request_error(req.method, this->m_req_parser.http_status_from_error());
           return;
         }
 
@@ -47,8 +49,6 @@ do_on_ssl_stream(linear_buffer& data, bool eof)
           return;
 
         // Check headers.
-        auto& req = this->m_req_parser.mut_headers();
-
         if(req.raw_host.empty()) {
           data.clear();
           this->do_on_https_request_error(req.method, http_status_bad_request);
@@ -67,20 +67,18 @@ do_on_ssl_stream(linear_buffer& data, bool eof)
 
         if(this->m_req_parser.error()) {
           data.clear();
-          this->do_on_https_request_error(this->m_req_parser.headers().method,
-                                          this->m_req_parser.http_status_from_error());
+          this->do_on_https_request_error(req.method, this->m_req_parser.http_status_from_error());
           return;
         }
 
-        this->do_on_https_request_content_stream(this->m_req_parser.mut_content());
+        this->do_on_https_request_content_stream(content);
 
         if(!this->m_req_parser.content_complete())
           return;
 
         // The message is complete now.
-        this->do_on_https_request_finish(move(this->m_req_parser.mut_headers()),
-                                         move(this->m_req_parser.mut_content()),
-                                         this->m_req_parser.should_close_after_content());
+        bool connection_close = this->m_req_parser.should_close_after_content();
+        this->do_on_https_request_finish(move(req), move(content), connection_close);
       }
 
       // Check whether the connection has switched to another protocol.

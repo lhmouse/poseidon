@@ -18,6 +18,21 @@ main()
     POSEIDON_TEST_CHECK(parser.next_element() == false);
     POSEIDON_TEST_CHECK(parser.next_attribute() == false);
 
+    parser.reload(&"first; ; option=10; \t, second; \t");
+    POSEIDON_TEST_CHECK(parser.next_element());
+    POSEIDON_TEST_CHECK(parser.current_name() == "first");
+    POSEIDON_TEST_CHECK(!parser.next_attribute());
+    POSEIDON_TEST_CHECK(!parser.error());
+    POSEIDON_TEST_CHECK(parser.next_attribute());
+    POSEIDON_TEST_CHECK(parser.current_name() == "option");
+    POSEIDON_TEST_CHECK(!parser.next_attribute());
+    POSEIDON_TEST_CHECK(!parser.error());
+    POSEIDON_TEST_CHECK(parser.next_element());
+    POSEIDON_TEST_CHECK(parser.current_name() == "second");
+    POSEIDON_TEST_CHECK(!parser.next_attribute());
+    POSEIDON_TEST_CHECK(!parser.next_element());
+    POSEIDON_TEST_CHECK(!parser.error());
+
     // `Alt-Svc`; attributes
     parser.reload(&"h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592001");
     POSEIDON_TEST_CHECK(parser.current_name() == "");

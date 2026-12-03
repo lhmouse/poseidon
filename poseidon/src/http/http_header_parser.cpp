@@ -54,8 +54,10 @@ do_next_attribute_from_separator()
     while((*sptr == ' ') || (*sptr == '\t'))
       sptr ++;
 
-    if((sptr == esptr) || (*sptr == ';') || (*sptr == ','))
+    if((sptr == esptr) || (*sptr == ';') || (*sptr == ',')) {
+      this->m_hpos = static_cast<size_t>(sptr - this->m_hstr.c_str());
       return -1;
+    }
 
     // Parse the name of an attribute, and initialize its value to null.
     size_t tlen = this->m_value.parse_token_partial(sptr);

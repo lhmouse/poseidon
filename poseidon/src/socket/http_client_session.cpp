@@ -34,6 +34,9 @@ do_on_tcp_stream(linear_buffer& data, bool eof)
         return;
       }
 
+      auto& resp = this->m_resp_parser.mut_headers();
+      auto& content = this->m_resp_parser.mut_content();
+
       if(!this->m_resp_parser.headers_complete()) {
         HTTP_Method method = http_method_null;
         plain_mutex::unique_lock pipeline_lock(this->m_pipeline_mutex);
@@ -51,8 +54,6 @@ do_on_tcp_stream(linear_buffer& data, bool eof)
           return;
 
         // Check headers.
-        auto& resp = this->m_resp_parser.mut_headers();
-
         this->do_on_http_response_headers(method, resp);
 
         if((resp.status == 101) || !((resp.status >= 100) && (resp.status <= 199))) {
@@ -65,8 +66,7 @@ do_on_tcp_stream(linear_buffer& data, bool eof)
             pipeline_lock.unlock();
 
             // The message is complete now.
-            this->do_on_http_response_finish(move(this->m_resp_parser.mut_headers()),
-                                             move(this->m_resp_parser.mut_content()));
+            this->do_on_http_response_finish(move(resp), move(content));
             this->m_upgrade_ack.store(true);
 
             this->m_resp_parser.deallocate();
@@ -87,14 +87,13 @@ do_on_tcp_stream(linear_buffer& data, bool eof)
           return;
         }
 
-        this->do_on_http_response_content_stream(this->m_resp_parser.mut_content());
+        this->do_on_http_response_content_stream(content);
 
         if(!this->m_resp_parser.content_complete())
           return;
 
         // The message is complete now.
-        this->do_on_http_response_finish(move(this->m_resp_parser.mut_headers()),
-                                         move(this->m_resp_parser.mut_content()));
+        this->do_on_http_response_finish(move(resp), move(content));
 
         if(this->m_resp_parser.should_close_after_content())
           this->tcp_shut_down();
