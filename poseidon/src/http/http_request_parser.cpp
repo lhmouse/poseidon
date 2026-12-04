@@ -119,56 +119,80 @@ HTTP_Request_Parser::s_llhttp_settings =
     +[](::llhttp_t* ps) -> int
       {
         Network_Reference ref;
-        size_t pos = this->m_stash.find("://");
-        if(pos != this->m_stash.npos) {
-          // An explicit scheme indicates a proxy request.
-          if(::asteria::ascii_ci_equal(this->m_stash.data(), pos, "http", 4)) {
-            this->m_headers.is_ssl = false;
-            this->m_stash.erase(0, 7);
-          }
-          else if(::asteria::ascii_ci_equal(this->m_stash.data(), pos, "https", 5)) {
-            this->m_headers.is_ssl = true;
-            this->m_stash.erase(0, 8);
-          }
-          else
+
+        if(this->m_headers.method == http_method_CONNECT) {
+          // When using CONNECT, the request URI must be a host with an explicit
+          // port, and nothing else.
+          if(parse_network_reference(ref, this->m_stash) != this->m_stash.size())
             return -1;  // fail
 
-          pos = this->m_stash.find_of("@/");
-          if((pos != this->m_stash.npos) && (this->m_stash[pos] == '@')) {
-            this->m_headers.raw_userinfo.assign(this->m_stash, 0, pos);
-            this->m_stash.erase(0, pos + 1);
-          }
-
-          if(parse_network_reference(ref, this->m_stash) != this->m_stash.size())
+          if((ref.host.n == 0) || (ref.port.n == 0)
+              || (ref.path.n != 0) || (ref.query.n != 0) || (ref.fragment.n != 0))
             return -1;  // fail
 
           this->m_headers.raw_host.assign(ref.host.p, ref.host.n);
+          this->m_headers.port = ref.port_num;
           this->m_headers.is_proxy = true;
           this->m_host_set = true;
-
-          if(ref.port.n != 0)
-            this->m_headers.port = ref.port_num;
-          else
-            this->m_headers.port = static_cast<uint16_t>(this->m_headers.is_ssl ? 443 : 80);
+        }
+        else if((this->m_headers.method == http_method_OPTIONS) && this->m_stash == "*") {
+          // This is for OPTIONS.
+          this->m_headers.raw_path = &"*";
         }
         else {
-          // The path must be absolute.
-          if(this->m_stash[0] != '/')
-            return -1;  // fail
+          size_t pos = this->m_stash.find("://");
+          if(pos != this->m_stash.npos) {
+            // An explicit scheme indicates a proxy request.
+            if(::asteria::ascii_ci_equal(this->m_stash.data(), pos, "http", 4)) {
+              this->m_headers.is_ssl = false;
+              this->m_stash.erase(0, 7);
+            }
+            else if(::asteria::ascii_ci_equal(this->m_stash.data(), pos, "https", 5)) {
+              this->m_headers.is_ssl = true;
+              this->m_stash.erase(0, 8);
+            }
+            else
+              return -1;  // fail
 
-          this->m_stash.insert(0, "a");  // placeholder
+            pos = this->m_stash.find_of("@/");
+            if((pos != this->m_stash.npos) && (this->m_stash[pos] == '@')) {
+              this->m_headers.raw_userinfo.assign(this->m_stash, 0, pos);
+              this->m_stash.erase(0, pos + 1);
+            }
 
-          if(parse_network_reference(ref, this->m_stash) != this->m_stash.size())
-            return -1;  // fail
+            if(parse_network_reference(ref, this->m_stash) != this->m_stash.size())
+              return -1;  // fail
+
+            this->m_headers.raw_host.assign(ref.host.p, ref.host.n);
+            this->m_headers.is_proxy = true;
+            this->m_host_set = true;
+
+            if(ref.port.n != 0)
+              this->m_headers.port = ref.port_num;
+            else
+              this->m_headers.port = static_cast<uint16_t>(this->m_headers.is_ssl ? 443 : 80);
+
+            if(ref.path.n != 0)
+              this->m_headers.raw_path.assign(ref.path.p, ref.path.n);
+            else
+              this->m_headers.raw_path = &"/";
+          }
+          else {
+            // This is a request for the origin server. The path must be absolute.
+            if(this->m_stash[0] != '/')
+              return -1;  // fail
+
+            this->m_stash.insert(0, "a");  // placeholder
+
+            if(parse_network_reference(ref, this->m_stash) != this->m_stash.size())
+              return -1;  // fail
+
+            this->m_headers.raw_path.assign(ref.path.p, ref.path.n);
+          }
+
+          if(ref.query.n != 0)
+            this->m_headers.raw_query.assign(ref.query.p, ref.query.n);
         }
-
-        if(ref.path.n != 0)
-          this->m_headers.raw_path.assign(ref.path.p, ref.path.n);
-        else
-          this->m_headers.raw_path = &"/";
-
-        if(ref.query.n != 0)
-          this->m_headers.raw_query.assign(ref.query.p, ref.query.n);
 
         this->m_stash.clear();
         return 0;
