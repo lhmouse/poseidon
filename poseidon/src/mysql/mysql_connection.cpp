@@ -296,7 +296,6 @@ fetch_row(cow_vector<MySQL_Value>& output)
         case MYSQL_TYPE_TIMESTAMP:
         case MYSQL_TYPE_DATETIME:
         case MYSQL_TYPE_DATE:
-        case MYSQL_TYPE_TIME:
           binds[col].buffer_type = MYSQL_TYPE_DATETIME;
           time_buf.resize(nfields);
           binds[col].buffer = &(time_buf[col]);
