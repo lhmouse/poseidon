@@ -93,7 +93,7 @@ HTTP_Request_Parser::s_llhttp_settings =
     // on_body
     +[](::llhttp_t* ps, const char* str, size_t len) -> int
       {
-        if(is_none_of(ps->method, { HTTP_POST, HTTP_PUT, HTTP_PATCH }))
+        if(is_any_of(ps->method, { HTTP_GET, HTTP_HEAD, HTTP_DELETE, HTTP_CONNECT }))
           return 0;  // ignore
 
         if(this->m_content.size() + len > this->m_max_content_length)
