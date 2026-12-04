@@ -73,6 +73,10 @@ do_get_pooled_connection(seconds idle_timeout, const cow_string& service_uri,
     plain_mutex::unique_lock lock(this->m_pool_mutex);
     const steady_time now = steady_clock::now();
 
+    // Close idle connections.
+    while(!this->m_pool.empty() && (now - this->m_pool.back().time > idle_timeout))
+      this->m_pool.pop_back();
+
     // Look for a matching connection.
     uniptr<Mongo_Connection> conn;
     for(auto pos = this->m_pool.mut_begin();  pos != this->m_pool.end();  ++pos)
@@ -81,10 +85,6 @@ do_get_pooled_connection(seconds idle_timeout, const cow_string& service_uri,
         this->m_pool.erase(pos);
         break;
       }
-
-    // Close idle connections.
-    while(!this->m_pool.empty() && (now - this->m_pool.back().time > idle_timeout))
-      this->m_pool.pop_back();
 
     // Create a new connection if no pooled connection was found.
     lock.unlock();
