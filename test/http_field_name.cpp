@@ -33,6 +33,10 @@ main()
     POSEIDON_TEST_CHECK(n1 == n2);
     POSEIDON_TEST_CHECK(n1.rdhash() == n2.rdhash());
 
+    n1 = &"X!#$%&'*+-.^_`|~";
+    n1.canonicalize();
+    POSEIDON_TEST_CHECK(n1 == "x!#$%&'*+-.^_`|~");
+
     n1.clear();
     POSEIDON_TEST_CHECK(n1.empty());
     POSEIDON_TEST_CHECK(n1.size() == 0);

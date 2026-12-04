@@ -43,8 +43,21 @@ canonicalize()
         {
         case 'a' ... 'z':
         case '0' ... '9':
+        case '!':
+        case '#':
+        case '$':
+        case '%':
+        case '&':
+        case '\'':
+        case '*':
+        case '+':
         case '-':
+        case '.':
+        case '^':
         case '_':
+        case '`':
+        case '|':
+        case '~':
           break;
 
         case 'A' ... 'Z':
