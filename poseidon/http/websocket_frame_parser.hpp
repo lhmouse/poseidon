@@ -14,9 +14,9 @@ class WebSocket_Frame_Parser
     int m_default_compression_level;
     uint32_t m_max_message_length;
 
-    WebSocket_Frame_Header m_frm_header;
-    linear_buffer m_frm_payload;
-    uint64_t m_frm_payload_rem = 0;
+    WebSocket_Frame_Header m_header;
+    linear_buffer m_payload;
+    uint64_t m_payload_rem = 0;
     const char* m_error_desc = nullptr;
 
     enum WSHS_State : uint8_t
@@ -29,34 +29,21 @@ class WebSocket_Frame_Parser
 
     enum WSF_State : uint8_t
       {
-        wsf_new           = 0,
-        wsf_header_done   = 1,
-        wsf_payload_done  = 2,
-        wsf_error         = 9,
+        wsf_p_opcode       = 0,
+        wsf_p_length       = 1,
+        wsf_p_masking_key  = 2,
+        wsf_header_done    = 3,
+        wsf_payload_done   = 4,
+        wsf_error          = 9,
       };
 
-    union {
-      uint32_t m_state_stor = 0;
-
-      struct {
-        // 0
-        WSHS_State m_wshs : 2;
-        uint8_t m_pmce_reserved : 2;
-        uint8_t m_pmce_compression_level_m2 : 3;
-        uint8_t m_pmce_sender_no_context_takeover : 1;
-        // 1
-        uint8_t m_pmce_sender_window_bits : 4;
-        uint8_t m_pmce_receiver_window_bits : 4;
-        // 2
-        WSF_State m_wsf;
-        // 3
-        uint8_t m_opcode : 4;
-        uint8_t m_rsv3 : 1;
-        uint8_t m_rsv2 : 1;
-        uint8_t m_rsv1 : 1;
-        uint8_t m_fin : 1;
-      };
-    };
+    WSHS_State m_wshs = wshs_pending;
+    uint8_t m_pmce_compression_level = 0;
+    bool m_pmce_sender_no_context_takeover = false;
+    uint8_t m_pmce_sender_window_bits = 0;
+    uint8_t m_pmce_receiver_window_bits = 0;
+    WSF_State m_wsf = wsf_p_opcode;
+    char m_reserved[2];
 
   public:
     // Constructs a parser for incoming frames.
@@ -111,7 +98,7 @@ class WebSocket_Frame_Parser
     int
     pmce_compression_level() const noexcept
       {
-        return this->m_pmce_compression_level_m2 + 2;
+        return this->m_pmce_compression_level;
       }
 
     bool
@@ -131,6 +118,10 @@ class WebSocket_Frame_Parser
       {
         return this->m_pmce_receiver_window_bits;
       }
+
+    // Clears the current complete frame, so the parser can start the next one.
+    void
+    next_frame() noexcept;
 
     // Clears all fields. This function shall not be called unless the parser is
     // to be reused for another stream.
@@ -181,13 +172,13 @@ class WebSocket_Frame_Parser
     const WebSocket_Frame_Header&
     frame_header() const noexcept
       {
-        return this->m_frm_header;
+        return this->m_header;
       }
 
     WebSocket_Frame_Header&
     mut_frame_header() noexcept
       {
-        return this->m_frm_header;
+        return this->m_header;
       }
 
     // Parses the payload of a frame. `data` may be consumed partially, and must
@@ -207,60 +198,13 @@ class WebSocket_Frame_Parser
     const linear_buffer&
     frame_payload() const noexcept
       {
-        return this->m_frm_payload;
+        return this->m_payload;
       }
 
     linear_buffer&
     mut_frame_payload() noexcept
       {
-        return this->m_frm_payload;
-      }
-
-    // Get header bits of the current (maybe fragmented) data message, which can
-    // be `1` for a text message or `2` for a binary message. If this function is
-    // called after a non-FIN data frame or a control frame following a non-FIN
-    // data frame, the opcode of the data frame is returned; otherwise, zero is
-    // returned.
-    bool
-    message_fin() const noexcept
-      {
-        return this->m_fin;
-      }
-
-    bool
-    message_rsv1() const noexcept
-      {
-        return this->m_rsv1;
-      }
-
-    bool
-    message_rsv2() const noexcept
-      {
-        return this->m_rsv2;
-      }
-
-    bool
-    message_rsv3() const noexcept
-      {
-        return this->m_rsv3;
-      }
-
-    WS_Opcode
-    message_opcode() const noexcept
-      {
-        return static_cast<WS_Opcode>(this->m_opcode);
-      }
-
-    // Clears the current complete frame, so the parser can start the next one.
-    void
-    next_frame() noexcept
-      {
-        ASTERIA_ASSERT(this->m_wsf >= wsf_header_done);
-
-        this->m_frm_header.clear();
-        this->m_frm_payload.clear();
-        this->m_frm_payload_rem = 0;
-        this->m_wsf = wsf_new;
+        return this->m_payload;
       }
   };
 

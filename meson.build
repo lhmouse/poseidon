@@ -129,7 +129,8 @@ test_src = [
   'test/http_query_parser.cpp', 'test/websocket_frame_header.cpp', 'test/mysql_value.cpp',
   'test/websocket_handshake.cpp', 'test/mysql_connection.cpp', 'test/mongo_value.cpp',
   'test/mongo_connection.cpp', 'test/redis_value.cpp', 'test/redis_connection.cpp',
-  'test/geometry.cpp', 'test/http_method.cpp', 'test/http_request_parser.cpp' ]
+  'test/geometry.cpp', 'test/http_method.cpp', 'test/http_request_parser.cpp',
+  'test/websocket_frame_parser.cpp' ]
 
 #===========================================================
 # Global configuration

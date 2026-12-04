@@ -19,21 +19,18 @@ namespace {
 struct Sec_WebSocket
   {
     char key_str[25] = "";  // ceil(16 / 3) * 4 + 1
-    char key_padding[3];
-
     char accept_str[29] = "";  // ceil(20 / 3) * 4 + 1
-    char accept_padding[3];
 
     void
     make_key_str(const void* self)
       {
         ::SHA_CTX ctx;
         ::SHA1_Init(&ctx);
-        int64_t source_data[7] = { -7, ::getpid(), -6, reinterpret_cast<intptr_t>(self) };
-        ::SHA1_Update(&ctx, source_data, 56);
-        unsigned char checksum[20];
+        int64_t nonce[] = { ::getpid(), reinterpret_cast<intptr_t>(self) };
+        ::SHA1_Update(&ctx, nonce, sizeof(nonce));
+        uint8_t checksum[20];
         ::SHA1_Final(checksum, &ctx);
-        ::EVP_EncodeBlock(reinterpret_cast<unsigned char*>(this->key_str), checksum, 16);
+        ::EVP_EncodeBlock(reinterpret_cast<uint8_t*>(this->key_str), checksum, 16);
       }
 
     void
@@ -43,9 +40,9 @@ struct Sec_WebSocket
         ::SHA1_Init(&ctx);
         ::SHA1_Update(&ctx, this->key_str, 24);
         ::SHA1_Update(&ctx, "258EAFA5-E914-47DA-95CA-C5AB0DC85B11", 36);
-        unsigned char checksum[20];
+        uint8_t checksum[20];
         ::SHA1_Final(checksum, &ctx);
-        ::EVP_EncodeBlock(reinterpret_cast<unsigned char*>(this->accept_str), checksum, 20);
+        ::EVP_EncodeBlock(reinterpret_cast<uint8_t*>(this->accept_str), checksum, 20);
       }
   };
 
@@ -53,78 +50,89 @@ struct PerMessage_Deflate
   {
     uint8_t compression_level = 0;
     bool server_no_context_takeover = false;
+    uint8_t server_max_window_bits = 0;
     bool client_no_context_takeover = false;
-    char reserved;
-    int server_max_window_bits = 15;
-    int client_max_window_bits = 15;
+    bool client_max_window_bits_supported = false;
+    uint8_t client_max_window_bits = 0;
 
-    void
-    use_permessage_deflate(HTTP_Header_Parser& hparser, int default_compression_level)
+    bool
+    use_hparser(HTTP_Header_Parser& hparser, int req_compression_level, bool is_from_client)
       {
-        if(this->compression_level != 0)
-          return;
-
-        if(default_compression_level == 0)
-          return;
-
-        // Set default parameters, so in case of errors, we return immediately.
-        this->server_no_context_takeover = false;
-        this->client_no_context_takeover = false;
-        this->server_max_window_bits = 15;
-        this->client_max_window_bits = 15;
-
+        // Clear existent parameters. In case of errors, we return immediately.
         // PMCE is accepted only if all parameters are valid and accepted.
-        // Reference: https://datatracker.ietf.org/doc/html/rfc7692
+        // https://datatracker.ietf.org/doc/html/rfc7692
+        this->compression_level = 0;
+        this->server_no_context_takeover = false;
+        this->server_max_window_bits = 0;
+        this->client_no_context_takeover = false;
+        this->client_max_window_bits_supported = false;
+        this->client_max_window_bits = 0;
+
+        if(req_compression_level == 0)
+          return false;
+
         while(hparser.next_attribute())
           if(hparser.current_name() == "server_no_context_takeover") {
-            if(!hparser.current_value().is_null())
-              return;
-
             // `server_no_context_takeover`:
             // States that the server will not reuse a previous LZ77 sliding
             // window when compressing a message. Ignored by clients.
+            if(!hparser.current_value().is_null())
+              return false;
+
             this->server_no_context_takeover = true;
           }
-          else if(hparser.current_name() == "client_no_context_takeover") {
-            if(!hparser.current_value().is_null())
-              return;
+          else if(hparser.current_name() == "server_max_window_bits") {
+            // `server_max_window_bits`:
+            // States the maximum size of the LZ77 sliding window that the
+            // server will use, in number of bits. zlib doesn't support 8 so
+            // it's not accepted.
+            if(!hparser.current_value().is_integer())
+              return false;
 
+            int64_t value = hparser.current_value().as_integer();
+            if((value < 9) || (value > 15))
+              return false;
+
+            this->server_max_window_bits = static_cast<uint8_t>(value);
+          }
+          else if(hparser.current_name() == "client_no_context_takeover") {
             // `client_no_context_takeover`:
             // States that the client will not reuse a previous LZ77 sliding
             // window when compressing a message. Ignored by servers.
+            if(!hparser.current_value().is_null())
+              return false;
+
             this->client_no_context_takeover = true;
           }
-          else if(hparser.current_name() == "server_max_window_bits") {
-            if(hparser.current_value().is_null())
-              continue;
-
-            // `server_max_window_bits`:
-            // States the maximum size of the LZ77 sliding window that the server
-            // will use, in number of bits.
-            int64_t value = hparser.current_value().as_integer();
-            if((value < 9) || (value > 15))
-              return;
-
-            this->server_max_window_bits = static_cast<int>(value);
-          }
           else if(hparser.current_name() == "client_max_window_bits") {
-            if(hparser.current_value().is_null())
-              continue;
-
             // `client_max_window_bits`:
-            // States the maximum size of the LZ77 sliding window that the client
-            // will use, in number of bits.
+            // States the maximum size of the LZ77 sliding window that the
+            // client will use, in number of bits. zlib doesn't support 8 so
+            // it's not accepted. A client offer may leave the value out to
+            // tell the server that it supports this parameter.
+            if(is_from_client && hparser.current_value().is_null()) {
+              this->client_max_window_bits_supported = true;
+              continue;
+            }
+
+            if(!hparser.current_value().is_integer())
+              return false;
+
             int64_t value = hparser.current_value().as_integer();
             if((value < 9) || (value > 15))
-              return;
+              return false;
 
-            this->client_max_window_bits = static_cast<int>(value);
+            this->client_max_window_bits = static_cast<uint8_t>(value);
           }
           else
-            return;
+            return false;  // unknown attribute; fail.
 
-        // If all parameters have been acepted, accept this PMCE specification.
-        this->compression_level = static_cast<uint8_t>(default_compression_level);
+        if(hparser.error())
+          return false;
+
+        // Accept PMCE now.
+        this->compression_level = static_cast<uint8_t>(req_compression_level);
+        return true;
       }
   };
 
@@ -147,21 +155,32 @@ WebSocket_Frame_Parser::
 
 void
 WebSocket_Frame_Parser::
+next_frame() noexcept
+  {
+    this->m_header.clear();
+    this->m_payload.clear();
+    this->m_payload_rem = 0;
+    this->m_error_desc = nullptr;
+    this->m_wsf = wsf_p_opcode;
+  }
+
+void
+WebSocket_Frame_Parser::
 clear() noexcept
   {
-    this->m_frm_header.clear();
-    this->m_frm_payload.clear();
-    this->m_frm_payload_rem = 0;
-
-    this->m_state_stor = 0;
-    this->m_error_desc = nullptr;
+    this->m_wshs = wshs_pending;
+    this->m_pmce_compression_level = 0;
+    this->m_pmce_sender_no_context_takeover = false;
+    this->m_pmce_sender_window_bits = 0;
+    this->m_pmce_receiver_window_bits = 0;
+    this->next_frame();
   }
 
 void
 WebSocket_Frame_Parser::
 deallocate() noexcept
   {
-    ::asteria::exchange(this->m_frm_payload);
+    ::asteria::exchange(this->m_payload);
   }
 
 void
@@ -185,8 +204,10 @@ create_handshake_request(HTTP_Request_Headers& req)
     Sec_WebSocket sec_ws;
     sec_ws.make_key_str(this);
     req.headers.emplace_back(&"Sec-WebSocket-Key", cow_string(sec_ws.key_str, 24));
-    req.headers.emplace_back(&"Sec-WebSocket-Extensions",
-                             &"permessage-deflate; client_max_window_bits");
+
+    if(this->m_default_compression_level != 0)
+      req.headers.emplace_back(&"Sec-WebSocket-Extensions",
+                               &"permessage-deflate; client_max_window_bits");
 
     // Await the response. This cannot fail, so `m_wsf` is not updated.
     this->m_wshs = wshs_c_req_sent;
@@ -233,10 +254,12 @@ accept_handshake_request(HTTP_Response_Headers& resp, const HTTP_Request_Headers
     this->m_error_desc = "handshake request invalid";
 
     // Parse request headers from the client.
-    bool upgrade_ok = false;
-    bool ws_version_ok = false;
+    bool connection_upgrade = false;
+    bool upgrade_websocket = false;
+    bool websocket_version = false;
     Sec_WebSocket sec_ws;
     PerMessage_Deflate pmce;
+    uint32_t extension_count = 0;
 
     HTTP_Header_Parser hparser;
     for(const auto& hr : req.headers)
@@ -246,16 +269,26 @@ accept_handshake_request(HTTP_Response_Headers& resp, const HTTP_Request_Headers
         while(hparser.next_element())
           if(hparser.current_name() == "close")
             return;
+          else if(hparser.current_name() == "upgrade")
+            connection_upgrade = true;
+
+        if(hparser.error())
+          return;
       }
       else if(hr.first == "Upgrade") {
         // Upgrade: websocket
-        if(hr.second.as_string() == "websocket")
-          upgrade_ok = true;
+        hparser.reload(hr.second.as_string());
+        while(hparser.next_element())
+          if(hparser.current_name() == "websocket")
+            upgrade_websocket = true;
+
+        if(hparser.error())
+          return;
       }
       else if(hr.first == "Sec-WebSocket-Version") {
         // Sec-WebSocket-Version: 13
         if(hr.second.as_string() == "13")
-          ws_version_ok = true;
+          websocket_version = true;
       }
       else if(hr.first == "Sec-WebSocket-Key") {
         // Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==
@@ -264,18 +297,34 @@ accept_handshake_request(HTTP_Response_Headers& resp, const HTTP_Request_Headers
       }
       else if(hr.first == "Sec-WebSocket-Extensions") {
         // Sec-WebSocket-Extensions: permessage-deflate; client_max_window_bits
+        // At most one extension is allowed in a response; only accept the first
+        // extension that is acceptable, and ignore others.
         hparser.reload(hr.second.as_string());
         while(hparser.next_element())
-          if(hparser.current_name() == "permessage-deflate")
-            pmce.use_permessage_deflate(hparser, this->m_default_compression_level);
+          if(hparser.current_name() == "permessage-deflate") {
+            if(!pmce.use_hparser(hparser, this->m_default_compression_level, true))
+              continue;
+            else if(++ extension_count != 1)
+              return;
+            else
+              break;
+          }
+          else
+            continue;  // unknown extension; ignore.
+
+        if(hparser.error())
+          return;
       }
 
-    if(!upgrade_ok || !ws_version_ok || !sec_ws.key_str[0]) {
+    if(!connection_upgrade || !upgrade_websocket || !sec_ws.key_str[0])
+      return;
+
+    if(!websocket_version) {
       // Respond with `426 Upgrade Required`.
       // Reference: https://datatracker.ietf.org/doc/html/rfc6455#section-4.2.2
       resp.status = http_status_upgrade_required;
       resp.headers.emplace_back(&"Upgrade", &"websocket");
-      resp.headers.emplace_back(&"Sec-WebSocket-Version", 13);
+      resp.headers.emplace_back(&"Sec-WebSocket-Version", &"13");
       POSEIDON_LOG_ERROR(("WebSocket handshake request not valid; failing"));
       return;
     }
@@ -292,36 +341,45 @@ accept_handshake_request(HTTP_Response_Headers& resp, const HTTP_Request_Headers
     resp.headers.emplace_back(&"Sec-WebSocket-Accept", cow_string(sec_ws.accept_str, 28));
 
     if(pmce.compression_level != 0) {
-      // If `client_no_context_takeover` is specified, it is echoed back to the
-      // client. If negotiation has selected a different window size, notify it.
-      // If the client did not send `server_max_window_bits`, then a default size
-      // of 15 is used, which is not sent back, as the client will not accept it.
+      // Accept PMCE parameters from the client.
+      this->m_pmce_compression_level = pmce.compression_level;
+      this->m_pmce_sender_window_bits = 15;
+      this->m_pmce_receiver_window_bits = 15;
+
+      if(pmce.server_no_context_takeover)
+        this->m_pmce_sender_no_context_takeover = true;
+
+      if(pmce.server_max_window_bits != 0)
+        this->m_pmce_sender_window_bits = pmce.server_max_window_bits;
+
+      if(pmce.client_max_window_bits != 0)
+        this->m_pmce_receiver_window_bits = pmce.client_max_window_bits;
+
+      // Compose negotiation result. If `client_no_context_takeover` is specified,
+      // it is echoed back to the client. If the client did not send
+      // `server_max_window_bits`, then a default size of 15 is used, which is not
+      // sent back, as the client will not accept it.
       tinyfmt_str pmce_fmt;
       pmce_fmt << "permessage-deflate";
+
+      if(pmce.server_no_context_takeover)
+        pmce_fmt << "; server_no_context_takeover";
 
       if(pmce.client_no_context_takeover)
         pmce_fmt << "; client_no_context_takeover";
 
-      if(pmce.server_max_window_bits != 15)
+      if(pmce.server_max_window_bits != 0)
         pmce_fmt << "; server_max_window_bits=" << pmce.server_max_window_bits;
 
-      if(pmce.client_max_window_bits != 15)
+      if(pmce.client_max_window_bits != 0)
         pmce_fmt << "; client_max_window_bits=" << pmce.client_max_window_bits;
 
-      // Append PMCE response.
       resp.headers.emplace_back(&"Sec-WebSocket-Extensions", pmce_fmt.extract_string());
-
-      // Accept PMCE parameters.
-      this->m_pmce_reserved = 0;
-      this->m_pmce_compression_level_m2 = clamp(pmce.compression_level - 2, 1, 7) & 7;
-      this->m_pmce_sender_no_context_takeover = pmce.server_no_context_takeover;
-      this->m_pmce_sender_window_bits = pmce.server_max_window_bits & 15;
-      this->m_pmce_receiver_window_bits = pmce.client_max_window_bits & 15;
     }
 
     // For the server, this connection has now been established.
     this->m_wshs = wshs_s_accepted;
-    this->m_wsf = wsf_new;
+    this->m_wsf = wsf_p_opcode;
     this->m_error_desc = nullptr;
   }
 
@@ -337,12 +395,17 @@ accept_handshake_response(const HTTP_Response_Headers& resp)
 
     // Set a default state, so in case of errors, we return immediately.
     this->m_wsf = wsf_error;
-    this->m_error_desc = "handshake response invalid";
+    this->m_error_desc = "handshake response not valid";
 
-    // Parse request headers from the server.
-    bool upgrade_ok = false;
+    if(resp.status != http_status_switching_protocols)
+      return;
+
+    // Parse response headers from the server.
+    bool connection_upgrade = false;
+    bool upgrade_websocket = false;
     char sec_ws_accept_resp[29] = "";
     PerMessage_Deflate pmce;
+    uint32_t extension_count = 0;
 
     HTTP_Header_Parser hparser;
     for(const auto& hr : resp.headers)
@@ -352,11 +415,21 @@ accept_handshake_response(const HTTP_Response_Headers& resp)
         while(hparser.next_element())
           if(hparser.current_name() == "close")
             return;
+          else if(hparser.current_name() == "upgrade")
+            connection_upgrade = true;
+
+        if(hparser.error())
+          return;
       }
       else if(hr.first == "Upgrade") {
         // Upgrade: websocket
-        if(hr.second.as_string() == "websocket")
-          upgrade_ok = true;
+        hparser.reload(hr.second.as_string());
+        while(hparser.next_element())
+          if(hparser.current_name() == "websocket")
+            upgrade_websocket = true;
+
+        if(hparser.error())
+          return;
       }
       else if(hr.first == "Sec-WebSocket-Accept") {
         // Sec-WebSocket-Accept: s3pPLMBiTxaQ9kYGzzhZRbK+xOo=
@@ -365,17 +438,28 @@ accept_handshake_response(const HTTP_Response_Headers& resp)
       }
       else if(hr.first == "Sec-WebSocket-Extensions") {
         // Sec-WebSocket-Extensions: permessage-deflate; client_max_window_bits
+        // At most one extension is allowed in a response; if the extension is
+        // not what we have requested, fail the handshake.
         hparser.reload(hr.second.as_string());
         while(hparser.next_element())
-          if(hparser.current_name() == "permessage-deflate")
-            pmce.use_permessage_deflate(hparser, this->m_default_compression_level);
+          if(hparser.current_name() == "permessage-deflate") {
+            if(!pmce.use_hparser(hparser, this->m_default_compression_level, false))
+              return;
+            else if(++ extension_count != 1)
+              return;
+            else
+              continue;
+          }
           else
-            return;  // unknown extension; fail
+            return;  // unknown extension; fail.
+
+        if(hparser.error())
+          return;
       }
 
-    if(!upgrade_ok || !sec_ws_accept_resp[0]) {
+    if(!connection_upgrade || !upgrade_websocket || !sec_ws_accept_resp[0]) {
       // Don't send a closure notification.
-      POSEIDON_LOG_ERROR(("WebSocket handshake response not valid; failing"));
+      POSEIDON_LOG_ERROR(("WebSocket handshake response not valid"));
       return;
     }
 
@@ -390,17 +474,24 @@ accept_handshake_response(const HTTP_Response_Headers& resp)
       return;
 
     if(pmce.compression_level != 0) {
-      // Accept PMCE parameters.
-      this->m_pmce_reserved = 0;
-      this->m_pmce_compression_level_m2 = clamp(pmce.compression_level - 2, 1, 7) & 7;
-      this->m_pmce_sender_no_context_takeover = pmce.client_no_context_takeover;
-      this->m_pmce_sender_window_bits = pmce.client_max_window_bits & 15;
-      this->m_pmce_receiver_window_bits = pmce.server_max_window_bits & 15;
+      // Accept PMCE parameters from the server.
+      this->m_pmce_compression_level = pmce.compression_level;
+      this->m_pmce_sender_window_bits = 15;
+      this->m_pmce_receiver_window_bits = 15;
+
+      if(pmce.client_no_context_takeover)
+        this->m_pmce_sender_no_context_takeover = true;
+
+      if(pmce.server_max_window_bits != 0)
+        this->m_pmce_receiver_window_bits = pmce.server_max_window_bits;
+
+      if(pmce.client_max_window_bits != 0)
+        this->m_pmce_sender_window_bits = pmce.client_max_window_bits;
     }
 
     // For the client, this connection has now been established.
     this->m_wshs = wshs_c_accepted;
-    this->m_wsf = wsf_new;
+    this->m_wsf = wsf_p_opcode;
     this->m_error_desc = nullptr;
   }
 
@@ -413,124 +504,69 @@ parse_frame_header_from_stream(linear_buffer& data)
           "WebSocket connection not established or closed (state `$1` not valid)"),
           this->m_wshs);
 
-    if(this->m_wsf >= wsf_header_done)
-      return;
-
-    if(this->m_fin) {
-      // If a previous message has finished, forget it before a next frame. It
-      // is important for control frames to not touch `m_*` fields.
-      this->m_fin = 0;
-      this->m_rsv1 = 0;
-      this->m_rsv2 = 0;
-      this->m_rsv3 = 0;
-      this->m_opcode = 0;
-    }
-
-    // Calculate the length of this header.
-    const uint8_t* bptr = reinterpret_cast<const uint8_t*>(data.data());
-    size_t ntotal = 2;
-    if(data.size() < ntotal)
-      return;
-
-    // Parse the first two bytes, which contain information about other fields.
-    int mask_len_rsv_opcode = bptr[1] << 8 | bptr[0];
-
-    // Unpack fields. This has to be done in an awkward way to prevent compilers
-    // from doing nonsense. Sorry.
-    this->m_frm_header.fin = mask_len_rsv_opcode >> 7 & 1;
-    this->m_frm_header.rsv1 = mask_len_rsv_opcode >> 6 & 1;
-    this->m_frm_header.rsv2 = mask_len_rsv_opcode >> 5 & 1;
-    this->m_frm_header.rsv3 = mask_len_rsv_opcode >> 4 & 1;
-    this->m_frm_header.opcode = static_cast<WS_Opcode>(mask_len_rsv_opcode & 15);
-    this->m_frm_header.masked = mask_len_rsv_opcode >> 15 & 1;
-    this->m_frm_header.padding_1 = mask_len_rsv_opcode >> 8 & 127;
-
-    if((this->m_wshs == wshs_s_accepted) && (this->m_frm_header.masked == 0)) {
-      // RFC 6455 states that clients must masked all frames. It also requires that
-      // servers must not masked frames, but we'd be permissive about unnecessary
-      // masking.
-      this->m_wsf = wsf_error;
-      this->m_error_desc = "clients must mask frames to servers";
-      return;
-    }
-
-    switch(this->m_frm_header.opcode)
+    switch(this->m_wsf)
       {
-      case ws_opcode_TEXT:
-      case ws_opcode_BINARY:
+      case wsf_p_opcode:
         {
-          if(this->m_opcode != 0) {
-            // The previous message must have terminated.
+          if(data.size() < 2)
+            return;
+
+          char bytes[2];
+          data.getn(bytes, 2);
+          uint32_t mask_len_rsv_opcode = ::asteria::load_le<uint16_t>(bytes);
+
+          // Unpack fields. This has to be done in an awkward way to prevent
+          // compilers from doing nonsense. Sorry.
+          this->m_header.masked = mask_len_rsv_opcode >> 15 & 1;
+          this->m_header.padding_1 = mask_len_rsv_opcode >> 8 & 127;
+          this->m_header.fin = mask_len_rsv_opcode >> 7 & 1;
+          this->m_header.rsv1 = mask_len_rsv_opcode >> 6 & 1;
+          this->m_header.rsv2 = mask_len_rsv_opcode >> 5 & 1;
+          this->m_header.rsv3 = mask_len_rsv_opcode >> 4 & 1;
+          this->m_header.opcode = static_cast<WS_Opcode>(mask_len_rsv_opcode & 15);
+
+          if((this->m_wshs == wshs_s_accepted) && (this->m_header.masked == 0)) {
+            // RFC 6455 states that clients must masked all frames. It also
+            // requires that servers must not masked frames, but we'd be
+            // permissive about unnecessary masking.
             this->m_wsf = wsf_error;
-            this->m_error_desc = "continuation frame expected";
+            this->m_error_desc = "clients must mask frames to servers";
             return;
           }
 
-          int rsv_reject = mask_len_rsv_opcode & 0b01110000;
-          if(rsv_reject != 0) {
-            // If PMCE has been enabled, the RSV1 bit is accepted, so remove it
-            // from this mask.
-            if(this->m_pmce_sender_window_bits != 0)
-              rsv_reject &= 0b00110000;
-
-            if(rsv_reject != 0) {
-              // Reject unknown RSV bits.
-              this->m_wsf = wsf_error;
-              this->m_error_desc = "invalid RSV bits in data frame";
-              return;
-            }
-          }
-
-          // Copy fields for later use.
-          this->m_fin = this->m_frm_header.fin;
-          this->m_rsv1 = this->m_frm_header.rsv1;
-          this->m_rsv2 = this->m_frm_header.rsv2;
-          this->m_rsv3 = this->m_frm_header.rsv3;
-          this->m_opcode = this->m_frm_header.opcode;
-        }
-
-        // There shall be a message payload.
-        POSEIDON_LOG_TRACE(("Data frame: opcode = $1"), this->m_opcode);
-        break;
-
-      case ws_opcode_CONTINUATION:
-        {
-          if(mask_len_rsv_opcode & 0b01110000) {
-            // RSV bits shall only be set in the first data frame.
+          if(is_none_of(this->m_header.opcode, { ws_opcode_CONTINUATION, ws_opcode_TEXT,
+                                                 ws_opcode_BINARY, ws_opcode_CLOSE,
+                                                 ws_opcode_PING, ws_opcode_PONG })) {
+            // Reject this frame with an unknown opcode.
             this->m_wsf = wsf_error;
-            this->m_error_desc = "invalid RSV bits in continuation frame";
+            this->m_error_desc = "unknown opcode";
             return;
           }
 
-          if(this->m_opcode == 0) {
-            // A continuation frame must follow a data frame.
+          if(this->m_header.rsv1
+              && !(is_any_of(this->m_header.opcode, { ws_opcode_TEXT, ws_opcode_BINARY })
+                   && (this->m_pmce_compression_level != 0))) {
+            // Compression is not allowed.
             this->m_wsf = wsf_error;
-            this->m_error_desc = "dangling continuation frame";
+            this->m_error_desc = "invalid RSV1 bit in data frame";
             return;
           }
 
-          // If this is a FIN frame, terminate the current message.
-          // If this is a FIN frame, terminate the current message.
-          if(mask_len_rsv_opcode & 0b10000000)
-            this->m_fin = 1;
-
-          // There shall be a message payload.
-          POSEIDON_LOG_TRACE(("Data continuation: opcode = $1"), this->m_opcode);
-          break;
-        }
-
-      case ws_opcode_CLOSE:
-      case ws_opcode_PING:
-      case ws_opcode_PONG:
-        {
-          if(mask_len_rsv_opcode & 0b01110000) {
-            // RSV bits shall only be set in a data frame.
+          if(this->m_header.rsv2) {
+            // RSV2 is reserved for future use.
             this->m_wsf = wsf_error;
-            this->m_error_desc = "invalid RSV bits in control frame";
+            this->m_error_desc = "invalid RSV2 bit in data frame";
             return;
           }
 
-          if(this->m_frm_header.padding_1 > 125) {
+          if(this->m_header.rsv3) {
+            // RSV3 is reserved for future use.
+            this->m_wsf = wsf_error;
+            this->m_error_desc = "invalid RSV3 bit in data frame";
+            return;
+          }
+
+          if((this->m_header.opcode >= ws_opcode_CLOSE) && (this->m_header.padding_1 > 125)) {
             // RFC 6455
             // 5.5. Control Frames
             // All control frames MUST have a payload length of 125 bytes or less
@@ -540,61 +576,65 @@ parse_frame_header_from_stream(linear_buffer& data)
             return;
           }
 
-          if(this->m_frm_header.fin == 0) {
-            // RFC 6455
-            // 5.5. Control Frames
+          if((this->m_header.opcode >= ws_opcode_CLOSE) && !this->m_header.fin) {
             // ... MUST NOT be fragmented.
             this->m_wsf = wsf_error;
             this->m_error_desc = "control frame not fragmentable";
             return;
           }
-
-          // There shall be a message payload.
-          POSEIDON_LOG_TRACE(("Control frame: opcode = $1"), this->m_opcode);
-          break;
         }
 
-      default:
-        // Reject this frame with an unknown opcode.
-        this->m_wsf = wsf_error;
-        this->m_error_desc = "unknown opcode";
-        return;
+        this->m_wsf = wsf_p_length;
+        // fallthrough
+      case wsf_p_length:
+        {
+          if(this->m_header.padding_1 <= 125) {
+            // one-byte length
+            this->m_header.payload_len = this->m_header.padding_1;
+            this->m_payload_rem = this->m_header.payload_len;
+          }
+          else if(this->m_header.padding_1 == 126) {
+            // two-byte length
+            if(data.size() < 2)
+              return;
+
+            char bytes[2];
+            data.getn(bytes, 2);
+            this->m_header.payload_len = ::asteria::load_be<uint16_t>(bytes);
+            this->m_payload_rem = this->m_header.payload_len;
+          }
+          else {
+            // eight-byte length
+            if(data.size() < 8)
+              return;
+
+            char bytes[8];
+            data.getn(bytes, 8);
+            this->m_header.payload_len = ::asteria::load_be<uint64_t>(bytes);
+            this->m_payload_rem = this->m_header.payload_len;
+          }
+        }
+
+        this->m_wsf = wsf_p_masking_key;
+        // fallthrough
+      case wsf_p_masking_key:
+        {
+          if(this->m_header.masked) {
+            // four-byte masking key
+            if(data.size() < 4)
+              return;
+
+            data.getn(reinterpret_cast<char*>(&this->m_header.masking_key), 4);
+          }
+        }
+
+        this->m_wsf = wsf_header_done;
+        // fallthrough
+      case wsf_header_done:
+      case wsf_payload_done:
+      case wsf_error:
+        break;
       }
-
-    if(this->m_frm_header.padding_1 <= 125) {
-      // one-byte length
-      this->m_frm_header.payload_len = m_frm_header.padding_1;
-    }
-    else if(this->m_frm_header.padding_1 == 126) {
-      // two-byte length
-      if(data.size() < ntotal + 2)
-        return;
-
-      this->m_frm_header.payload_len = ::asteria::load_be<uint16_t>(bptr + ntotal);
-      ntotal += 2;
-    }
-    else {
-      // eight-byte length
-      if(data.size() < ntotal + 8)
-        return;
-
-      this->m_frm_header.payload_len = ::asteria::load_be<uint64_t>(bptr + ntotal);
-      ntotal += 8;
-    }
-
-    if(this->m_frm_header.masked) {
-      // four-byte masking key
-      if(data.size() < ntotal + 4)
-        return;
-
-      ::memcpy(&(this->m_frm_header.masking_key), bptr + ntotal, 4);
-      ntotal += 4;
-    }
-
-    data.discard(ntotal);
-    this->m_frm_payload_rem = this->m_frm_header.payload_len;
-
-    this->m_wsf = wsf_header_done;
   }
 
 void
@@ -614,22 +654,22 @@ parse_frame_payload_from_stream(linear_buffer& data)
           "WebSocket header not parsed yet (state `$1` not valid)"),
           this->m_wshs);
 
-    size_t navail = clamp_cast<size_t>(data.size(), 0, this->m_frm_payload_rem);
+    size_t navail = clamp_cast<size_t>(data.size(), 0, this->m_payload_rem);
     if(navail != 0) {
-      // Move the (maybe partial) payload from `data` into `m_frm_payload`. If the
+      // Move the (maybe partial) payload from `data` into `m_payload`. If the
       // payload has been masked, unmask it first.
-      if(this->m_frm_payload.size() + navail > this->m_max_message_length)
+      if(this->m_payload.size() + navail > this->m_max_message_length)
         POSEIDON_THROW((
             "WebSocket message length limit exceeded: `$1` > `$2`"),
-            this->m_frm_payload.size() + navail, this->m_max_message_length);
+            this->m_payload.size() + navail, this->m_max_message_length);
 
-      this->m_frm_header.mask_payload(data.mut_data(), navail);
-      this->m_frm_payload.putn(data.data(), navail);
+      this->m_header.mask_payload(data.mut_data(), navail);
+      this->m_payload.putn(data.data(), navail);
       data.discard(navail);
-      this->m_frm_payload_rem -= navail;
+      this->m_payload_rem -= navail;
     }
 
-    if(this->m_frm_payload_rem != 0)
+    if(this->m_payload_rem != 0)
       return;
 
     this->m_wsf = wsf_payload_done;
