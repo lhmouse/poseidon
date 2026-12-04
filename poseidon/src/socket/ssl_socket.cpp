@@ -155,6 +155,29 @@ do_abstract_socket_on_writeable()
     recursive_mutex::unique_lock io_lock;
     auto& queue = this->do_abstract_socket_lock_write_queue(io_lock);
 
+    if(this->socket_state() == socket_pending) {
+      // Complete the handshake before calling `do_on_ssl_connected()`.
+      int ret = ::SSL_do_handshake(this->m_ssl);
+      if(ret <= 0)
+        switch(::SSL_get_error(this->m_ssl, ret))
+          {
+          case SSL_ERROR_WANT_READ:
+          case SSL_ERROR_WANT_WRITE:
+            return;
+
+          default:
+            POSEIDON_LOG_DEBUG((
+                "SSL socket handshake error: $3",
+                "[system error: ${errno:full}]",
+                "[SSL socket `$1` (class `$2`)]"),
+                this, typeid(*this), ::ERR_reason_error_string(::ERR_get_error()));
+
+            // The connection is now broken.
+            this->quick_shut_down();
+            return;
+          }
+    }
+
     if(this->do_socket_test_change(socket_pending, socket_established))
       try {
         // Call the user-defined establishment callback.
