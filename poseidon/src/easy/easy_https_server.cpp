@@ -16,10 +16,10 @@ namespace {
 struct Event
   {
     Easy_HTTP_Event type;
-    HTTP_Request_Headers req;
-    linear_buffer data;
     bool connection_close = false;
     HTTP_Status status = http_status_null;
+    HTTP_Request_Headers req;
+    linear_buffer data;
   };
 
 struct Event_Queue

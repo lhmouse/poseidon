@@ -16,8 +16,8 @@ namespace {
 struct Event
   {
     Easy_Stream_Event type;
-    linear_buffer data;
     int code = 0;
+    linear_buffer data;
   };
 
 struct Event_Queue
