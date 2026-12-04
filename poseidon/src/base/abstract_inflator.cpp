@@ -37,6 +37,7 @@ inflate(chars_view data)
     const char* in_end = in_ptr + data.n;
 
     do {
+      // Allocate an output buffer and write decompressed data there.
       constexpr size_t out_request = 128;
       size_t out_size = out_request;
       char* out_ptr = this->do_on_inflate_resize_output_buffer(out_size);
@@ -74,7 +75,7 @@ finish()
     const char* in_end = in_ptr;
 
     do {
-      // Allocate an output buffer and write compressed data there.
+      // Allocate an output buffer and write decompressed data there.
       constexpr size_t out_request = 16;
       size_t out_size = out_request;
       char* out_ptr = this->do_on_inflate_resize_output_buffer(out_size);

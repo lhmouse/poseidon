@@ -20,7 +20,7 @@ class Abstract_Deflator
   protected:
     // This callback is invoked to request an output buffer if none has been
     // requested, or when the previous output buffer is full. Derived classes
-    // shall return a buffer of at least `size` bytes where decompressed data
+    // shall return a buffer of at least `size` bytes where compressed data
     // will be written, or throw an exception if the request cannot be honored.
     // `size` may be updated to reflect the real size of the output buffer, but
     // its value shall not be decreased.
