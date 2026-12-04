@@ -131,6 +131,7 @@ do_on_http_upgraded_stream(linear_buffer& data, bool eof)
             // Replace the payload... nasty.
             auto& out_buf = this->m_pmce_opt->inflate_output_buffer(lock);
             payload.swap(out_buf);
+            out_buf.clear();
           }
 
           // If this is a data frame or continuation, its payload is part of a
