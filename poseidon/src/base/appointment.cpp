@@ -39,7 +39,9 @@ enroll(const cow_string& lock_path)
     lck.l_type = F_WRLCK;
     lck.l_len = 1;
     while(::fcntl(fd, F_OFD_SETLK, &lck) != 0)
-      if(errno == EAGAIN)
+      if(errno == EINTR)
+        continue;
+      else if(errno == EAGAIN)
         lck.l_start ++;
       else
         POSEIDON_THROW((
