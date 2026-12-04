@@ -38,7 +38,7 @@ inflate(chars_view data)
 
     do {
       // Allocate an output buffer and write decompressed data there.
-      constexpr size_t out_request = 128;
+      constexpr size_t out_request = 16384;
       size_t out_size = out_request;
       char* out_ptr = this->do_on_inflate_resize_output_buffer(out_size);
       if(out_size < out_request)
