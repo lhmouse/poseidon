@@ -241,7 +241,7 @@ do_ws_send_raw_frame(int rsv_opcode, chars_view data)
     header.rsv3 = rsv_opcode >> 4 & 1;
     header.opcode = static_cast<WS_Opcode>(rsv_opcode & 15);
     header.masked = 1;
-    header.masking_key = static_cast<uint32_t>(0x80 | ::random());
+    random_bytes(&(header.masking_key), sizeof(header.masking_key));
     header.payload_len = data.n;
 
     tinyfmt_ln fmt;
