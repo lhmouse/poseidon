@@ -77,6 +77,9 @@ reload(const Config_File& conf_file)
     this->m_conf_tertiary_password.swap(tertiary_password);
     this->m_conf_connection_pool_size = static_cast<uint32_t>(connection_pool_size);
     this->m_conf_connection_idle_timeout = static_cast<seconds>(connection_idle_timeout);
+
+    lock.lock(this->m_pool_mutex);
+    this->m_pool.clear();
   }
 
 POSEIDON_VISIBILITY_HIDDEN
