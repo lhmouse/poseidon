@@ -25,7 +25,9 @@ Mongo_Connection(const cow_string& service_uri, const cow_string& password)
           error.domain, error.code, error.message);
 
     ::mongoc_uri_set_option_as_utf8(uri, MONGOC_URI_COMPRESSORS, "zlib");
-    this->m_db.assign(::mongoc_uri_get_database(uri));
+
+    if(const char* db = ::mongoc_uri_get_database(uri))
+      this->m_db.assign(db);
 
     if(!::mongoc_uri_set_password(uri, password.c_str()))
       POSEIDON_THROW((
