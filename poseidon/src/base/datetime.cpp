@@ -36,11 +36,11 @@ parse_rfc1123_partial(const char* str)
 
 size_t
 DateTime::
-parse_rfc850_partial(const char* str)
+parse_rfc850_partial(const char* str, size_t n)
   {
     // `Sunday, 06-Nov-94 08:49:37 GMT`
     char temp[40];
-    size_t len = ::strnlen(str, 33);
+    size_t len = ::strnlen(str, ::std::min<size_t>(n, 33));
     ::memcpy(temp, str, len);
     temp[len] = 0;
 
@@ -96,11 +96,11 @@ parse_cookie_partial(const char* str)
 
 size_t
 DateTime::
-parse_git_partial(const char* str)
+parse_git_partial(const char* str, size_t n)
   {
     // `1994-11-06 16:49:37 +0800`
     char temp[32];
-    size_t len = ::strnlen(str, 25);
+    size_t len = ::strnlen(str, ::std::min<size_t>(n, 25));
     ::memcpy(temp, str, len);
     temp[len] = 0;
 
@@ -137,7 +137,7 @@ parse(chars_view str)
         return acc_len;
 
     if(str.n >= 30)
-      if(size_t acc_len = this->parse_rfc850_partial(str.p))
+      if(size_t acc_len = this->parse_rfc850_partial(str.p, str.n))
         return acc_len;
 
     if(str.n >= 24)
@@ -149,7 +149,7 @@ parse(chars_view str)
         return acc_len;
 
     if(str.n >= 19)
-      if(size_t acc_len = this->parse_git_partial(str.p))
+      if(size_t acc_len = this->parse_git_partial(str.p, str.n))
         return acc_len;
 
     return 0;

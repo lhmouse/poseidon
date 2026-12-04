@@ -129,17 +129,33 @@ main()
     POSEIDON_TEST_CHECK(dt == system_time());
     char temp[64];
 
+    {
+      constexpr char git_str[] = "2016-07-05 04:55:07";
+      char git_buf[sizeof(git_str) - 1];
+      ::memcpy(git_buf, git_str, sizeof(git_buf));
+      DateTime parsed;
+      POSEIDON_TEST_CHECK(parsed.parse(chars_view(git_buf, sizeof(git_buf))) == sizeof(git_buf));
+    }
+
+    {
+      constexpr char rfc850_str[] = "Sunday, 06-Nov-94 08:49:37 GMT";
+      char rfc850_buf[sizeof(rfc850_str) - 1];
+      ::memcpy(rfc850_buf, rfc850_str, sizeof(rfc850_buf));
+      DateTime parsed;
+      POSEIDON_TEST_CHECK(parsed.parse(chars_view(rfc850_buf, sizeof(rfc850_buf))) == sizeof(rfc850_buf));
+    }
+
     for(const auto& r : tests) {
       dt.set_system_time({});
       POSEIDON_TEST_CHECK(dt.parse_rfc1123_partial(r.rfc1123) == ::strlen(r.rfc1123));
       POSEIDON_TEST_CHECK(system_clock::to_time_t(dt.as_system_time()) == r.ts);
 
       dt.set_system_time({});
-      POSEIDON_TEST_CHECK(dt.parse_git_partial(r.git) == ::strlen(r.git));
+      POSEIDON_TEST_CHECK(dt.parse_git_partial(r.git, ::strlen(r.git)) == ::strlen(r.git));
       POSEIDON_TEST_CHECK(system_clock::to_time_t(dt.as_system_time()) == r.ts);
 
       dt.set_system_time({});
-      POSEIDON_TEST_CHECK(dt.parse_rfc850_partial(r.rfc850) == ::strlen(r.rfc850));
+      POSEIDON_TEST_CHECK(dt.parse_rfc850_partial(r.rfc850, ::strlen(r.rfc850)) == ::strlen(r.rfc850));
       POSEIDON_TEST_CHECK(system_clock::to_time_t(dt.as_system_time()) == r.ts);
 
       dt.set_system_time({});

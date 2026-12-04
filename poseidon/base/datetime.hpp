@@ -67,7 +67,7 @@ class DateTime
     // characters that have been accepted, which is within [30,33] upon success,
     // and 0 upon failure.
     size_t
-    parse_rfc850_partial(const char* str);
+    parse_rfc850_partial(const char* str, size_t n);
 
     // Tries parsing an HTTP date/time in the obsolete asctime format. An example
     // is `Sun Nov  6 08:49:37 1994`. This function returns the number of
@@ -88,7 +88,7 @@ class DateTime
     // current process. This function returns the number of characters that have
     // been accepted, which is within [19,25] upon success, and 0 upon failure.
     size_t
-    parse_git_partial(const char* str);
+    parse_git_partial(const char* str, size_t n);
 
     // Tries parsing an HTTP date/time in any of the formats above. If a date/time
     // string has been parsed, the number of characters that have been consumed
