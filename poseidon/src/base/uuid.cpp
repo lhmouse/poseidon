@@ -4,16 +4,7 @@
 #include "../xprecompiled.hpp"
 #include "../../base/uuid.hpp"
 #include "../../utils.hpp"
-#include <asteria/runtime/random_engine.hpp>
 namespace poseidon {
-namespace {
-
-plain_mutex s_gen_mutex;
-::asteria::Random_Engine s_gen_rng;
-uint64_t s_gen_time;
-uint32_t s_gen_serial;
-
-}  // namespace
 
 constexpr UUID uuid_min = POSEIDON_UUID(00000000,0000,0000,0000,000000000000);
 constexpr UUID uuid_max = POSEIDON_UUID(ffffffff,ffff,ffff,ffff,ffffffffffff);
@@ -23,56 +14,6 @@ UUID(chars_view str)
   {
     if(this->parse(str) != str.n)
       POSEIDON_THROW(("Failed to parse UUID string `$1`"), str);
-  }
-
-UUID
-UUID::
-random_v4() noexcept
-  {
-    plain_mutex::unique_lock lock(s_gen_mutex);
-    uint32_t z0 = s_gen_rng.bump();
-    uint32_t z1 = s_gen_rng.bump();
-    uint32_t z2 = s_gen_rng.bump();
-    uint32_t z3 = s_gen_rng.bump();
-    lock.unlock();
-
-    // Set UUID version and variant.
-    z1 = (z1 & 0xFFFF0FFF) | 0x00004000;
-    z2 = (z2 & 0x3FFFFFFF) | 0x80000000;
-
-    UUID result;
-    ::asteria::store_be<uint32_t>(result.m_bytes.data() + 0, z0);
-    ::asteria::store_be<uint32_t>(result.m_bytes.data() + 4, z1);
-    ::asteria::store_be<uint32_t>(result.m_bytes.data() + 8, z2);
-    ::asteria::store_be<uint32_t>(result.m_bytes.data() + 12, z3);
-    return result;
-  }
-
-UUID
-UUID::
-random_v7() noexcept
-  {
-    plain_mutex::unique_lock lock(s_gen_mutex);
-    struct timespec ts;
-    ::clock_gettime(CLOCK_REALTIME, &ts);
-    uint64_t time = static_cast<uint64_t>(ts.tv_sec) * 1000
-                    + static_cast<uint32_t>(ts.tv_nsec) / 1000000;
-    uint32_t serial = (s_gen_time == time) ? ((s_gen_serial + 1) & 0x0FFF) : 0;
-    s_gen_time = time;
-    s_gen_serial = serial;
-    uint32_t z2 = s_gen_rng.bump();
-    uint32_t z3 = s_gen_rng.bump();
-    lock.unlock();
-
-    // Set UUID version and variant.
-    uint64_t x0 = time << 16 | 0x7000 | serial;
-    z2 = 0x80000000 | ((static_cast<uint32_t>(::getpid()) & 0x3FFF) << 16) | (z2 & 0xFFFF);
-
-    UUID result;
-    ::asteria::store_be<uint64_t>(result.m_bytes.data() + 0, x0);
-    ::asteria::store_be<uint32_t>(result.m_bytes.data() + 8, z2);
-    ::asteria::store_be<uint32_t>(result.m_bytes.data() + 12, z3);
-    return result;
   }
 
 int

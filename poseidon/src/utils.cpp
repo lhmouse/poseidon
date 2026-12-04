@@ -3,6 +3,7 @@
 
 #include "xprecompiled.hpp"
 #include "../utils.hpp"
+#include "../base/uuid.hpp"
 #include <algorithm>
 #include <openssl/rand.h>
 #include <openssl/err.h>
@@ -174,11 +175,76 @@ random_bytes(void* ptr, size_t size) noexcept
           "[`OSSL_LIB_CTX_get0_global_default()` failed]"),
           ::ERR_reason_error_string(::ERR_get_error()));
 
-    if(::RAND_bytes_ex(ctx, static_cast<unsigned char*>(ptr), size, 0) != 1)
+    if(::RAND_bytes_ex(ctx, static_cast<unsigned char*>(ptr), size, 64) != 1)
       ASTERIA_TERMINATE((
           "Could not generate random bytes: $1",
           "[`RAND_bytes_ex()` failed]"),
           ::ERR_reason_error_string(::ERR_get_error()));
+  }
+
+UUID
+random_uuid_v4() noexcept
+  {
+    ::std::array<uint8_t, 16> bytes;
+    if(::RAND_bytes(bytes.data(), bytes.size()) != 1)
+      ASTERIA_TERMINATE((
+          "Could not generate random bytes: $1",
+          "[`RAND_bytes()` failed]"),
+          ::ERR_reason_error_string(::ERR_get_error()));
+
+    // Set the version to 4.
+    bytes[6] &= 0x0F;
+    bytes[6] |= 0x40;
+
+    // Set the variant to `8` through `B`.
+    bytes[8] &= 0x3F;
+    bytes[8] |= 0x80;
+
+    // Copy the byte array into the UUID structure.
+    return UUID(bytes);
+  }
+
+UUID
+random_uuid_v7() noexcept
+  {
+    ::std::array<uint8_t, 16> bytes;
+    if(::RAND_bytes(bytes.data(), bytes.size()) != 1)
+      ASTERIA_TERMINATE((
+          "Could not generate random bytes: $1",
+          "[`RAND_bytes()` failed]"),
+          ::ERR_reason_error_string(::ERR_get_error()));
+
+    // Get the number of milliseconds since 1970-01-01T00:00:00Z.
+    struct timespec ts;
+    ::clock_gettime(CLOCK_REALTIME, &ts);
+    uint64_t time = static_cast<uint64_t>(ts.tv_sec) * 1000
+                    + static_cast<uint32_t>(ts.tv_nsec) / 1000000;
+
+    // If the timestamp is the same between calls, we increment the serial;
+    // if it changes, we reset the serial to zero.
+    static atomic_relaxed<uint64_t> s_last_time_and_serial;
+    uint64_t last_tas = s_last_time_and_serial.load();
+    uint64_t tas;
+    do
+      tas = (last_tas >> 16 == time) ? (last_tas + 1) : (time << 16);
+    while(!s_last_time_and_serial.cmpxchg_weak(last_tas, tas));
+
+    // Set the timestamp and serial.
+    ::asteria::store_be<uint64_t>(&(bytes[0]), tas);
+
+    // Set the version to 7.
+    bytes[6] &= 0x0F;
+    bytes[6] |= 0x70;
+
+    // Set the PID.
+    ::asteria::store_be<uint16_t>(&(bytes[8]), static_cast<uint16_t>(::getpid()));
+
+    // Set the variant to `8` through `B`.
+    bytes[8] &= 0x3F;
+    bytes[8] |= 0x80;
+
+    // Copy the byte array into the UUID structure.
+    return UUID(bytes);
   }
 
 size_t
