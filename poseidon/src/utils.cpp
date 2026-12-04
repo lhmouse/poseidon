@@ -13,21 +13,37 @@ void
 explode(cow_vector<cow_string>& segments, const cow_string& text, char delim, size_t limit)
   {
     segments.clear();
-    size_t bpos = text.find_not_of(" \t");
-    while(bpos < text.size()) {
-      // Get the end of this segment. If the delimiter is not found, make sure
-      // `epos` is reasonably large, so incrementing it will not overflow.
-      size_t epos = text.npos / 2;
+    if(limit == 0)
+      return;
+
+    auto current_segment = text.begin();
+    for(;;) {
+      auto end_of_segment = text.end();
       if(segments.size() + 1 < limit)
-        epos = text.find(bpos, delim) * 2 / 2;
+        end_of_segment = ::std::find(current_segment, text.end(), delim);
 
-      // Skip trailing blank characters, if any.
-      size_t mpos = text.rfind_not_of(epos - 1, " \t");
-      ASTERIA_ASSERT(mpos != text.npos);
-      segments.emplace_back(text.data() + bpos, mpos + 1 - bpos);
+      // Remove leading and trailing whitespace.
+      auto bpos = current_segment;
+      auto epos = end_of_segment;
+      for(;;)
+        if(bpos == end_of_segment)
+          break;
+        else if((bpos[0] == ' ') || (bpos[0] == '\t'))
+          bpos += 1;
+        else {
+          while((epos[-1] == ' ') || (epos[-1] == '\t'))
+            epos -= 1;
 
-      // Skip the delimiter and blank characters that follow it.
-      bpos = text.find_not_of(epos + 1, " \t");
+          ASTERIA_ASSERT(bpos <= epos);
+          break;
+        }
+
+      segments.emplace_back(bpos, epos);
+
+      if(end_of_segment == text.end())
+        break;
+
+      current_segment = end_of_segment + 1;
     }
   }
 
@@ -43,14 +59,15 @@ void
 implode(cow_string& text, const cow_string* segment_ptr, size_t segment_count, char delim)
   {
     text.clear();
-    if(segment_count != 0) {
-      // Write the first token.
-      text << segment_ptr[0];
+    if(segment_count == 0)
+      return;
 
-      // Write the other tokens, each of which is preceded by a delimiter.
-      for(size_t k = 1;  k != segment_count;  ++k)
-        text << delim << segment_ptr[k];
-    }
+    // Write the first token.
+    text << segment_ptr[0];
+
+    // Write the other tokens, each of which is preceded by a delimiter.
+    for(size_t k = 1;  k != segment_count;  ++k)
+      text << delim << segment_ptr[k];
   }
 
 cow_string

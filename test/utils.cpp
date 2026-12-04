@@ -21,6 +21,22 @@ main()
     POSEIDON_CHECK(1 + 1);
     POSEIDON_CHECK(true);
 
+    auto leading_delimiter = explode(&",a");
+    POSEIDON_TEST_CHECK(leading_delimiter.size() == 2);
+    POSEIDON_TEST_CHECK(leading_delimiter[0].empty());
+    POSEIDON_TEST_CHECK(leading_delimiter[1] == "a");
+
+    auto whitespace_before_delimiter = explode(&" \t,a");
+    POSEIDON_TEST_CHECK(whitespace_before_delimiter.size() == 2);
+    POSEIDON_TEST_CHECK(whitespace_before_delimiter[0].empty());
+    POSEIDON_TEST_CHECK(whitespace_before_delimiter[1] == "a");
+
+    auto consecutive_delimiters = explode(&"a,,b");
+    POSEIDON_TEST_CHECK(consecutive_delimiters.size() == 3);
+    POSEIDON_TEST_CHECK(consecutive_delimiters[0] == "a");
+    POSEIDON_TEST_CHECK(consecutive_delimiters[1].empty());
+    POSEIDON_TEST_CHECK(consecutive_delimiters[2] == "b");
+
     try {
       POSEIDON_CHECK(0+0);
     }
