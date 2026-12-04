@@ -350,7 +350,7 @@ thread_loop()
     auto futr = ep->wfutr.lock();
     lock.unlock();
 
-    if(futr) {
+    if(futr && !ep->fiber->m_abandoned.load()) {
       bool should_warn = now >= ep->yield_time + warn_timeout;
       bool should_fail = now >= ep->yield_time + fail_timeout;
 
