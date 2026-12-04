@@ -75,16 +75,6 @@ class UUID
       }
 
   public:
-    // Returns a static all-zero UUID.
-    static ASTERIA_CONST
-    const UUID&
-    min() noexcept;
-
-    // Returns a static all-one UUID.
-    static ASTERIA_CONST
-    const UUID&
-    max() noexcept;
-
     // Generates a random UUID of version 4. The UUID will have the form
     // `zzzzzzzz-zzzz-Mzzz-Nzzz-zzzzzzzzzzzz`, where:
     //
@@ -216,6 +206,9 @@ struct UUID::hash
 #define POSEIDON_UUID(a8,b4,c4,d4,e12)  \
     (::poseidon::UUID(::poseidon::UUID::fields{  \
           0x##a8,0x##b4,0x##c4,0x##d4,0x##e12 }))
+
+extern const UUID uuid_min;  // {00000000-0000-0000-0000-000000000000}
+extern const UUID uuid_max;  // {ffffffff-ffff-ffff-ffff-ffffffffffff}
 
 inline
 void

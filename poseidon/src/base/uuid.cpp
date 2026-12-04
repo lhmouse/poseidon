@@ -8,9 +8,6 @@
 namespace poseidon {
 namespace {
 
-constexpr UUID s_min = POSEIDON_UUID(00000000,0000,0000,0000,000000000000);
-constexpr UUID s_max = POSEIDON_UUID(ffffffff,ffff,ffff,ffff,ffffffffffff);
-
 plain_mutex s_gen_mutex;
 ::asteria::Random_Engine s_gen_rng;
 uint64_t s_gen_time;
@@ -18,25 +15,14 @@ uint32_t s_gen_serial;
 
 }  // namespace
 
+constexpr UUID uuid_min = POSEIDON_UUID(00000000,0000,0000,0000,000000000000);
+constexpr UUID uuid_max = POSEIDON_UUID(ffffffff,ffff,ffff,ffff,ffffffffffff);
+
 UUID::
 UUID(chars_view str)
   {
     if(this->parse(str) != str.n)
       POSEIDON_THROW(("Failed to parse UUID string `$1`"), str);
-  }
-
-const UUID&
-UUID::
-min() noexcept
-  {
-    return s_min;
-  }
-
-const UUID&
-UUID::
-max() noexcept
-  {
-    return s_max;
   }
 
 UUID
