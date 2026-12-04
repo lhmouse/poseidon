@@ -323,11 +323,7 @@ thread_loop()
       this->m_pq_wait = ::asteria::clamp(time_to_wait, 0ms, 500ms);
       if(this->m_pq_wait > 0ms) {
         POSEIDON_LOG_TRACE(("Going to sleep for $1"), this->m_pq_wait);
-        struct timespec ts;
-        ts.tv_sec = 0;
-        ts.tv_nsec = this->m_pq_wait.count();
-        lock.unlock();
-        ::nanosleep(&ts, nullptr);
+        this->m_pq_avail.wait_for(lock, this->m_pq_wait);
         return;
       }
     }
@@ -426,6 +422,7 @@ launch(const shptr<Abstract_Fiber>& fiber)
     plain_mutex::unique_lock lock(this->m_pq_mutex);
     this->m_pq.emplace_back(move(ep));
     ::std::push_heap(this->m_pq.mut_begin(), this->m_pq.mut_end(), Fiber_Comparator());
+    this->m_pq_avail.notify_one();
   }
 
 }  // namespace poseidon

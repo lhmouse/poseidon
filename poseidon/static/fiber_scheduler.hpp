@@ -18,6 +18,7 @@ class Fiber_Scheduler
     seconds m_conf_fail_timeout = 0s;
 
     mutable plain_mutex m_pq_mutex;
+    condition_variable m_pq_avail;
     cow_vector<shptr<X_Queued_Fiber>> m_pq;
     nanoseconds m_pq_wait = 0s;
 
