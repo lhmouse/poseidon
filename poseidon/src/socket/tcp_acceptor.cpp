@@ -68,7 +68,7 @@ do_abstract_socket_on_readable()
       unique_posix_fd fd(::accept4(this->do_socket_fd(), reinterpret_cast<::sockaddr*>(&sa),
                                    &salen, SOCK_NONBLOCK));
       if(fd == -1) {
-        if(is_any_of(errno, { EAGAIN, EWOULDBLOCK }))
+        if(is_any_of(errno, { EAGAIN, EWOULDBLOCK, ENFILE, EMFILE }))
           return;
 
         POSEIDON_LOG_DEBUG((
