@@ -94,13 +94,8 @@ struct Easy_HTTP_Server_Fiber final : Abstract_Fiber
           table.reset();
 
           try {
-            if(event.status != http_status_null) {
-              // Send a bad request response.
-              HTTP_Response_Headers resp;
-              resp.status = event.status;
-              resp.headers.emplace_back(&"Connection", &"close");
-              session->http_response(event.req.method, resp, "");
-            }
+            if(event.status != http_status_null)
+              session->http_shut_down(event.req.method, event.status);
             else {
               // Process a request.
               this->m_callback(session, *this, event.type, move(event.req), move(event.data));
@@ -181,10 +176,17 @@ struct Easy_HTTP_Server_Session final : HTTP_Server_Session
           bool connection_close) override
       {
         Event event;
-        event.type = easy_http_message;
-        event.req = move(req);
-        event.data = move(data);
-        event.connection_close = connection_close;
+        if(req.is_proxy) {
+          event.connection_close = true;
+          event.status = http_status_forbidden;
+          event.req.method = req.method;
+        }
+        else {
+          event.type = easy_http_message;
+          event.connection_close = connection_close;
+          event.req = move(req);
+          event.data = move(data);
+        }
         this->do_push_event_common(move(event));
       }
 
