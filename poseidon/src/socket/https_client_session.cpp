@@ -66,8 +66,8 @@ do_on_ssl_stream(linear_buffer& data, bool eof)
             pipeline_lock.unlock();
 
             // The message is complete now.
-            this->do_on_https_response_finish(move(resp), move(content));
             this->m_upgrade_ack.store(true);
+            this->do_on_https_response_finish(move(resp), move(content));
 
             this->m_resp_parser.deallocate();
             this->do_on_https_upgraded_stream(data, eof);
