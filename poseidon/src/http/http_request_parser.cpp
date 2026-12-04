@@ -135,7 +135,7 @@ HTTP_Request_Parser::s_llhttp_settings =
           this->m_headers.is_proxy = true;
           this->m_host_set = true;
         }
-        else if((this->m_headers.method == http_method_OPTIONS) && this->m_stash == "*") {
+        else if((this->m_headers.method == http_method_OPTIONS) && (this->m_stash == "*")) {
           // This is for OPTIONS.
           this->m_headers.raw_path = &"*";
         }

@@ -139,7 +139,7 @@ encode(tinyfmt& fmt) const
       fmt.putn(temp, len + 1);
     }
 
-    if(this->is_proxy) {
+    if(this->is_proxy && (this->method != http_method_CONNECT)) {
       // The URI shall be absolute.
       if(this->is_ssl)
         fmt << "https://";
@@ -148,19 +148,32 @@ encode(tinyfmt& fmt) const
 
       if(this->raw_userinfo != "")
         fmt << this->raw_userinfo << '@';
-
-      fmt << this->raw_host;
-
-      if(this->port != 0)
-        fmt << ':' << this->port;
     }
 
-    if(this->raw_path[0] != '/')
-      fmt << '/' << this->raw_path;
-    else
-      fmt << this->raw_path;
+    if(this->is_proxy || (this->method == http_method_CONNECT)) {
+      // Write the host.
+      if(this->raw_host.find(':') != this->raw_host.npos)
+        fmt << '[' << this->raw_host << ']';
+      else
+        fmt << this->raw_host;
+    }
 
-    if(this->raw_query != "")
+    if((this->port != 0) || (this->method == http_method_CONNECT))
+      fmt << ':' << this->port;
+
+    if(this->method == http_method_OPTIONS) {
+      // For OPTIONS, the path can be anything.
+      fmt << this->raw_path;
+    }
+    else if(this->method != http_method_CONNECT) {
+      // Write the path, which shall be absolute.
+      if(this->raw_path[0] != '/')
+        fmt << '/' << this->raw_path;
+      else
+        fmt << this->raw_path;
+    }
+
+    if((this->method != http_method_CONNECT) && (this->raw_query != ""))
       fmt << '?' << this->raw_query;
 
     fmt << " HTTP/1.1";

@@ -19,6 +19,28 @@ main()
     POSEIDON_TEST_CHECK(fmt.extract_string()
                         == "CONNECT [2001:db8::1]:443 HTTP/1.1\r\n\r\n");
 
+    HTTP_Request_Headers proxy_request;
+    proxy_request.method = http_method_GET;
+    proxy_request.is_proxy = true;
+    proxy_request.raw_host = &"2001:db8::1";
+    proxy_request.port = 8080;
+    proxy_request.raw_path = &"/resource";
+
+    tinyfmt_str proxy_fmt;
+    proxy_request.encode(proxy_fmt);
+    POSEIDON_TEST_CHECK(proxy_fmt.extract_string()
+              == "GET http://[2001:db8::1]:8080/resource HTTP/1.1\r\n\r\n");
+
+    HTTP_Request_Headers options_request;
+    options_request.method = http_method_OPTIONS;
+    options_request.raw_path = &"/resource";
+    options_request.raw_query = &"q=1";
+
+    tinyfmt_str options_fmt;
+    options_request.encode(options_fmt);
+    POSEIDON_TEST_CHECK(options_fmt.extract_string()
+              == "OPTIONS /resource?q=1 HTTP/1.1\r\n\r\n");
+
     HTTP_Request_Parser parser;
     linear_buffer data;
     data.puts("CONNECT [2001:db8::1]:443 HTTP/1.1\r\n"
@@ -36,4 +58,18 @@ main()
     invalid_data.puts("CONNECT example.com HTTP/1.1\r\n\r\n");
     invalid_parser.parse_headers_from_stream(invalid_data, false);
     POSEIDON_TEST_CHECK(invalid_parser.error());
+
+    HTTP_Request_Parser options_parser;
+    linear_buffer options_data;
+    options_data.puts("OPTIONS * HTTP/1.1\r\nHost: example.com\r\n\r\n");
+    options_parser.parse_headers_from_stream(options_data, false);
+    POSEIDON_TEST_CHECK(!options_parser.error());
+    POSEIDON_TEST_CHECK(options_parser.headers_complete());
+    POSEIDON_TEST_CHECK(options_parser.headers().raw_path == "*");
+
+    HTTP_Request_Parser invalid_asterisk_parser;
+    linear_buffer invalid_asterisk_data;
+    invalid_asterisk_data.puts("GET * HTTP/1.1\r\nHost: example.com\r\n\r\n");
+    invalid_asterisk_parser.parse_headers_from_stream(invalid_asterisk_data, false);
+    POSEIDON_TEST_CHECK(invalid_asterisk_parser.error());
   }
