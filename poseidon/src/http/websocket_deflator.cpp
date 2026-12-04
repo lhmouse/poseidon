@@ -10,10 +10,9 @@ namespace poseidon {
 WebSocket_Deflator::
 WebSocket_Deflator(const WebSocket_Frame_Parser& parser)
   :
-    m_deflate(details_zlib::format_raw,
-               parser.pmce_sender_window_bits(), parser.pmce_compression_level()),
-    m_inflate(details_zlib::format_raw,
-               parser.pmce_receiver_window_bits())
+    m_deflate(details_zlib::format_raw, parser.pmce_sender_window_bits(),
+              parser.pmce_compression_level()),
+    m_inflate(details_zlib::format_raw, parser.pmce_receiver_window_bits())
   {
   }
 
