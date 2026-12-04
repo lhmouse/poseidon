@@ -142,7 +142,8 @@ struct exColumn
 
 struct exIndex
   {
-    bool multi;
+    bool multi = false;
+    bool has_prefix = false;
     ::std::vector<cow_string> columns;
   };
 
@@ -251,6 +252,7 @@ do_on_abstract_future_initialize()
     uint32_t idx_non_unique = UINT32_MAX;
     uint32_t idx_column_name = UINT32_MAX;
     uint32_t idx_seq_in_index = UINT32_MAX;
+    uint32_t idx_sub_part = UINT32_MAX;
     cow_dictionary<exIndex> exindexes;
 
     for(uint32_t t = 0;  t != fields.size();  ++t)
@@ -262,10 +264,13 @@ do_on_abstract_future_initialize()
         idx_column_name = t;
       else if(fields[t] == "Seq_in_index")
         idx_seq_in_index = t;
+      else if(fields[t] == "Sub_part")
+        idx_sub_part = t;
 
     while(this->m_conn->fetch_row(row)) {
       exIndex& r = exindexes[row.at(idx_name).as_blob()];
       r.multi = row.at(idx_non_unique).as_integer() != 0;
+      r.has_prefix |= !row.at(idx_sub_part).is_null();
       size_t column_seq = static_cast<size_t>(row.at(idx_seq_in_index).as_integer());
       r.columns.resize(::std::max(r.columns.size(), column_seq));
       r.columns.at(column_seq - 1) = row.at(idx_column_name).as_blob();
@@ -538,6 +543,9 @@ do_on_abstract_future_initialize()
           default:
             POSEIDON_THROW(("Invalid MySQL index type `$1`"), index.type);
           }
+
+        if(ex->second.has_prefix)
+          goto do_alter_table_index_;
 
         if(ex->second.columns.size() != index.columns.size())
           goto do_alter_table_index_;
