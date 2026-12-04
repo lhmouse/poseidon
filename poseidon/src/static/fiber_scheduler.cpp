@@ -269,6 +269,12 @@ reload(const Config_File& conf_file)
     if(stack_vm_size == 0)
       stack_vm_size = 16777216;
 
+    if(stack_vm_size % 65536 != 0)
+      POSEIDON_THROW((
+          "`fiber.stack_vm_size` must be a multiple of 65536",
+          "[in configuration file '$1']"),
+          conf_file.path());
+
     // Read fiber timeout values.
     seconds warn_timeout = seconds(static_cast<int>(conf_file.get_integer_opt(
         &"fiber.warn_timeout", 1, 86400).value_or(15)));
