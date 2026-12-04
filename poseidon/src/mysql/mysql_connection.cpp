@@ -73,7 +73,6 @@ execute(const cow_string& stmt, const cow_vector<MySQL_Value>& args)
       if(ref.path.n != 0)
         database.assign(ref.path.p + 1, ref.path.n - 1);
 
-      // Try connecting to the server.
       if(!::mysql_real_connect(this->m_mysql, host.c_str(), user.c_str(),
                                this->m_password.c_str(), database.c_str(), port,
                                nullptr, CLIENT_COMPRESS | CLIENT_FOUND_ROWS))
@@ -317,7 +316,10 @@ fetch_row(cow_vector<MySQL_Value>& output)
     }
 
     if(::mysql_stmt_bind_result(this->m_stmt, binds.data()) != 0)
-      return false;
+      POSEIDON_THROW((
+          "Could not bind MySQL result: ERROR $1: $2",
+          "[`mysql_stmt_bind_result()` failed]"),
+          ::mysql_stmt_errno(this->m_stmt), ::mysql_stmt_error(this->m_stmt));
 
     int status = ::mysql_stmt_fetch(this->m_stmt);
     if(status == 1)
@@ -343,6 +345,7 @@ fetch_row(cow_vector<MySQL_Value>& output)
         tm.tm_min = static_cast<int>(time_buf[col].minute);
         tm.tm_sec = static_cast<int>(time_buf[col].second);
         ts.tv_nsec = static_cast<long>(time_buf[col].second_part / 1000 * 1000000);
+        tm.tm_isdst = -1;
 
         if(time_buf[col].second_part % 100 == 0)  // no hacked time zone?
           ts.tv_sec = ::timelocal(&tm);
@@ -361,7 +364,12 @@ fetch_row(cow_vector<MySQL_Value>& output)
           // fetch the data again.
           binds[col].buffer = output.mut(col).open_blob().mut_data();
           binds[col].buffer_length = binds[col].length_value;
-          ::mysql_stmt_fetch_column(this->m_stmt, &(binds[col]), col, 0);
+
+          if(::mysql_stmt_fetch_column(this->m_stmt, &(binds[col]), col, 0) != 0)
+            POSEIDON_THROW((
+                "Could not fetch MySQL result column: ERROR $1: $2",
+                "[`mysql_stmt_fetch_column()` failed]"),
+                ::mysql_stmt_errno(this->m_stmt), ::mysql_stmt_error(this->m_stmt));
         }
       }
 
