@@ -111,13 +111,13 @@ next_element()
           }
 
           // Accept this sequence.
-          this->m_name.mut_str() += static_cast<char>(ch);
+          this->m_name += static_cast<char>(ch);
           sptr += 3;
           continue;
         }
         else if(ch == '+') {
           // Accept a space.
-          this->m_name.mut_str() += ' ';
+          this->m_name += ' ';
           sptr ++;
           continue;
         }
@@ -131,14 +131,14 @@ next_element()
       }
 
       // Accept this character verbatim.
-      this->m_name.mut_str() += static_cast<char>(ch);
+      this->m_name += static_cast<char>(ch);
       sptr ++;
     }
 
     if(name_len != SIZE_MAX) {
       // Split the string.
       this->m_value.set(this->m_name.c_str() + name_len, this->m_name.size() - name_len);
-      this->m_name.mut_str().erase(name_len);
+      this->m_name.erase(name_len);
     }
 
     // Accept this name-value pair.

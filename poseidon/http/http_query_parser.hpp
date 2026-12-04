@@ -5,7 +5,6 @@
 #define POSEIDON_HTTP_HTTP_QUERY_PARSER_
 
 #include "../fwd.hpp"
-#include "http_field_name.hpp"
 #include "http_value.hpp"
 namespace poseidon {
 
@@ -18,7 +17,7 @@ class HTTP_Query_Parser
     size_t m_hpos = 0;
 
     // name and value of current element
-    HTTP_Field_Name m_name;
+    cow_string m_name;
     HTTP_Value m_value;
 
   public:
@@ -53,13 +52,13 @@ class HTTP_Query_Parser
     next_element();
 
     // Get the name of the current element.
-    const HTTP_Field_Name&
+    const cow_string&
     current_name() const noexcept
       {
         return this->m_name;
       }
 
-    HTTP_Field_Name&
+    cow_string&
     mut_current_name() noexcept
       {
         return this->m_name;
