@@ -271,9 +271,9 @@ reload(const Config_File& conf_file)
 
     // Read fiber timeout values.
     seconds warn_timeout = seconds(static_cast<int>(conf_file.get_integer_opt(
-        &"fiber.warn_timeout", 0, 86400).value_or(15)));
+        &"fiber.warn_timeout", 1, 86400).value_or(15)));
     seconds fail_timeout = seconds(static_cast<int>(conf_file.get_integer_opt(
-        &"fiber.fail_timeout", 0, 86400).value_or(300)));
+        &"fiber.fail_timeout", 1, 86400).value_or(300)));
 
     // Set up new data.
     plain_mutex::unique_lock lock(this->m_conf_mutex);
