@@ -287,7 +287,7 @@ https_chunked_response_finish(HTTP_Response_Headers& resp)
 
 bool
 HTTPS_Server_Session::
-https_shut_down(HTTP_Status status) noexcept
+https_shut_down(HTTP_Method method, HTTP_Status status) noexcept
   {
     if(this->m_upgrade_ack.load())
       return this->quick_shut_down();
@@ -310,7 +310,7 @@ https_shut_down(HTTP_Status status) noexcept
       tinyfmt_ln fmt;
       format(fmt, default_page, status, resp.reason);
 
-      succ = this->https_response(http_method_GET, resp, fmt.get_buffer());
+      succ = this->https_response(method, resp, fmt.get_buffer());
     }
     catch(exception& stdex) {
       POSEIDON_LOG_ERROR((
@@ -325,12 +325,12 @@ https_shut_down(HTTP_Status status) noexcept
 
 bool
 HTTPS_Server_Session::
-https_shut_down(int status) noexcept
+https_shut_down(HTTP_Method method, int status) noexcept
   {
     HTTP_Status real_status = http_status_bad_request;
     if((status >= 200) && (status <= 599))
       real_status = static_cast<HTTP_Status>(status);
-    return this->https_shut_down(real_status);
+    return this->https_shut_down(method, real_status);
   }
 
 }  // namespace poseidon

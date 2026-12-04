@@ -133,10 +133,10 @@ class HTTPS_Server_Session
     // a standard status code, or an integer within [200,599]. Any other value is
     // sanitized to 400.
     bool
-    https_shut_down(HTTP_Status status = http_status_bad_request) noexcept;
+    https_shut_down(HTTP_Method method, HTTP_Status status = http_status_bad_request) noexcept;
 
     bool
-    https_shut_down(int status) noexcept;
+    https_shut_down(HTTP_Method method, int status) noexcept;
   };
 
 }  // namespace poseidon

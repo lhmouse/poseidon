@@ -238,7 +238,7 @@ do_wss_complete_handshake(HTTP_Request_Headers& req, bool connection_close)
     // Send the handshake response.
     HTTP_Response_Headers resp;
     this->m_parser.accept_handshake_request(resp, req);
-    this->https_response(http_method_GET, resp, "");
+    this->https_response(req.method, resp, "");
 
     if(req.method == http_method_OPTIONS)
       return;
