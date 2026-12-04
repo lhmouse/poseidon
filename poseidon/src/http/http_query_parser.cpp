@@ -54,6 +54,9 @@ next_element()
     const char* sptr = this->m_hstr.c_str() + this->m_hpos;
     const char* const esptr = this->m_hstr.c_str() + this->m_hstr.size();
 
+    if(sptr == esptr)
+      return false;
+
     // Each ASCII character that is allowed in a query string has its
     // corresponding bit set to zero.
     // Reference: https://www.rfc-editor.org/rfc/rfc3986#section-3.4
