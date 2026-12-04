@@ -19,6 +19,9 @@ class WSS_Client_Session
     shptr<WebSocket_Deflator> m_pmce_opt;
     linear_buffer m_msg;
     bool m_closure_notified = false;
+    WS_Opcode m_msg_opcode = ws_opcode_CONTINUATION;
+    bool m_msg_fin = true;
+    bool m_msg_deflated = false;
 
   public:
     // Constructs a socket for outgoing connections. The caller shall pass a

@@ -443,7 +443,7 @@ parse_frame_header_from_stream(linear_buffer& data)
     this->m_frm_header.rsv3 = mask_len_rsv_opcode >> 4 & 1;
     this->m_frm_header.opcode = static_cast<WS_Opcode>(mask_len_rsv_opcode & 15);
     this->m_frm_header.masked = mask_len_rsv_opcode >> 15 & 1;
-    this->m_frm_header.reserved_1 = mask_len_rsv_opcode >> 8 & 127;
+    this->m_frm_header.padding_1 = mask_len_rsv_opcode >> 8 & 127;
 
     if((this->m_wshs == wshs_s_accepted) && (this->m_frm_header.masked == 0)) {
       // RFC 6455 states that clients must masked all frames. It also requires that
@@ -530,7 +530,7 @@ parse_frame_header_from_stream(linear_buffer& data)
             return;
           }
 
-          if(this->m_frm_header.reserved_1 > 125) {
+          if(this->m_frm_header.padding_1 > 125) {
             // RFC 6455
             // 5.5. Control Frames
             // All control frames MUST have a payload length of 125 bytes or less
@@ -561,11 +561,11 @@ parse_frame_header_from_stream(linear_buffer& data)
         return;
       }
 
-    if(this->m_frm_header.reserved_1 <= 125) {
+    if(this->m_frm_header.padding_1 <= 125) {
       // one-byte length
-      this->m_frm_header.payload_len = m_frm_header.reserved_1;
+      this->m_frm_header.payload_len = m_frm_header.padding_1;
     }
-    else if(this->m_frm_header.reserved_1 == 126) {
+    else if(this->m_frm_header.padding_1 == 126) {
       // two-byte length
       if(data.size() < ntotal + 2)
         return;

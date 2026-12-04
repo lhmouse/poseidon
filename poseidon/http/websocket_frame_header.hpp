@@ -21,9 +21,9 @@ struct WebSocket_Frame_Header
         uint8_t rsv2 : 1;
         uint8_t rsv1 : 1;
         uint8_t fin : 1;
-        uint8_t reserved_1 : 7;
+        uint8_t padding_1 : 7;
         uint8_t masked : 1;
-        uint16_t reserved_2;
+        uint16_t padding_2;
         uint32_t masking_key;
       };
     };

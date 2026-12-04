@@ -96,9 +96,36 @@ do_on_http_upgraded_stream(linear_buffer& data, bool eof)
         if(!this->m_parser.frame_header_complete())
           return;
 
-        // A non-continuation data frame starts a new message.
-        if((header.opcode > ws_opcode_CONTINUATION) && (header.opcode < ws_opcode_CLOSE)) {
+        if(header.opcode == ws_opcode_CONTINUATION) {
+          // CONTINUATION must follow a non-FIN data frame.
+          if(this->m_msg_fin) {
+            data.clear();
+            this->do_call_on_ws_close_once(ws_status_protocol_error, "unexpected CONTINUATION");
+            return;
+          }
+
+          this->m_msg_fin = header.fin;
+        }
+        else if(header.opcode < ws_opcode_CLOSE) {
+          // A non-continuation data frame starts a new message. The previous
+          // message must have terminated.
+          if(!this->m_msg_fin) {
+            data.clear();
+            this->do_call_on_ws_close_once(ws_status_protocol_error, "missing FIN data frame");
+            return;
+          }
+
+          if(header.rsv1 && !this->m_pmce_opt) {
+            data.clear();
+            this->do_call_on_ws_close_once(ws_status_unexpected_error, "PMCE not initialized");
+            return;
+          }
+
+          this->m_msg_opcode = header.opcode;
+          this->m_msg_fin = header.fin;
+          this->m_msg_deflated = header.rsv1;
           this->m_msg.clear();
+
           if(this->m_pmce_opt) {
             plain_mutex::unique_lock lock;
             auto& out_buf = this->m_pmce_opt->inflate_output_buffer(lock);
@@ -117,8 +144,7 @@ do_on_http_upgraded_stream(linear_buffer& data, bool eof)
         }
 
         if(header.opcode < ws_opcode_CLOSE) {
-          // The RSV1 bit indicates part of a compressed message.
-          if(this->m_parser.message_rsv1()) {
+          if(this->m_msg_deflated) {
             if(!this->m_pmce_opt) {
               data.clear();
               this->do_call_on_ws_close_once(ws_status_unexpected_error, "PMCE not initialized");
@@ -127,9 +153,9 @@ do_on_http_upgraded_stream(linear_buffer& data, bool eof)
 
             plain_mutex::unique_lock lock;
             this->m_pmce_opt->inflate_message_stream(lock, payload,
-                                   this->m_parser.max_message_length());
+                                                     this->m_parser.max_message_length());
 
-            if(this->m_parser.frame_payload_complete() && this->m_parser.message_fin())
+            if(this->m_msg_fin && this->m_parser.frame_payload_complete())
               this->m_pmce_opt->inflate_message_finish(lock);
 
             // Replace the payload... nasty.
@@ -140,9 +166,9 @@ do_on_http_upgraded_stream(linear_buffer& data, bool eof)
 
           // If this is a data frame or continuation, its payload is part of a
           // (potentially fragmented) data message, so combine it.
-          WS_Opcode opcode = this->m_parser.message_opcode();
-          ASTERIA_ASSERT(is_any_of(opcode, { ws_opcode_TEXT, ws_opcode_BINARY }));
-          this->do_on_ws_message_data_stream(opcode, splice_buffers(this->m_msg, move(payload)));
+          ASTERIA_ASSERT(is_any_of(this->m_msg_opcode, { ws_opcode_TEXT, ws_opcode_BINARY }));
+          this->do_on_ws_message_data_stream(this->m_msg_opcode,
+                                             splice_buffers(this->m_msg, move(payload)));
         }
 
         if(!this->m_parser.frame_payload_complete())
@@ -157,9 +183,8 @@ do_on_http_upgraded_stream(linear_buffer& data, bool eof)
             case ws_opcode_TEXT:
             case ws_opcode_BINARY:
               {
-                WS_Opcode opcode = this->m_parser.message_opcode();
-                ASTERIA_ASSERT(is_any_of(opcode, { ws_opcode_TEXT, ws_opcode_BINARY }));
-                this->do_on_ws_message_finish(opcode, move(this->m_msg));
+                ASTERIA_ASSERT(is_any_of(this->m_msg_opcode, { ws_opcode_TEXT, ws_opcode_BINARY }));
+                this->do_on_ws_message_finish(this->m_msg_opcode, move(this->m_msg));
                 break;
               }
 
