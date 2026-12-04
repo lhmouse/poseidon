@@ -77,6 +77,9 @@ class Abstract_Future
       {
         if(!this->m_init.load())
           this->do_abstract_future_check_success();
+
+        if(this->m_init_except)
+          ::std::rethrow_exception(this->m_init_except);
       }
   };
 
