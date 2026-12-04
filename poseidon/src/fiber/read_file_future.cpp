@@ -52,8 +52,8 @@ do_on_abstract_future_initialize()
     if(this->m_offset_req != 0) {
       // Seek to the requested offset. Negative values denote offsets from
       // the end of the file.
-      this->m_offset = ::lseek64(fd, this->m_offset_req,
-                                 (this->m_offset_req >= 0) ? SEEK_SET : SEEK_END);
+      int whence = (this->m_offset_req >= 0) ? SEEK_SET : SEEK_END;
+      this->m_offset = ::lseek64(fd, this->m_offset_req, whence);
       if(this->m_offset == -1)
         POSEIDON_THROW((
             "Could not reposition file `$1`",
@@ -62,15 +62,18 @@ do_on_abstract_future_initialize()
     }
 
     for(;;) {
-      size_t size_to_reserve = static_cast<size_t>(::asteria::min(
-               static_cast<int64_t>(this->m_limit - this->m_data.size()),
-               this->m_file_size - this->m_offset - this->m_data.ssize(),
-               INT_MAX));  // safety value
-      if(size_to_reserve == 0)
+      if(this->m_offset >= this->m_file_size)
         break;
 
-      auto base = this->m_data.insert(this->m_data.end(), size_to_reserve, '*');
-      ::ssize_t ior = ::read(fd, &*base, size_to_reserve);
+      if(this->m_data.size() >= this->m_limit)
+        break;
+
+      size_t bytes_to_read = static_cast<size_t>(::asteria::min(
+               static_cast<uint64_t>(this->m_file_size - this->m_offset),
+               this->m_limit - this->m_data.size(), UINT_MAX));
+
+      auto base = this->m_data.insert(this->m_data.end(), bytes_to_read, '*');
+      ::ssize_t ior = ::read(fd, &*base, bytes_to_read);
       if(ior < 0)
         POSEIDON_THROW((
             "Could not read file `$1`",
