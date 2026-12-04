@@ -272,14 +272,19 @@ thread_loop()
       }
       else {
         // `EPOLLOUT` delivers connection establishment notification, so it has
-        // to be called first. Similarly, `EPOLLHUP` delivers connection closure
-        // notification, so it has to be called last.
+        // to be called first.
         if(pev.events & EPOLLOUT)
           socket->do_abstract_socket_on_writeable();
 
         if(pev.events & EPOLLIN)
           socket->do_abstract_socket_on_readable();
 
+        // This needs to be called a second time for SSL sockets.
+        if(pev.events & EPOLLOUT)
+          socket->do_abstract_socket_on_writeable();
+
+        // Similarly, `EPOLLHUP` delivers connection closure notification, so
+        // it has to be called last.
         if(pev.events & EPOLLHUP) {
           socket->m_state.store(socket_closed);
           errno = 0;
