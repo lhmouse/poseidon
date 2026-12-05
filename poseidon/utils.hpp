@@ -133,7 +133,11 @@ parse_network_reference(Network_Reference& caddr, chars_view str) noexcept;
 
 // URL-decodes and then canonicalizes the path (of a network reference). The
 // result path will always start with a slash. If the source path appears to
-// denote a directory, the the result path will also end with a slash.
+// denote a directory, the result path will also end with a slash.
+// An exception is thrown if the path contains an incomplete or malformed
+// percent-encoded sequence, or a sequence that decodes to a NUL octet or a
+// slash, as such octets would change the structure of the path and bypass
+// canonicalization.
 cow_string
 decode_and_canonicalize_uri_path(chars_view path);
 

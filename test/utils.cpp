@@ -59,9 +59,34 @@ main()
     POSEIDON_CHECK(decode_and_canonicalize_uri_path("/aa/bb/../../..") == "/");
     POSEIDON_CHECK(decode_and_canonicalize_uri_path("/aa/bb/../../../") == "/");
     POSEIDON_CHECK(decode_and_canonicalize_uri_path("/aa/%41") == "/aa/A");
-    POSEIDON_CHECK(decode_and_canonicalize_uri_path("/aa/%41%2F") == "/aa/A/");
-    POSEIDON_CHECK(decode_and_canonicalize_uri_path("/aa/%41/%2F") == "/aa/A/");
-    POSEIDON_CHECK(decode_and_canonicalize_uri_path("/aa/%41/%2Fb") == "/aa/A/b");
+    POSEIDON_CHECK(decode_and_canonicalize_uri_path("/aa/%41%2E%2E") == "/aa/A..");
+    POSEIDON_CHECK(decode_and_canonicalize_uri_path("/aa/%7E%41") == "/aa/~A");
+
+    auto path_throws = [](chars_view path) -> bool
+      {
+        try {
+          decode_and_canonicalize_uri_path(path);
+        }
+        catch(exception&) {
+          return true;
+        }
+        return false;
+      };
+
+    // Incomplete or malformed percent-encoded sequences.
+    POSEIDON_CHECK(path_throws(&"/aa/%"));
+    POSEIDON_CHECK(path_throws(&"/aa/%4"));
+    POSEIDON_CHECK(path_throws(&"/aa/%4G"));
+    POSEIDON_CHECK(path_throws(&"/aa/%zz"));
+    POSEIDON_CHECK(path_throws(&"/aa/%41%"));
+
+    // Decoded octets that would change the structure of the path.
+    POSEIDON_CHECK(path_throws(&"/aa/%00"));
+    POSEIDON_CHECK(path_throws(&"/aa/%2F"));
+    POSEIDON_CHECK(path_throws(&"/aa/%2f"));
+    POSEIDON_CHECK(path_throws(&"/aa/%41%2F"));
+    POSEIDON_CHECK(path_throws(&"/aa/%41/%2F"));
+    POSEIDON_CHECK(path_throws(&"/aa/%41/%2Fb"));
 
     // parse_network_reference(): RFC 3986 reg-name and RFC 6874 IP-literal
     auto view_equals = [](chars_view view, const char* str) -> bool

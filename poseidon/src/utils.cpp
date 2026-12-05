@@ -489,7 +489,9 @@ decode_and_canonicalize_uri_path(chars_view path)
       if(ch == '%') {
         // Expect two hexadecimal digits.
         if(eptr - bptr < 3)
-          return result;
+          POSEIDON_THROW((
+              "Incomplete percent-encoded sequence in URI path `$1`"),
+              path);
 
         if((bptr[1] >= '0') && (bptr[1] <= '9'))
           ch = static_cast<uint32_t>(bptr[1] - '0') << 4;
@@ -498,7 +500,9 @@ decode_and_canonicalize_uri_path(chars_view path)
         else if((bptr[1] >= 'a') && (bptr[1] <= 'f'))
           ch = static_cast<uint32_t>(bptr[1] - 'a' + 10) << 4;
         else
-          return result;
+          POSEIDON_THROW((
+              "Invalid percent-encoded sequence in URI path `$1`"),
+              path);
 
         if((bptr[2] >= '0') && (bptr[2] <= '9'))
           ch |= static_cast<uint32_t>(bptr[2] - '0');
@@ -507,7 +511,21 @@ decode_and_canonicalize_uri_path(chars_view path)
         else if((bptr[2] >= 'a') && (bptr[2] <= 'f'))
           ch |= static_cast<uint32_t>(bptr[2] - 'a' + 10);
         else
-          return result;
+          POSEIDON_THROW((
+              "Invalid percent-encoded sequence in URI path `$1`"),
+              path);
+
+        // Decoded octets that would change the structure of the path are not
+        // allowed, as they would bypass canonicalization.
+        if(ch == 0)
+          POSEIDON_THROW((
+              "Percent-encoded NUL octet in URI path `$1`"),
+              path);
+
+        if(ch == '/')
+          POSEIDON_THROW((
+              "Percent-encoded slash in URI path `$1`"),
+              path);
 
         // Accept this sequence.
         result += static_cast<char>(ch);
