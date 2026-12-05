@@ -1,7 +1,7 @@
 #!/bin/bash -e
 
-_version=9.4.4
-_sha256='5600adb1498f82a9c719b8eb19310021737388e0d92362a6d47be532710d3c96'
+_version=9.5.0
+_sha256='956d68fbe263eecd774aadc4e8880fdb380526f712745ab4ee1402d251a3b362'
 _arch=$(dpkg --print-architecture)
 
 # https://github.com/nodejs/llhttp/releases/
