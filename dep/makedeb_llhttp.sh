@@ -15,6 +15,7 @@ tar -xzf "llhttp-${_version}.tar.gz" -C "build_llhttp"
 cmake -G Ninja  \
   -DCMAKE_BUILD_TYPE=RelWithDebInfo  \
   -DCMAKE_INSTALL_PREFIX="/usr/local"  \
+  -DCMAKE_C_FLAGS="-fexceptions"  \
   -S "build_llhttp/llhttp-release-v${_version}"  \
   -B "build_llhttp/build"
 
