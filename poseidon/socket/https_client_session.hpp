@@ -64,6 +64,10 @@ class HTTPS_Client_Session
 
     // This callback is invoked by the network thread at the end of a response
     // message. Arguments have the same semantics with the other callbacks.
+    // Informational responses (statuses from 100 through 199, except 101) have
+    // no content but are reported here as well, as there is no other callback
+    // for them. Callees that care about the final response only should skip
+    // such statuses, and wait for a subsequent invocation.
     virtual
     void
     do_on_https_response_finish(HTTP_Response_Headers&& resp, linear_buffer&& data) = 0;
