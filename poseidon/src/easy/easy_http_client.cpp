@@ -232,7 +232,7 @@ connect(const cow_string& addr, const callback_type& callback)
 
     auto session = new_sh<Easy_HTTP_Client_Session>(callback,
                       this->m_table, this->m_table->next_serial.xadd(1),
-                      sformat("$1:$2", caddr.host, caddr.port_num));
+                      addr.substr(0, addr.find_of("/?#")));
     auto dns_task = new_sh<DNS_Connect_Task>(network_scheduler,
                        session, cow_string(caddr.host), caddr.port_num);
 
