@@ -143,6 +143,9 @@ bool
 Abstract_Socket::
 quick_shut_down() noexcept
   {
+    if(this->m_state.load() == socket_closed)
+      return true;
+
     int r = ::shutdown(this->m_fd, SHUT_RDWR);
     this->m_state.store(socket_closed);
     return r == 0;
