@@ -153,10 +153,10 @@ encode(tinyfmt& fmt) const
         fmt << '[' << this->raw_host << ']';
       else
         fmt << this->raw_host;
-    }
 
-    if((this->port != 0) || (this->method == http_method_CONNECT))
-      fmt << ':' << this->port;
+      if((this->port != 0) || (this->method == http_method_CONNECT))
+        fmt << ':' << this->port;
+    }
 
     if(this->method == http_method_OPTIONS) {
       // For OPTIONS, the path can be anything.

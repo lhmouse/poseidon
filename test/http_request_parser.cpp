@@ -41,6 +41,29 @@ main()
     POSEIDON_TEST_CHECK(options_fmt.extract_string()
               == "OPTIONS /resource?q=1 HTTP/1.1\r\n\r\n");
 
+    // An origin-form request target must not contain an authority, even if
+    // `port` has been set.
+    HTTP_Request_Headers origin_request;
+    origin_request.method = http_method_GET;
+    origin_request.raw_host = &"example.com";
+    origin_request.port = 8080;
+    origin_request.raw_path = &"/resource";
+
+    tinyfmt_str origin_fmt;
+    origin_request.encode(origin_fmt);
+    POSEIDON_TEST_CHECK(origin_fmt.extract_string()
+              == "GET /resource HTTP/1.1\r\n\r\n");
+
+    // An empty path is encoded as `/`.
+    HTTP_Request_Headers empty_path_request;
+    empty_path_request.method = http_method_GET;
+    empty_path_request.raw_host = &"example.com";
+
+    tinyfmt_str empty_path_fmt;
+    empty_path_request.encode(empty_path_fmt);
+    POSEIDON_TEST_CHECK(empty_path_fmt.extract_string()
+              == "GET / HTTP/1.1\r\n\r\n");
+
     HTTP_Request_Parser parser;
     linear_buffer data;
     data.puts("CONNECT [2001:db8::1]:443 HTTP/1.1\r\n"
