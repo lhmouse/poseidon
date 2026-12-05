@@ -67,6 +67,7 @@ do_on_tcp_stream(linear_buffer& data, bool eof)
 
             // The message is complete now.
             this->m_upgrade_ack.store(true);
+            resp.no_content = true;
             this->do_on_http_response_finish(move(resp), move(content));
 
             this->m_resp_parser.deallocate();
@@ -93,9 +94,9 @@ do_on_tcp_stream(linear_buffer& data, bool eof)
           return;
 
         // The message is complete now.
+        bool connection_close = resp.close_after_content;
         this->do_on_http_response_finish(move(resp), move(content));
-
-        if(this->m_resp_parser.should_close_after_content())
+        if(connection_close)
           this->tcp_shut_down();
       }
 

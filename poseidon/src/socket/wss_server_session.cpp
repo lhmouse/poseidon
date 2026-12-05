@@ -40,16 +40,15 @@ do_abstract_socket_on_closed()
 
 void
 WSS_Server_Session::
-do_on_https_request_headers(HTTP_Request_Headers& /*req*/, bool /*connection_close*/)
+do_on_https_request_headers(HTTP_Request_Headers& /*req*/)
   {
   }
 
 void
 WSS_Server_Session::
-do_on_https_request_finish(HTTP_Request_Headers&& req, linear_buffer&& /*data*/,
-      bool connection_close)
+do_on_https_request_finish(HTTP_Request_Headers&& req, linear_buffer&& /*data*/)
   {
-    this->do_wss_complete_handshake(req, connection_close);
+    this->do_wss_complete_handshake(req);
   }
 
 void
@@ -250,7 +249,7 @@ do_on_wss_close(WS_Status status, chars_view reason)
 
 void
 WSS_Server_Session::
-do_wss_complete_handshake(HTTP_Request_Headers& req, bool connection_close)
+do_wss_complete_handshake(HTTP_Request_Headers& req)
   {
     if(req.is_proxy) {
       // Reject proxy requests.
@@ -266,7 +265,7 @@ do_wss_complete_handshake(HTTP_Request_Headers& req, bool connection_close)
     if(req.method == http_method_OPTIONS)
       return;
 
-    if(connection_close || !this->m_parser.is_server_mode()) {
+    if(req.close_after_content || !this->m_parser.is_server_mode()) {
       // The handshake failed.
       this->do_call_on_wss_close_once(ws_status_protocol_error, this->m_parser.description());
       return;

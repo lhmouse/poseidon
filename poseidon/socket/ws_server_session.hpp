@@ -39,12 +39,11 @@ class WS_Server_Session
 
     virtual
     void
-    do_on_http_request_headers(HTTP_Request_Headers& req, bool connection_close) override;
+    do_on_http_request_headers(HTTP_Request_Headers& req) override;
 
     virtual
     void
-    do_on_http_request_finish(HTTP_Request_Headers&& req, linear_buffer&& data,
-          bool connection_close) override;
+    do_on_http_request_finish(HTTP_Request_Headers&& req, linear_buffer&& data) override;
 
     virtual
     void
@@ -93,7 +92,7 @@ class WS_Server_Session
     // This function shall be called by `do_on_http_request_headers()` to
     // establish a WebSocket connection.
     void
-    do_ws_complete_handshake(HTTP_Request_Headers& req, bool connection_close);
+    do_ws_complete_handshake(HTTP_Request_Headers& req);
 
     // Sends a raw frame (not a message). No error checking is performed. This
     // function is provided for convenience only, and maybe isn't very useful

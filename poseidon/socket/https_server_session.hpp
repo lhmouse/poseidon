@@ -46,7 +46,7 @@ class HTTPS_Server_Session
     // and ignores upgrade requests.
     virtual
     void
-    do_on_https_request_headers(HTTP_Request_Headers& req, bool connection_close);
+    do_on_https_request_headers(HTTP_Request_Headers& req);
 
     // This callback is invoked by the network thread for each fragment of the
     // request content that has been received. As with `SSL_Connection::
@@ -69,8 +69,7 @@ class HTTPS_Server_Session
     // this message.
     virtual
     void
-    do_on_https_request_finish(HTTP_Request_Headers&& req, linear_buffer&& data,
-          bool connection_close) = 0;
+    do_on_https_request_finish(HTTP_Request_Headers&& req, linear_buffer&& data) = 0;
 
     // This callback is invoked when an HTTP parser error happens. Why must we
     // dedicate an error callback for server sessions? Well, it's because HTTP

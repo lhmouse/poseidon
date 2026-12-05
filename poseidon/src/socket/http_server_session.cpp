@@ -51,8 +51,7 @@ do_on_tcp_stream(linear_buffer& data, bool eof)
         if(!req.is_proxy)
           req.is_ssl = false;
 
-        bool connection_close = this->m_req_parser.should_close_after_content();
-        this->do_on_http_request_headers(req, connection_close);
+        this->do_on_http_request_headers(req);
       }
 
       if(!this->m_req_parser.content_complete()) {
@@ -72,8 +71,7 @@ do_on_tcp_stream(linear_buffer& data, bool eof)
           return;
 
         // The message is complete now.
-        bool connection_close = this->m_req_parser.should_close_after_content();
-        this->do_on_http_request_finish(move(req), move(content), connection_close);
+        this->do_on_http_request_finish(move(req), move(content));
       }
 
       // Check whether the connection has switched to another protocol.
@@ -90,7 +88,7 @@ do_on_tcp_stream(linear_buffer& data, bool eof)
 
 void
 HTTP_Server_Session::
-do_on_http_request_headers(HTTP_Request_Headers& req, bool /*connection_close*/)
+do_on_http_request_headers(HTTP_Request_Headers& req)
   {
     POSEIDON_LOG_DEBUG((
         "HTTP server received request: $3 $4",

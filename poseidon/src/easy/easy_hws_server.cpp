@@ -16,7 +16,6 @@ namespace {
 struct Event
   {
     Easy_HWS_Event type;
-    bool connection_close = false;
     HTTP_Status http_status = http_status_null;
     HTTP_Request_Headers http_req;
     linear_buffer data;
@@ -24,8 +23,7 @@ struct Event
 
 template<typename xSession>
 void
-do_complete_websocket_handshake(xSession& session, HTTP_Request_Headers& req,
-      bool connection_close);
+do_complete_websocket_handshake(xSession& session, HTTP_Request_Headers& req);
 
 struct Event_Queue
   {
@@ -106,13 +104,12 @@ struct Easy_HWS_Server_Fiber final : Abstract_Fiber
             if(event.http_status >= http_status_ok)
               session->http_shut_down(event.http_req.method, event.http_status);
             else if(event.http_status == http_status_switching_protocols)
-              do_complete_websocket_handshake(*session, event.http_req, event.connection_close);
+              do_complete_websocket_handshake(*session, event.http_req);
             else {
               // Process a request.
+              bool connection_close = event.http_req.close_after_content;
               this->m_callback(session, *this, event.type, move(event.data));
-
-              // If the client has offered `Connection: close`, shut it down.
-              if(event.connection_close)
+              if(connection_close)
                 session->tcp_shut_down();
             }
           }
@@ -176,17 +173,14 @@ struct Easy_HWS_Server_Session final : WS_Server_Session
     template<typename xSession>
     friend
     void
-    do_complete_websocket_handshake(xSession& session, HTTP_Request_Headers& req,
-          bool connection_close)
+    do_complete_websocket_handshake(xSession& session, HTTP_Request_Headers& req)
       {
-        static_cast<Easy_HWS_Server_Session&>(session)
-            .do_ws_complete_handshake(req, connection_close);
+        static_cast<Easy_HWS_Server_Session&>(session).do_ws_complete_handshake(req);
       }
 
     virtual
     void
-    do_on_http_request_finish(HTTP_Request_Headers&& req, linear_buffer&& /*data*/,
-          bool connection_close) override
+    do_on_http_request_finish(HTTP_Request_Headers&& req, linear_buffer&& /*data*/) override
       {
         bool is_wshs = (req.method == http_method_OPTIONS)
                        || ((req.method == http_method_GET) && any_of(req.headers,
@@ -195,21 +189,21 @@ struct Easy_HWS_Server_Session final : WS_Server_Session
         if(!this->m_pipelined && is_wshs) {
           // Send the response in the network thread to reduce pression on
           // the main thread.
-          do_complete_websocket_handshake(*this, req, connection_close);
+          do_complete_websocket_handshake(*this, req);
           return;
         }
 
         Event event;
         event.type = easy_hws_get;  // generic
         if(req.is_proxy) {
-          event.connection_close = true;
           event.http_status = http_status_forbidden;
           event.http_req.method = req.method;
+          event.http_req.close_after_content = true;
         }
         else if(is_none_of(req.method, { http_method_OPTIONS, http_method_GET, http_method_HEAD })) {
-          event.connection_close = true;
           event.http_status = http_status_method_not_allowed;
           event.http_req.method = req.method;
+          event.http_req.close_after_content = true;
         }
         else {
           if(req.method == http_method_HEAD)
@@ -223,7 +217,6 @@ struct Easy_HWS_Server_Session final : WS_Server_Session
           event.data.putc('?');
           event.data.putn(req.raw_query.data(), req.raw_query.size());
 
-          event.connection_close = connection_close;
           event.http_req = move(req);
         }
         this->do_push_event_common(move(event));

@@ -31,8 +31,6 @@ class HTTP_Request_Parser
     cow_string m_stash;
     uint32_t m_header_size = 0;
     HREQ_State m_hreq = hreq_new;
-    bool m_host_set = false;
-    bool m_close_after_content = false;
 
   public:
     // Constructs a parser for incoming requests.
@@ -103,12 +101,6 @@ class HTTP_Request_Parser
     parse_headers_from_stream(linear_buffer& data, bool eof);
 
     // Get the parsed headers.
-    bool
-    should_close_after_content() const noexcept
-      {
-        return this->m_close_after_content;
-      }
-
     bool
     headers_complete() const noexcept
       {

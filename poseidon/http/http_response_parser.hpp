@@ -31,7 +31,6 @@ class HTTP_Response_Parser
     cow_string m_stash;
     uint32_t m_header_size = 0;
     HRESP_State m_hresp = hresp_new;
-    bool m_close_after_content = false;
 
   public:
     // Constructs a parser for incoming responses.
@@ -89,12 +88,6 @@ class HTTP_Response_Parser
     parse_headers_from_stream(HTTP_Method method, linear_buffer& data, bool eof);
 
     // Get the parsed headers.
-    bool
-    should_close_after_content() const noexcept
-      {
-        return this->m_close_after_content;
-      }
-
     bool
     headers_complete() const noexcept
       {

@@ -18,9 +18,11 @@ struct HTTP_Request_Headers
       uint64_t packed_fields_1 = 0;
       struct {
         uint16_t port;
-        bool is_proxy;
-        bool is_ssl;
         HTTP_Version http_version;
+        uint8_t is_proxy : 1;
+        uint8_t is_ssl : 1;
+        uint8_t host_set : 1;
+        uint8_t close_after_content : 1;
       };
     };
     cow_string raw_host;

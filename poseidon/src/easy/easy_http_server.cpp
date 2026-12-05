@@ -17,7 +17,6 @@ namespace {
 struct Event
   {
     Easy_HTTP_Event type;
-    bool connection_close = false;
     HTTP_Status status = http_status_null;
     HTTP_Request_Headers req;
     linear_buffer data;
@@ -108,10 +107,9 @@ struct Easy_HTTP_Server_Fiber final : Abstract_Fiber
             }
             else {
               // Process a request.
+              bool connection_close = event.req.close_after_content;
               this->m_callback(session, *this, event.type, move(event.req), move(event.data));
-
-              // If the client has offered `Connection: close`, shut it down.
-              if(event.connection_close)
+              if(connection_close)
                 session->tcp_shut_down();
             }
           }
@@ -182,7 +180,7 @@ struct Easy_HTTP_Server_Session final : HTTP_Server_Session
 
     virtual
     void
-    do_on_http_request_headers(HTTP_Request_Headers& req, bool /*connection_close*/) override
+    do_on_http_request_headers(HTTP_Request_Headers& req) override
       {
         HTTP_Header_Parser hparser;
         bool expects_100_continue = false;
@@ -207,18 +205,16 @@ struct Easy_HTTP_Server_Session final : HTTP_Server_Session
 
     virtual
     void
-    do_on_http_request_finish(HTTP_Request_Headers&& req, linear_buffer&& data,
-          bool connection_close) override
+    do_on_http_request_finish(HTTP_Request_Headers&& req, linear_buffer&& data) override
       {
         Event event;
         event.type = easy_http_message;  // generic
         if(req.is_proxy) {
-          event.connection_close = true;
           event.status = http_status_forbidden;
           event.req.method = req.method;
+          event.req.close_after_content = true;
         }
         else {
-          event.connection_close = connection_close;
           event.req = move(req);
           event.data = move(data);
         }
@@ -232,7 +228,7 @@ struct Easy_HTTP_Server_Session final : HTTP_Server_Session
         Event event;
         event.type = easy_http_message;
         event.req.method = method;
-        event.connection_close = true;
+        event.req.close_after_content = true;
         event.status = status;
         this->do_push_event_common(move(event));
       }

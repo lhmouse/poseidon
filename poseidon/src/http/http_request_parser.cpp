@@ -85,8 +85,11 @@ HTTP_Request_Parser::s_llhttp_settings =
         if(this->m_hreq >= hreq_headers_done)  // chunk trailer
           return 0;
 
+        if(!::llhttp_should_keep_alive(ps))
+          this->m_headers.close_after_content = true;
+
         this->m_hreq = hreq_headers_done;
-        this->m_close_after_content = ::llhttp_should_keep_alive(ps) == 0;
+        this->m_stash.clear();
         return HPE_PAUSED;
       },
 
@@ -133,7 +136,7 @@ HTTP_Request_Parser::s_llhttp_settings =
           this->m_headers.raw_host.assign(ref.host.p, ref.host.n);
           this->m_headers.port = ref.port_num;
           this->m_headers.is_proxy = true;
-          this->m_host_set = true;
+          this->m_headers.host_set = true;
         }
         else if((this->m_headers.method == http_method_OPTIONS) && (this->m_stash == "*")) {
           // This is for OPTIONS.
@@ -168,7 +171,7 @@ HTTP_Request_Parser::s_llhttp_settings =
 
             this->m_headers.raw_host.assign(ref.host.p, ref.host.n);
             this->m_headers.is_proxy = true;
-            this->m_host_set = true;
+            this->m_headers.host_set = true;
 
             if(ref.port.n != 0)
               this->m_headers.port = ref.port_num;
@@ -245,11 +248,11 @@ HTTP_Request_Parser::s_llhttp_settings =
           return 0;
 
         if(!this->m_headers.is_proxy && (this->m_headers.headers.back().first == "Host")) {
-          if(this->m_host_set)
-            return -1;  // not allowed
+          if(this->m_headers.host_set)
+            return -1;  // multiple `Host:` not allowed
 
           this->m_headers.raw_host = this->m_stash;
-          this->m_host_set = true;
+          this->m_headers.host_set = true;
         }
 
         this->m_headers.headers.mut_back().second = move(this->m_stash);
@@ -325,8 +328,6 @@ next_message() noexcept
     this->m_stash.clear();
     this->m_header_size = 0;
     this->m_hreq = hreq_new;
-    this->m_host_set = false;
-    this->m_close_after_content = false;
   }
 
 void

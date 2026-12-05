@@ -86,8 +86,16 @@ HTTP_Response_Parser::s_llhttp_settings =
         if(this->m_hresp >= hresp_headers_done)  // chunk trailer
           return 0;
 
+        if(!::llhttp_should_keep_alive(ps))
+          this->m_headers.close_after_content = true;
+
+        if((this->m_llhttp_parser.flags & F_SKIPBODY)
+            || (ps->status_code >= 100 && ps->status_code <= 199)
+            || (ps->status_code == 204)
+            || (ps->status_code == 304))
+          this->m_headers.no_content = true;
+
         this->m_hresp = hresp_headers_done;
-        this->m_close_after_content = ::llhttp_should_keep_alive(ps) == 0;
         this->m_stash.clear();
         return HPE_PAUSED;
       },
@@ -128,7 +136,11 @@ HTTP_Response_Parser::s_llhttp_settings =
     nullptr,
 
     // on_version_complete
-    nullptr,
+    +[](::llhttp_t* ps) -> int
+      {
+        this->m_headers.http_version = static_cast<HTTP_Version>(ps->http_major * 100 + ps->http_minor);
+        return 0;
+      },
 
     // on_header_field_complete
     +[](::llhttp_t* ps) -> int
@@ -199,7 +211,6 @@ next_message() noexcept
     this->m_stash.clear();
     this->m_header_size = 0;
     this->m_hresp = hresp_new;
-    this->m_close_after_content = false;
   }
 
 void
