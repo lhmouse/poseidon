@@ -314,9 +314,12 @@ class HTTP_Value
     // matched against these rules (in this order):
     //
     // * a quoted string, enclosed in a pair of double quotes
-    // * a floating-point number, starting with a digit
     // * an HTTP date/time, starting with a weekday
     // * an HTTP unquoted string
+    //
+    // Numeric representations are derived from the parsed string afterwards (see
+    // `do_update_variants()`), so a numeric string is accepted as an unquoted
+    // string and remains readable as an integer or floating-point number.
     //
     // If a match is found and parsed accordingly, the number of characters that have
     // been consumed is returned. Otherwise zero is  returned, and the contents of
