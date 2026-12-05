@@ -4,6 +4,7 @@
 #include "../xprecompiled.hpp"
 #include "../../easy/easy_https_server.hpp"
 #include "../../socket/tcp_acceptor.hpp"
+#include "../../http/http_header_parser.hpp"
 #include "../../static/network_scheduler.hpp"
 #include "../../fiber/abstract_fiber.hpp"
 #include "../../static/fiber_scheduler.hpp"
@@ -98,8 +99,13 @@ struct Easy_HTTPS_Server_Fiber final : Abstract_Fiber
           table.reset();
 
           try {
-            if(event.status != http_status_null)
+            if(event.status >= http_status_ok)
               session->https_shut_down(event.req.method, event.status);
+            else if(event.status != http_status_null) {
+              HTTP_Response_Headers resp;
+              resp.status = event.status;
+              session->https_response(event.req.method, resp, "");
+            }
             else {
               // Process a request.
               this->m_callback(session, *this, event.type, move(event.req), move(event.data));
@@ -176,17 +182,42 @@ struct Easy_HTTPS_Server_Session final : HTTPS_Server_Session
 
     virtual
     void
+    do_on_https_request_headers(HTTP_Request_Headers& req, bool /*connection_close*/) override
+      {
+        HTTP_Header_Parser hparser;
+        bool expects_100_continue = false;
+
+        if(req.http_version >= http_version_1_1)
+          for(const auto& hr : req.headers)
+            if(hr.first == "Expect") {
+              hparser.reload(hr.second.as_string());
+              while(hparser.next_element())
+                if(hparser.current_name() == "100-continue")
+                  expects_100_continue = true;
+            }
+
+        if(expects_100_continue) {
+          Event event;
+          event.type = easy_http_message;
+          event.status = http_status_continue;
+          event.req.method = req.method;
+          this->do_push_event_common(move(event));
+        }
+      }
+
+    virtual
+    void
     do_on_https_request_finish(HTTP_Request_Headers&& req, linear_buffer&& data,
           bool connection_close) override
       {
         Event event;
+        event.type = easy_http_message;  // generic
         if(req.is_proxy) {
           event.connection_close = true;
           event.status = http_status_forbidden;
           event.req.method = req.method;
         }
         else {
-          event.type = easy_http_message;
           event.connection_close = connection_close;
           event.req = move(req);
           event.data = move(data);
