@@ -36,7 +36,7 @@ do_get_hostname()
     char str[HOST_NAME_MAX];
     if(::gethostname(str, sizeof(str)) != 0)
       ASTERIA_TERMINATE(("Could not read hostname: ${errno:full}"));
-    return cow_string(str, ::strlen(str));
+    return cow_string(str, ::strnlen(str, sizeof(str)));
   }
 
 }  // namespace
