@@ -38,6 +38,7 @@ extern "C++" void poseidon_module_main();  // see below
 
 namespace poseidon {
 namespace noadl = poseidon;
+namespace fwd {
 
 // Aliases
 using ::std::initializer_list;
@@ -428,6 +429,10 @@ operator!=(const char* lhs, chars_view rhs) noexcept
   {
     return (::asteria::xstrlen(lhs) != rhs.n) || (::asteria::xmemcmp(lhs, rhs.p, rhs.n) != 0);
   }
+
+////////////////////////////////////////////////////////////////////////////
+}  // namespace fwd
+using namespace fwd;
 
 // Log helpers
 class Abstract_Log_Composer
