@@ -660,6 +660,7 @@ parse_frame_payload_from_stream(linear_buffer& data)
 
       this->m_header.mask_payload(data.mut_data(), navail);
       this->m_payload.putn(data.data(), navail);
+      ASTERIA_ASSERT(navail <= data.size());
       data.discard(navail);
       this->m_payload_rem -= navail;
     }
