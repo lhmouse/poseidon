@@ -12,9 +12,12 @@ namespace poseidon {
 
 struct HTTP_Response_Headers
   {
-    HTTP_Status status = http_status_null;
-    uint16_t reserved_1 = 0;
-    uint32_t reserved_2 = 0;
+    union {
+      uint64_t packed_fields_1 = 0;
+      struct {
+        HTTP_Status status;
+      };
+    };
     cow_string reason;
     cow_bivector<HTTP_Field_Name, HTTP_Value> headers;
 
@@ -28,7 +31,7 @@ struct HTTP_Response_Headers
     HTTP_Response_Headers&
     swap(HTTP_Response_Headers& other) noexcept
       {
-        ::std::swap(this->status, other.status);
+        ::std::swap(this->packed_fields_1, other.packed_fields_1);
         this->reason.swap(other.reason);
         this->headers.swap(other.headers);
         return *this;
@@ -44,7 +47,7 @@ struct HTTP_Response_Headers
     void
     clear() noexcept
       {
-        this->status = http_status_null;
+        this->packed_fields_1 = 0;
         this->reason.clear();
         this->headers.clear();
       }
