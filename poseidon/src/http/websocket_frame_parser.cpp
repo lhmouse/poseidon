@@ -195,6 +195,7 @@ create_handshake_request(HTTP_Request_Headers& req)
     // Compose the handshake request.
     req.clear();
     req.method = http_method_GET;
+    req.http_version = http_version_1_1;
     req.raw_path = &"/";
     req.headers.reserve(8);
     req.headers.emplace_back(&"Connection", &"Upgrade");
@@ -224,9 +225,13 @@ accept_handshake_request(HTTP_Response_Headers& resp, const HTTP_Request_Headers
 
     // Compose a default response; So in case of errors, we return immediately.
     resp.clear();
+    resp.http_version = http_version_1_1;
     resp.status = http_status_bad_request;
     resp.headers.reserve(8);
     resp.headers.emplace_back(&"Connection", &"close");
+
+    if(req.http_version < http_version_1_1)
+      return;
 
     if(req.method == http_method_OPTIONS) {
       // Response with allowed methods and all CORS headers in RFC 6455.
@@ -396,6 +401,9 @@ accept_handshake_response(const HTTP_Response_Headers& resp)
     // Set a default state, so in case of errors, we return immediately.
     this->m_wsf = wsf_error;
     this->m_error_desc = "handshake response not valid";
+
+    if(resp.http_version < http_version_1_1)
+      return;
 
     if(resp.status != http_status_switching_protocols)
       return;

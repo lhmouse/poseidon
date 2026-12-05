@@ -13,6 +13,7 @@ main()
     // https://datatracker.ietf.org/doc/html/rfc6455#section-1.3
     HTTP_Request_Headers req;
     req.method = http_method_GET;
+    req.http_version = http_version_1_1;
     req.raw_path = &"/chat";
     req.headers.emplace_back(&"Host", &"server.example.com");
     req.headers.emplace_back(&"Upgrade", &"other/1, WebSocket");

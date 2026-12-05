@@ -15,8 +15,8 @@ struct HTTP_Response_Headers
     union {
       uint64_t packed_fields_1 = 0;
       struct {
-        HTTP_Status status;
         HTTP_Version http_version;
+        HTTP_Status status;
         uint8_t close_after_content : 1;
         uint8_t no_content : 1;
       };
