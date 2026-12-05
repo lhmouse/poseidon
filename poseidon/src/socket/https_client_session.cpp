@@ -155,9 +155,9 @@ https_request(HTTP_Request_Headers& req, chars_view data)
     // whether `Host:` has been set.
     for(size_t index = 0;  index != req.headers.size();  index ++)
       if(req.headers.at(index).first == "Transfer-Encoding")
-        req.headers.erase(index --);
+        req.headers.erase(index --, 1);
       else if(req.headers.at(index).first == "Content-Length")
-        req.headers.erase(index --);
+        req.headers.erase(index --, 1);
       else if(!req.is_proxy && (req.headers.at(index).first == "Host"))
         has_host = true;
 
@@ -198,11 +198,13 @@ https_chunked_request_start(HTTP_Request_Headers& req)
 
     bool has_host = false;
 
-    // Erase `Transfer-Encoding:` headers, if any. `Content-Length:` may be useful
-    // so it's left intact, despite violation of the specification.
+    // Erase `Transfer-Encoding:` and `Content-Length:` headers, if any. Sending
+    // both would allow request smuggling.
     for(size_t index = 0;  index != req.headers.size();  index ++)
       if(req.headers.at(index).first == "Transfer-Encoding")
-        req.headers.erase(index --);
+        req.headers.erase(index --, 1);
+      else if(req.headers.at(index).first == "Content-Length")
+        req.headers.erase(index --, 1);
       else if(!req.is_proxy && (req.headers.at(index).first == "Host"))
         has_host = true;
 

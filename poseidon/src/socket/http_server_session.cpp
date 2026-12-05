@@ -148,9 +148,9 @@ http_response(HTTP_Method method, HTTP_Response_Headers& resp, chars_view data)
     // `Content-Length:` headers, if any.
     for(size_t index = 0;  index != resp.headers.size();  index ++)
       if(resp.headers.at(index).first == "Transfer-Encoding")
-        resp.headers.erase(index --);
+        resp.headers.erase(index --, 1);
       else if(resp.headers.at(index).first == "Content-Length")
-        resp.headers.erase(index --);
+        resp.headers.erase(index --, 1);
       else if(resp.headers.at(index).first == "Connection") {
         hparser.reload(resp.headers.at(index).second.as_string());
         while(hparser.next_element())
@@ -208,11 +208,13 @@ http_chunked_response_start(HTTP_Method method, HTTP_Response_Headers& resp)
           "[HTTP server session `$1` (class `$2`)]"),
           this, typeid(*this));
 
-    // Erase `Transfer-Encoding:` headers, if any. `Content-Length:` may be useful
-    // so it's left intact, despite violation of the specification.
+    // Erase `Transfer-Encoding:` and `Content-Length:` headers, if any. Sending
+    // both would allow request smuggling.
     for(size_t index = 0;  index != resp.headers.size();  index ++)
       if(resp.headers.at(index).first == "Transfer-Encoding")
-        resp.headers.erase(index --);
+        resp.headers.erase(index --, 1);
+      else if(resp.headers.at(index).first == "Content-Length")
+        resp.headers.erase(index --, 1);
 
     // Write a chunked header.
     resp.headers.emplace_back(&"Transfer-Encoding", &"chunked");

@@ -175,7 +175,6 @@ HTTP_Response_Parser()
   {
     ::llhttp_init(&(this->m_llhttp_parser), HTTP_RESPONSE, &s_llhttp_settings);
     this->m_llhttp_parser.data = this;
-    ::llhttp_set_lenient_chunked_length(&(this->m_llhttp_parser), true);
 
     auto conf_file = main_config.copy();
     this->m_default_compression_level = static_cast<int>(conf_file.get_integer_opt(
