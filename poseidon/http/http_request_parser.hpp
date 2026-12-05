@@ -69,6 +69,14 @@ class HTTP_Request_Parser
         return this->m_llhttp_parser.error != HPE_OK;
       }
 
+    // Marks this parser as having encountered an error, so that it processes
+    // no more input.
+    void
+    set_error() noexcept
+      {
+        this->m_llhttp_parser.error = HPE_USER;
+      }
+
     // Translates the error code to an HTTP status code.
     ASTERIA_PURE
     HTTP_Status

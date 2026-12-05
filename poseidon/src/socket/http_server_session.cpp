@@ -51,6 +51,7 @@ do_on_tcp_stream(linear_buffer& data, bool eof)
         // Check headers.
         if(req.raw_host.empty()) {
           data.clear();
+          this->m_req_parser.set_error();
           this->do_on_http_request_error(req.method, http_status_bad_request);
           return;
         }
@@ -99,12 +100,6 @@ void
 HTTP_Server_Session::
 do_on_http_request_headers(HTTP_Request_Headers& req, bool /*connection_close*/)
   {
-    if(req.is_proxy) {
-      // Reject proxy requests.
-      this->do_on_http_request_error(req.method, http_status_forbidden);
-      return;
-    }
-
     POSEIDON_LOG_DEBUG((
         "HTTP server received request: $3 $4",
         "[HTTP server session `$1` (class `$2`)]"),
