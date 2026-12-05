@@ -16,7 +16,6 @@ namespace {
 struct Event
   {
     Easy_HWS_Event type;
-    bool is_websocket_handshake = false;
     bool connection_close = false;
     HTTP_Status http_status = http_status_null;
     HTTP_Request_Headers http_req;
@@ -104,9 +103,9 @@ struct Easy_HWSS_Server_Fiber final : Abstract_Fiber
           table.reset();
 
           try {
-            if(event.http_status != http_status_null)
+            if(event.http_status >= http_status_ok)
               session->https_shut_down(event.http_req.method, event.http_status);
-            else if(event.is_websocket_handshake)
+            else if(event.http_status == http_status_switching_protocols)
               do_complete_websocket_handshake(*session, event.http_req, event.connection_close);
             else {
               // Process a request.
@@ -216,12 +215,14 @@ struct Easy_HWSS_Server_Session final : WSS_Server_Session
           if(req.method == http_method_HEAD)
             event.type = easy_hws_head;
 
+          if(is_wshs)
+            event.http_status = http_status_switching_protocols;  // pending
+
           event.data.putn(req.raw_host.data(), req.raw_host.size());
           event.data.putn(req.raw_path.data(), req.raw_path.size());
           event.data.putc('?');
           event.data.putn(req.raw_query.data(), req.raw_query.size());
 
-          event.is_websocket_handshake = is_wshs;
           event.connection_close = connection_close;
           event.http_req = move(req);
         }
