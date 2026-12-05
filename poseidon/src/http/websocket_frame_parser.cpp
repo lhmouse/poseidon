@@ -506,11 +506,11 @@ parse_frame_header_from_stream(linear_buffer& data)
 
     switch(this->m_wsf) {
       case wsf_p_opcode: {
-        if(data.size() < 2)
+        char bytes[2];
+        if(data.peekn(bytes, 2) != 2)
           return;
 
-        char bytes[2];
-        data.getn(bytes, 2);
+        data.discard(2);
         uint32_t mask_len_rsv_opcode = ::asteria::load_le<uint16_t>(bytes);
 
         // Unpack fields. This has to be done in an awkward way to prevent
@@ -591,21 +591,21 @@ parse_frame_header_from_stream(linear_buffer& data)
         }
         else if(this->m_header.padding_1 == 126) {
           // two-byte length
-          if(data.size() < 2)
+          char bytes[2];
+          if(data.peekn(bytes, 2) != 2)
             return;
 
-          char bytes[2];
-          data.getn(bytes, 2);
+          data.discard(2);
           this->m_header.payload_len = ::asteria::load_be<uint16_t>(bytes);
           this->m_payload_rem = this->m_header.payload_len;
         }
         else {
           // eight-byte length
-          if(data.size() < 8)
+          char bytes[8];
+          if(data.peekn(bytes, 8) != 8)
             return;
 
-          char bytes[8];
-          data.getn(bytes, 8);
+          data.discard(8);
           this->m_header.payload_len = ::asteria::load_be<uint64_t>(bytes);
           this->m_payload_rem = this->m_header.payload_len;
         }
@@ -615,10 +615,12 @@ parse_frame_header_from_stream(linear_buffer& data)
       case wsf_p_masking_key: {
         if(this->m_header.masked) {
           // four-byte masking key
-          if(data.size() < 4)
+          char bytes[4];
+          if(data.peekn(bytes, 4) != 4)
             return;
 
-          data.getn(reinterpret_cast<char*>(&this->m_header.masking_key), 4);
+          data.discard(4);
+          ::memcpy(&(this->m_header.masking_key), bytes, 4);
         }
       }
 
