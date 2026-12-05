@@ -195,6 +195,7 @@ struct Easy_HTTPS_Server_Session final : HTTPS_Server_Session
     do_on_https_request_error(HTTP_Method method, HTTP_Status status) override
       {
         Event event;
+        event.type = easy_http_message;
         event.req.method = method;
         event.connection_close = true;
         event.status = status;

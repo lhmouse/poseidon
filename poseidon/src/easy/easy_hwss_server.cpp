@@ -201,6 +201,7 @@ struct Easy_HWSS_Server_Session final : WSS_Server_Session
         }
 
         Event event;
+        event.type = easy_hws_get;  // generic
         if(req.is_proxy) {
           event.connection_close = true;
           event.http_status = http_status_forbidden;
@@ -214,8 +215,6 @@ struct Easy_HWSS_Server_Session final : WSS_Server_Session
         else {
           if(req.method == http_method_HEAD)
             event.type = easy_hws_head;
-          else
-            event.type = easy_hws_get;  // generic
 
           event.data.putn(req.raw_host.data(), req.raw_host.size());
           event.data.putn(req.raw_path.data(), req.raw_path.size());
