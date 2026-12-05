@@ -353,10 +353,10 @@ parse_headers_from_stream(linear_buffer& data, bool eof)
     this->m_llhttp_parser.error_pos = nullptr;
     ::llhttp_errno_t err = ::llhttp_execute(&(this->m_llhttp_parser), data.data(), data.size());
 
-    // If `err` is `HPE_PAUSED`, we should consume parsed bytes; otherwise it
-    // means either all bytes have been consumed or there is an error, and we
-    // discard all input data.
-    if(err == HPE_PAUSED)
+    // If `err` is `HPE_PAUSED` or `HPE_PAUSED_UPGRADE`, we should consume parsed
+    // bytes; otherwise it means either all bytes have been consumed or there is
+    // an error, and we discard all input data.
+    if(is_any_of(err, { HPE_PAUSED, HPE_PAUSED_UPGRADE }))
       data.discard(static_cast<size_t>(this->m_llhttp_parser.error_pos - data.data()));
     else
       data.clear();
@@ -369,9 +369,9 @@ parse_headers_from_stream(linear_buffer& data, bool eof)
         this->m_llhttp_parser.error = err;
     }
 
-    // `HPE_PAUSED` means the end of a message has been reached, which should
-    // not passed to the caller.
-    if(this->m_llhttp_parser.error == HPE_PAUSED)
+    // `HPE_PAUSED` and `HPE_PAUSED_UPGRADE` mean the end of a message has been
+    // reached, which should not be passed to the caller.
+    if(is_any_of(this->m_llhttp_parser.error, { HPE_PAUSED, HPE_PAUSED_UPGRADE }))
       this->m_llhttp_parser.error = HPE_OK;
   }
 
@@ -390,10 +390,10 @@ parse_content_from_stream(linear_buffer& data, bool eof)
     this->m_llhttp_parser.error_pos = nullptr;
     ::llhttp_errno_t err = ::llhttp_execute(&(this->m_llhttp_parser), data.data(), data.size());
 
-    // If `err` is `HPE_PAUSED`, we should consume parsed bytes; otherwise it
-    // means either all bytes have been consumed or there is an error, and we
-    // discard all input data.
-    if(err == HPE_PAUSED)
+    // If `err` is `HPE_PAUSED` or `HPE_PAUSED_UPGRADE`, we should consume parsed
+    // bytes; otherwise it means either all bytes have been consumed or there is
+    // an error, and we discard all input data.
+    if(is_any_of(err, { HPE_PAUSED, HPE_PAUSED_UPGRADE }))
       data.discard(static_cast<size_t>(this->m_llhttp_parser.error_pos - data.data()));
     else
       data.clear();
@@ -406,9 +406,9 @@ parse_content_from_stream(linear_buffer& data, bool eof)
         this->m_llhttp_parser.error = err;
     }
 
-    // `HPE_PAUSED` means the end of a message has been reached, which should
-    // not passed to the caller.
-    if(this->m_llhttp_parser.error == HPE_PAUSED)
+    // `HPE_PAUSED` and `HPE_PAUSED_UPGRADE` mean the end of a message has been
+    // reached, which should not be passed to the caller.
+    if(is_any_of(this->m_llhttp_parser.error, { HPE_PAUSED, HPE_PAUSED_UPGRADE }))
       this->m_llhttp_parser.error = HPE_OK;
   }
 
