@@ -16,8 +16,10 @@ namespace {
 struct Event
   {
     Easy_HWS_Event type;
+    bool http_close_after_content = false;
     HTTP_Status http_status = http_status_null;
-    HTTP_Request_Headers http_req;
+    HTTP_Method http_method = http_method_null;
+    uniptr<HTTP_Request_Headers> wshs_req;
     linear_buffer data;
   };
 
@@ -102,12 +104,12 @@ struct Easy_HWS_Server_Fiber final : Abstract_Fiber
 
           try {
             if(event.http_status >= http_status_ok)
-              session->http_shut_down(event.http_req.method, event.http_status);
-            else if(event.http_status == http_status_switching_protocols)
-              do_complete_websocket_handshake(*session, event.http_req);
+              session->http_shut_down(event.http_method, event.http_status);
+            else if(event.wshs_req)
+              do_complete_websocket_handshake(*session, *(event.wshs_req));
             else {
               // Process a request.
-              bool connection_close = event.http_req.close_after_content;
+              bool connection_close = event.http_close_after_content;
               this->m_callback(session, *this, event.type, move(event.data));
               if(connection_close)
                 session->tcp_shut_down();
@@ -189,35 +191,32 @@ struct Easy_HWS_Server_Session final : WS_Server_Session
         if(!this->m_pipelined && is_wshs) {
           // Send the response in the network thread to reduce pression on
           // the main thread.
-          do_complete_websocket_handshake(*this, req);
+          this->do_ws_complete_handshake(req);
           return;
         }
 
         Event event;
-        event.type = easy_hws_get;  // generic
+        event.type = (req.method != http_method_HEAD) ? easy_hws_get : easy_hws_head;
+        event.http_method = req.method;
         if(req.is_proxy) {
+          event.http_close_after_content = true;
           event.http_status = http_status_forbidden;
-          event.http_req.method = req.method;
-          event.http_req.close_after_content = true;
         }
-        else if(is_none_of(req.method, { http_method_OPTIONS, http_method_GET, http_method_HEAD })) {
+        else if(is_none_of(req.method, { http_method_OPTIONS, http_method_GET,
+                                         http_method_HEAD })) {
+          event.http_close_after_content = true;
           event.http_status = http_status_method_not_allowed;
-          event.http_req.method = req.method;
-          event.http_req.close_after_content = true;
         }
         else {
-          if(req.method == http_method_HEAD)
-            event.type = easy_hws_head;
-
+          event.http_close_after_content = req.close_after_content;
           if(is_wshs)
-            event.http_status = http_status_switching_protocols;  // pending
-
-          event.data.putn(req.raw_host.data(), req.raw_host.size());
-          event.data.putn(req.raw_path.data(), req.raw_path.size());
-          event.data.putc('?');
-          event.data.putn(req.raw_query.data(), req.raw_query.size());
-
-          event.http_req = move(req);
+            event.wshs_req = new_uni(move(req));  // pending
+          else {
+            event.data.putn(req.raw_host.data(), req.raw_host.size());
+            event.data.putn(req.raw_path.data(), req.raw_path.size());
+            event.data.putc('?');
+            event.data.putn(req.raw_query.data(), req.raw_query.size());
+          }
         }
         this->do_push_event_common(move(event));
         this->m_pipelined = true;
@@ -237,18 +236,16 @@ struct Easy_HWS_Server_Session final : WS_Server_Session
     void
     do_on_ws_message_finish(WS_Opcode opcode, linear_buffer&& data) override
       {
-        Easy_HWS_Event ev_type;
+        Event event;
         if(opcode == ws_opcode_TEXT)
-          ev_type = easy_hws_text;
+          event.type = easy_hws_text;
         else if(opcode == ws_opcode_BINARY)
-          ev_type = easy_hws_binary;
+          event.type = easy_hws_binary;
         else if(opcode == ws_opcode_PONG)
-          ev_type = easy_hws_pong;
+          event.type = easy_hws_pong;
         else
           return;
 
-        Event event;
-        event.type = ev_type;
         event.data.swap(data);
         this->do_push_event_common(move(event));
       }
