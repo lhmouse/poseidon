@@ -16,8 +16,7 @@ Mongo_Value::
     ::std::vector<decltype(Mongo_Value::m_stor)> stack;
 
   do_unpack_loop_:
-    switch(this->m_stor.index())
-      {
+    switch(this->m_stor.index()) {
       case mongo_value_array:
         try {
           auto& sa = this->m_stor.mut<Mongo_Array>();
@@ -39,7 +38,7 @@ Mongo_Value::
         catch(::std::exception& stdex)
           { ::fprintf(stderr, "WARNING: %s\n", stdex.what());  }
         break;
-      }
+    }
 
     if(!stack.empty()) {
       // Destroy the this value. This will not result in recursion.
@@ -68,8 +67,7 @@ print_to(tinyfmt& fmt) const
     const Mongo_Value* pval = this;
 
   do_unpack_loop_:
-    switch(pval->type())
-      {
+    switch(pval->type()) {
       case mongo_value_null:
         fmt << "null";
         break;
@@ -90,21 +88,20 @@ print_to(tinyfmt& fmt) const
         quote_json_string(fmt, pval->as_utf8());
         break;
 
-      case mongo_value_binary:
-        {
-          fmt.putn("{$base64:\"", 10);
-          size_t offset = 0;
-          while(offset < pval->as_binary_size()) {
-            // Encode source data in blocks.
-            unsigned char output[68];
-            uint32_t bsize = clamp_cast<uint32_t>(pval->as_binary_size() - offset, 0, 48);
-            ::EVP_EncodeBlock(output, pval->as_binary_data() + offset, static_cast<int>(bsize));
-            fmt.putn(reinterpret_cast<const char*>(output), (bsize + 2) / 3 * 4);
-            offset += bsize;
-          }
-          fmt.putn("\"}", 2);
+      case mongo_value_binary: {
+        fmt.putn("{$base64:\"", 10);
+        size_t offset = 0;
+        while(offset < pval->as_binary_size()) {
+          // Encode source data in blocks.
+          unsigned char output[68];
+          uint32_t bsize = clamp_cast<uint32_t>(pval->as_binary_size() - offset, 0, 48);
+          ::EVP_EncodeBlock(output, pval->as_binary_data() + offset, static_cast<int>(bsize));
+          fmt.putn(reinterpret_cast<const char*>(output), (bsize + 2) / 3 * 4);
+          offset += bsize;
         }
+        fmt.putn("\"}", 2);
         break;
+      }
 
       case mongo_value_array:
         if(!pval->as_array().empty()) {
@@ -140,39 +137,36 @@ print_to(tinyfmt& fmt) const
         fmt << "{}";
         break;
 
-      case mongo_value_oid:
-        {
-          // `{$oid:"00112233445566778899aabb"}`
-          char temp[40];
-          ::memcpy(temp, "{$oid:\"", 8);
-          ::bson_oid_to_string(&(pval->as_oid()), temp + 7);
-          ::memcpy(temp + 31, "\"}_", 4);
-          fmt.putn(temp, 33);
-        }
+      case mongo_value_oid: {
+        // `{$oid:"00112233445566778899aabb"}`
+        char temp[40];
+        ::memcpy(temp, "{$oid:\"", 8);
+        ::bson_oid_to_string(&(pval->as_oid()), temp + 7);
+        ::memcpy(temp + 31, "\"}_", 4);
+        fmt.putn(temp, 33);
         break;
+      }
 
-      case mongo_value_datetime:
-        {
-          // `{$date:{$numberLong:"784111777123"}}`
-          char temp[80];
-          ::memcpy(temp, "{$date:{$numberLong:\"__", 24);
-          ::asteria::ascii_numput nump;
-          auto nano_tp = time_point_cast<duration<double, ::std::nano>>(pval->as_system_time());
-          nump.put_DI(static_cast<int64_t>(nano_tp.time_since_epoch().count() * 0.000001));
-          char* eptr = xmempcpy(temp + 21, nump.data(), nump.size());
-          eptr = xmempcpy(eptr, "\"}}", 4) - 1;
-          fmt.putn(temp, static_cast<size_t>(eptr - temp));
-        }
+      case mongo_value_datetime: {
+        // `{$date:{$numberLong:"784111777123"}}`
+        char temp[80];
+        ::memcpy(temp, "{$date:{$numberLong:\"__", 24);
+        ::asteria::ascii_numput nump;
+        auto nano_tp = time_point_cast<duration<double, ::std::nano>>(pval->as_system_time());
+        nump.put_DI(static_cast<int64_t>(nano_tp.time_since_epoch().count() * 0.000001));
+        char* eptr = xmempcpy(temp + 21, nump.data(), nump.size());
+        eptr = xmempcpy(eptr, "\"}}", 4) - 1;
+        fmt.putn(temp, static_cast<size_t>(eptr - temp));
         break;
+      }
 
       default:
         ASTERIA_TERMINATE(("Corrupted value type `$1`"), pval->m_stor.index());
-      }
+    }
 
     while(!stack.empty()) {
       auto& frm = stack.back();
-      switch(frm.closure)
-        {
+      switch(frm.closure) {
         case ']':
           if(++ frm.ita != frm.psa->end()) {
             // next
@@ -195,7 +189,7 @@ print_to(tinyfmt& fmt) const
 
         default:
           ASTERIA_UNREACHABLE();
-        }
+      }
 
       // close
       fmt << frm.closure;

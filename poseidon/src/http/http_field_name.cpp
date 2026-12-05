@@ -39,8 +39,7 @@ HTTP_Field_Name::
 canonicalize()
   {
     for(size_t k = 0;  k != this->m_str.size();  ++k)
-      switch(this->m_str[k])
-        {
+      switch(this->m_str[k]) {
         case 'a' ... 'z':
         case '0' ... '9':
         case '!':
@@ -67,7 +66,7 @@ canonicalize()
 
         default:
           POSEIDON_THROW(("Invalid HTTP field name `$1`"), this->m_str);
-        }
+      }
   }
 
 }  // namespace poseidon

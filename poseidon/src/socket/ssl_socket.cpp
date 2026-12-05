@@ -90,8 +90,7 @@ do_abstract_socket_on_readable()
       size_t nread = queue.capacity_after_end();
       int ret = ::SSL_read_ex(this->m_ssl, queue.mut_end(), nread, &nread);
       if(ret <= 0)
-        switch(::SSL_get_error(this->m_ssl, ret))
-          {
+        switch(::SSL_get_error(this->m_ssl, ret)) {
           case SSL_ERROR_WANT_READ:
           case SSL_ERROR_WANT_WRITE:
             return;
@@ -118,7 +117,7 @@ do_abstract_socket_on_readable()
             // The connection is now broken.
             this->quick_shut_down();
             return;
-          }
+        }
 
       queue.accept(nread);
       bool eof = ret <= 0;
@@ -159,8 +158,7 @@ do_abstract_socket_on_writeable()
       // Complete the handshake before calling `do_on_ssl_connected()`.
       int ret = ::SSL_do_handshake(this->m_ssl);
       if(ret <= 0)
-        switch(::SSL_get_error(this->m_ssl, ret))
-          {
+        switch(::SSL_get_error(this->m_ssl, ret)) {
           case SSL_ERROR_WANT_READ:
           case SSL_ERROR_WANT_WRITE:
             return;
@@ -175,7 +173,7 @@ do_abstract_socket_on_writeable()
             // The connection is now broken.
             this->quick_shut_down();
             return;
-          }
+        }
     }
 
     if(this->do_socket_test_change(socket_pending, socket_established))
@@ -210,8 +208,7 @@ do_abstract_socket_on_writeable()
       size_t written = 0;
       int ret = ::SSL_write_ex(this->m_ssl, queue.begin(), queue.size(), &written);
       if(ret <= 0)
-        switch(::SSL_get_error(this->m_ssl, ret))
-          {
+        switch(::SSL_get_error(this->m_ssl, ret)) {
           case SSL_ERROR_WANT_READ:
           case SSL_ERROR_WANT_WRITE:
             return;
@@ -226,7 +223,7 @@ do_abstract_socket_on_writeable()
             // The connection is now broken.
             this->quick_shut_down();
             return;
-          }
+        }
 
       // Discard sent data.
       queue.discard(written);
@@ -285,8 +282,7 @@ ssl_send(chars_view data)
         size_t written = 0;
         int ret = ::SSL_write_ex(this->m_ssl, window.p, window.n, &written);
         if(ret <= 0)
-          switch(::SSL_get_error(this->m_ssl, ret))
-            {
+          switch(::SSL_get_error(this->m_ssl, ret)) {
             case SSL_ERROR_WANT_READ:
             case SSL_ERROR_WANT_WRITE:
               // Stash remaining data, and wait for the next writability
@@ -306,7 +302,7 @@ ssl_send(chars_view data)
               // The connection is now broken.
               this->quick_shut_down();
               return false;
-            }
+          }
 
         // Discard sent data.
         window >>= written;

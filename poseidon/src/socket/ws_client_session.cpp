@@ -177,37 +177,34 @@ do_on_http_upgraded_stream(linear_buffer& data, bool eof)
         // Handle this frame. Fragmented data frames have already been handled, so
         // don't do it again. Control frames must be processed as a whole.
         if(header.fin)
-          switch(header.opcode)
-            {
+          switch(header.opcode) {
             case ws_opcode_CONTINUATION:
             case ws_opcode_TEXT:
-            case ws_opcode_BINARY:
-              {
-                ASTERIA_ASSERT(is_any_of(this->m_msg_opcode, { ws_opcode_TEXT, ws_opcode_BINARY }));
-                this->do_on_ws_message_finish(this->m_msg_opcode, move(this->m_msg));
-                break;
-              }
+            case ws_opcode_BINARY: {
+              ASTERIA_ASSERT(is_any_of(this->m_msg_opcode, { ws_opcode_TEXT, ws_opcode_BINARY }));
+              this->do_on_ws_message_finish(this->m_msg_opcode, move(this->m_msg));
+              break;
+            }
 
-            case ws_opcode_CLOSE:
-              {
-                ASTERIA_ASSERT(this->m_closure_notified == false);
-                this->m_closure_notified = true;
-                data.clear();
+            case ws_opcode_CLOSE: {
+              ASTERIA_ASSERT(this->m_closure_notified == false);
+              this->m_closure_notified = true;
+              data.clear();
 
-                WS_Status status;
-                char temp[2];
-                size_t tlen = payload.getn(temp, 2);
-                if(tlen == 0)
-                  status = ws_status_no_status_code;
-                else if(tlen == 1)
-                  status = ws_status_protocol_error;
-                else
-                  status = ::asteria::load_be<WS_Status>(temp);
+              WS_Status status;
+              char temp[2];
+              size_t tlen = payload.getn(temp, 2);
+              if(tlen == 0)
+                status = ws_status_no_status_code;
+              else if(tlen == 1)
+                status = ws_status_protocol_error;
+              else
+                status = ::asteria::load_be<WS_Status>(temp);
 
-                this->do_on_ws_close(status, payload);
-                this->ws_shut_down(ws_status_normal, "");
-                return;
-              }
+              this->do_on_ws_close(status, payload);
+              this->ws_shut_down(ws_status_normal, "");
+              return;
+            }
 
             case ws_opcode_PING:
               POSEIDON_LOG_TRACE(("PING from `$1`: $2"), this->remote_address(), payload);
@@ -219,7 +216,7 @@ do_on_http_upgraded_stream(linear_buffer& data, bool eof)
               POSEIDON_LOG_TRACE(("PONG from `$1`: $2"), this->remote_address(), payload);
               this->do_on_ws_message_finish(ws_opcode_PONG, move(payload));
               break;
-            }
+          }
       }
 
       this->m_parser.next_frame();
@@ -282,71 +279,68 @@ bool
 WS_Client_Session::
 ws_send(WS_Opcode opcode, chars_view data)
   {
-    switch(static_cast<uint32_t>(opcode))
-      {
+    switch(static_cast<uint32_t>(opcode)) {
       case ws_opcode_TEXT:
-      case ws_opcode_BINARY:
-        {
-          if(this->do_has_upgraded() && this->m_pmce_opt) {
-            // Don't compress small frames when it's not worth the cost.
-            // TODO: Is this configurable?
-            size_t compression_threshold = 64;
+      case ws_opcode_BINARY: {
+        if(this->do_has_upgraded() && this->m_pmce_opt) {
+          // Don't compress small frames when it's not worth the cost.
+          // TODO: Is this configurable?
+          size_t compression_threshold = 64;
+          if(this->m_parser.pmce_sender_no_context_takeover())
+            compression_threshold = 1024;
+
+          if(data.n >= compression_threshold) {
+            // Compress the payload and send it. When context takeover is
+            // active, compressed frames have dependency on each other, so
+            // the mutex must not be unlocked before the message is sent
+            // completely.
+            plain_mutex::unique_lock lock;
+            auto& out_buf = this->m_pmce_opt->deflate_output_buffer(lock);
+            out_buf.clear();
+
             if(this->m_parser.pmce_sender_no_context_takeover())
-              compression_threshold = 1024;
+              this->m_pmce_opt->deflate_reset(lock);
 
-            if(data.n >= compression_threshold) {
-              // Compress the payload and send it. When context takeover is
-              // active, compressed frames have dependency on each other, so
-              // the mutex must not be unlocked before the message is sent
-              // completely.
-              plain_mutex::unique_lock lock;
-              auto& out_buf = this->m_pmce_opt->deflate_output_buffer(lock);
-              out_buf.clear();
+            try {
+              this->m_pmce_opt->deflate_message_stream(lock, data);
+              this->m_pmce_opt->deflate_message_finish(lock);
 
-              if(this->m_parser.pmce_sender_no_context_takeover())
-                this->m_pmce_opt->deflate_reset(lock);
-
-              try {
-                this->m_pmce_opt->deflate_message_stream(lock, data);
-                this->m_pmce_opt->deflate_message_finish(lock);
-
-                // FIN + RSV1 + opcode
-                return this->do_ws_send_raw_frame(0b11000000 | opcode, out_buf);
-              }
-              catch(exception& stdex) {
-                // When an error occurred, the deflator is left in an indeterminate
-                // state, so reset it and send the message uncompressed.
-                POSEIDON_LOG_ERROR(("Could not compress message: $1"), stdex);
-                this->m_pmce_opt->deflate_reset(lock);
-              }
+              // FIN + RSV1 + opcode
+              return this->do_ws_send_raw_frame(0b11000000 | opcode, out_buf);
+            }
+            catch(exception& stdex) {
+              // When an error occurred, the deflator is left in an indeterminate
+              // state, so reset it and send the message uncompressed.
+              POSEIDON_LOG_ERROR(("Could not compress message: $1"), stdex);
+              this->m_pmce_opt->deflate_reset(lock);
             }
           }
-
-          // Send the message uncompressed.
-          // FIN + opcode
-          return this->do_ws_send_raw_frame(0b10000000 | opcode, data);
         }
+
+        // Send the message uncompressed.
+        // FIN + opcode
+        return this->do_ws_send_raw_frame(0b10000000 | opcode, data);
+      }
 
       case ws_opcode_PING:
-      case ws_opcode_PONG:
-        {
-          if(data.n > 125)
-            POSEIDON_THROW((
-                "Control frame too large: `$3` > `125`",
-                "[WebSocket client session `$1` (class `$2`)]"),
-                this, typeid(*this), data.n);
+      case ws_opcode_PONG: {
+        if(data.n > 125)
+          POSEIDON_THROW((
+              "Control frame too large: `$3` > `125`",
+              "[WebSocket client session `$1` (class `$2`)]"),
+              this, typeid(*this), data.n);
 
-          // Control messages can't be compressed, so send it as is.
-          // FIN + opcode
-          return this->do_ws_send_raw_frame(0b10000000 | opcode, data);
-        }
+        // Control messages can't be compressed, so send it as is.
+        // FIN + opcode
+        return this->do_ws_send_raw_frame(0b10000000 | opcode, data);
+      }
 
       default:
         POSEIDON_THROW((
             "WebSocket opcode `$3` not supported",
             "[WebSocket client session `$1` (class `$2`)]"),
             this, typeid(*this), opcode);
-      }
+    }
   }
 
 bool

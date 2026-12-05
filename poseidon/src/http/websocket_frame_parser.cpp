@@ -504,137 +504,130 @@ parse_frame_header_from_stream(linear_buffer& data)
           "WebSocket connection not established or closed (state `$1` not valid)"),
           this->m_wshs);
 
-    switch(this->m_wsf)
-      {
-      case wsf_p_opcode:
-        {
+    switch(this->m_wsf) {
+      case wsf_p_opcode: {
+        if(data.size() < 2)
+          return;
+
+        char bytes[2];
+        data.getn(bytes, 2);
+        uint32_t mask_len_rsv_opcode = ::asteria::load_le<uint16_t>(bytes);
+
+        // Unpack fields. This has to be done in an awkward way to prevent
+        // compilers from doing nonsense. Sorry.
+        this->m_header.masked = mask_len_rsv_opcode >> 15 & 1;
+        this->m_header.padding_1 = mask_len_rsv_opcode >> 8 & 127;
+        this->m_header.fin = mask_len_rsv_opcode >> 7 & 1;
+        this->m_header.rsv1 = mask_len_rsv_opcode >> 6 & 1;
+        this->m_header.rsv2 = mask_len_rsv_opcode >> 5 & 1;
+        this->m_header.rsv3 = mask_len_rsv_opcode >> 4 & 1;
+        this->m_header.opcode = static_cast<WS_Opcode>(mask_len_rsv_opcode & 15);
+
+        if((this->m_wshs == wshs_s_accepted) && (this->m_header.masked == 0)) {
+          // RFC 6455 states that clients must masked all frames. It also
+          // requires that servers must not masked frames, but we'd be
+          // permissive about unnecessary masking.
+          this->m_wsf = wsf_error;
+          this->m_error_desc = "clients must mask frames to servers";
+          return;
+        }
+
+        if(is_none_of(this->m_header.opcode, { ws_opcode_CONTINUATION, ws_opcode_TEXT,
+                                               ws_opcode_BINARY, ws_opcode_CLOSE,
+                                               ws_opcode_PING, ws_opcode_PONG })) {
+          // Reject this frame with an unknown opcode.
+          this->m_wsf = wsf_error;
+          this->m_error_desc = "unknown opcode";
+          return;
+        }
+
+        if(this->m_header.rsv1
+            && !(is_any_of(this->m_header.opcode, { ws_opcode_TEXT, ws_opcode_BINARY })
+                 && (this->m_pmce_compression_level != 0))) {
+          // Compression is not allowed.
+          this->m_wsf = wsf_error;
+          this->m_error_desc = "invalid RSV1 bit in data frame";
+          return;
+        }
+
+        if(this->m_header.rsv2) {
+          // RSV2 is reserved for future use.
+          this->m_wsf = wsf_error;
+          this->m_error_desc = "invalid RSV2 bit in data frame";
+          return;
+        }
+
+        if(this->m_header.rsv3) {
+          // RSV3 is reserved for future use.
+          this->m_wsf = wsf_error;
+          this->m_error_desc = "invalid RSV3 bit in data frame";
+          return;
+        }
+
+        if((this->m_header.opcode >= ws_opcode_CLOSE) && (this->m_header.padding_1 > 125)) {
+          // RFC 6455
+          // 5.5. Control Frames
+          // All control frames MUST have a payload length of 125 bytes or less
+          // and ...
+          this->m_wsf = wsf_error;
+          this->m_error_desc = "control frame length not valid";
+          return;
+        }
+
+        if((this->m_header.opcode >= ws_opcode_CLOSE) && !this->m_header.fin) {
+          // ... MUST NOT be fragmented.
+          this->m_wsf = wsf_error;
+          this->m_error_desc = "control frame not fragmentable";
+          return;
+        }
+      }
+
+      this->m_wsf = wsf_p_length;  // fallthrough
+      case wsf_p_length: {
+        if(this->m_header.padding_1 <= 125) {
+          // one-byte length
+          this->m_header.payload_len = this->m_header.padding_1;
+          this->m_payload_rem = this->m_header.payload_len;
+        }
+        else if(this->m_header.padding_1 == 126) {
+          // two-byte length
           if(data.size() < 2)
             return;
 
           char bytes[2];
           data.getn(bytes, 2);
-          uint32_t mask_len_rsv_opcode = ::asteria::load_le<uint16_t>(bytes);
-
-          // Unpack fields. This has to be done in an awkward way to prevent
-          // compilers from doing nonsense. Sorry.
-          this->m_header.masked = mask_len_rsv_opcode >> 15 & 1;
-          this->m_header.padding_1 = mask_len_rsv_opcode >> 8 & 127;
-          this->m_header.fin = mask_len_rsv_opcode >> 7 & 1;
-          this->m_header.rsv1 = mask_len_rsv_opcode >> 6 & 1;
-          this->m_header.rsv2 = mask_len_rsv_opcode >> 5 & 1;
-          this->m_header.rsv3 = mask_len_rsv_opcode >> 4 & 1;
-          this->m_header.opcode = static_cast<WS_Opcode>(mask_len_rsv_opcode & 15);
-
-          if((this->m_wshs == wshs_s_accepted) && (this->m_header.masked == 0)) {
-            // RFC 6455 states that clients must masked all frames. It also
-            // requires that servers must not masked frames, but we'd be
-            // permissive about unnecessary masking.
-            this->m_wsf = wsf_error;
-            this->m_error_desc = "clients must mask frames to servers";
-            return;
-          }
-
-          if(is_none_of(this->m_header.opcode, { ws_opcode_CONTINUATION, ws_opcode_TEXT,
-                                                 ws_opcode_BINARY, ws_opcode_CLOSE,
-                                                 ws_opcode_PING, ws_opcode_PONG })) {
-            // Reject this frame with an unknown opcode.
-            this->m_wsf = wsf_error;
-            this->m_error_desc = "unknown opcode";
-            return;
-          }
-
-          if(this->m_header.rsv1
-              && !(is_any_of(this->m_header.opcode, { ws_opcode_TEXT, ws_opcode_BINARY })
-                   && (this->m_pmce_compression_level != 0))) {
-            // Compression is not allowed.
-            this->m_wsf = wsf_error;
-            this->m_error_desc = "invalid RSV1 bit in data frame";
-            return;
-          }
-
-          if(this->m_header.rsv2) {
-            // RSV2 is reserved for future use.
-            this->m_wsf = wsf_error;
-            this->m_error_desc = "invalid RSV2 bit in data frame";
-            return;
-          }
-
-          if(this->m_header.rsv3) {
-            // RSV3 is reserved for future use.
-            this->m_wsf = wsf_error;
-            this->m_error_desc = "invalid RSV3 bit in data frame";
-            return;
-          }
-
-          if((this->m_header.opcode >= ws_opcode_CLOSE) && (this->m_header.padding_1 > 125)) {
-            // RFC 6455
-            // 5.5. Control Frames
-            // All control frames MUST have a payload length of 125 bytes or less
-            // and ...
-            this->m_wsf = wsf_error;
-            this->m_error_desc = "control frame length not valid";
-            return;
-          }
-
-          if((this->m_header.opcode >= ws_opcode_CLOSE) && !this->m_header.fin) {
-            // ... MUST NOT be fragmented.
-            this->m_wsf = wsf_error;
-            this->m_error_desc = "control frame not fragmentable";
-            return;
-          }
+          this->m_header.payload_len = ::asteria::load_be<uint16_t>(bytes);
+          this->m_payload_rem = this->m_header.payload_len;
         }
+        else {
+          // eight-byte length
+          if(data.size() < 8)
+            return;
 
-        this->m_wsf = wsf_p_length;
-        // fallthrough
-      case wsf_p_length:
-        {
-          if(this->m_header.padding_1 <= 125) {
-            // one-byte length
-            this->m_header.payload_len = this->m_header.padding_1;
-            this->m_payload_rem = this->m_header.payload_len;
-          }
-          else if(this->m_header.padding_1 == 126) {
-            // two-byte length
-            if(data.size() < 2)
-              return;
-
-            char bytes[2];
-            data.getn(bytes, 2);
-            this->m_header.payload_len = ::asteria::load_be<uint16_t>(bytes);
-            this->m_payload_rem = this->m_header.payload_len;
-          }
-          else {
-            // eight-byte length
-            if(data.size() < 8)
-              return;
-
-            char bytes[8];
-            data.getn(bytes, 8);
-            this->m_header.payload_len = ::asteria::load_be<uint64_t>(bytes);
-            this->m_payload_rem = this->m_header.payload_len;
-          }
+          char bytes[8];
+          data.getn(bytes, 8);
+          this->m_header.payload_len = ::asteria::load_be<uint64_t>(bytes);
+          this->m_payload_rem = this->m_header.payload_len;
         }
+      }
 
-        this->m_wsf = wsf_p_masking_key;
-        // fallthrough
-      case wsf_p_masking_key:
-        {
-          if(this->m_header.masked) {
-            // four-byte masking key
-            if(data.size() < 4)
-              return;
+      this->m_wsf = wsf_p_masking_key;  // fallthrough
+      case wsf_p_masking_key: {
+        if(this->m_header.masked) {
+          // four-byte masking key
+          if(data.size() < 4)
+            return;
 
-            data.getn(reinterpret_cast<char*>(&this->m_header.masking_key), 4);
-          }
+          data.getn(reinterpret_cast<char*>(&this->m_header.masking_key), 4);
         }
+      }
 
-        this->m_wsf = wsf_header_done;
-        // fallthrough
+      this->m_wsf = wsf_header_done;  // fallthrough
       case wsf_header_done:
       case wsf_payload_done:
       case wsf_error:
         break;
-      }
+    }
   }
 
 void

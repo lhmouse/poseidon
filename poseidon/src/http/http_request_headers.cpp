@@ -22,8 +22,7 @@ encode_and_set_path(chars_view path)
     int dval;
 
     for(size_t k = 0;  k != path.n;  ++k)
-      switch(path.p[k])
-        {
+      switch(path.p[k]) {
         case '0' ... '9':
         case 'A' ... 'Z':
         case 'a' ... 'z':
@@ -44,7 +43,7 @@ encode_and_set_path(chars_view path)
           seq[2] = static_cast<char>(dval + '0' + ((9 - dval) >> 15 & 7));
           this->raw_path.append(seq, 3);
           break;
-        }
+      }
 
     if(this->raw_path.empty())
       this->raw_path = &"/";
@@ -61,8 +60,7 @@ encode_and_append_query(chars_view key, chars_view value)
     int dval;
 
     for(size_t k = 0;  k != key.n;  ++k)
-      switch(key.p[k])
-        {
+      switch(key.p[k]) {
         case '0' ... '9':
         case 'A' ... 'Z':
         case 'a' ... 'z':
@@ -88,13 +86,12 @@ encode_and_append_query(chars_view key, chars_view value)
           seq[2] = static_cast<char>(dval + '0' + ((9 - dval) >> 15 & 7));
           this->raw_query.append(seq, 3);
           break;
-        }
+      }
 
     this->raw_query.push_back('=');
 
     for(size_t k = 0;  k != value.n;  ++k)
-      switch(value.p[k])
-        {
+      switch(value.p[k]) {
         case '0' ... '9':
         case 'A' ... 'Z':
         case 'a' ... 'z':
@@ -121,7 +118,7 @@ encode_and_append_query(chars_view key, chars_view value)
           seq[2] = static_cast<char>(dval + '0' + ((9 - dval) >> 15 & 7));
           this->raw_query.append(seq, 3);
           break;
-        }
+      }
   }
 
 void

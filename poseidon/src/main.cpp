@@ -158,8 +158,7 @@ do_parse_command_line(int argc, char** argv)
     // Parse command-line options.
     int ch;
     while((ch = ::getopt(argc, argv, "dhVv")) != -1)
-      switch(ch)
-        {
+      switch(ch) {
         case 'd':
           cmdline.daemonize = true;
           break;
@@ -179,7 +178,7 @@ do_parse_command_line(int argc, char** argv)
         default:
           do_exit_printf(exit_invalid_argument,
                 "Try `%s -h` for help.", argv[0]);
-        }
+      }
 
     // Check for early exit conditions.
     if(help)

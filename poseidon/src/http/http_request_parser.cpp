@@ -204,8 +204,7 @@ HTTP_Request_Parser::s_llhttp_settings =
     // on_method_complete
     +[](::llhttp_t* ps) -> int
       {
-        switch(ps->method)
-          {
+        switch(ps->method) {
 #define do_set_method_from_llhttp_(n,m,s)  \
           case n:  \
             this->m_headers.method = http_method_##m;  \
@@ -215,7 +214,7 @@ HTTP_Request_Parser::s_llhttp_settings =
 
           default:
             return -1;
-          }
+        }
       },
 
     // on_version_complete
@@ -293,8 +292,7 @@ HTTP_Status
 HTTP_Request_Parser::
 http_status_from_error() const noexcept
   {
-    switch(this->m_llhttp_parser.error)
-      {
+    switch(this->m_llhttp_parser.error) {
       case HPE_OK:
       case HPE_PAUSED:
         return http_status_ok;
@@ -308,7 +306,7 @@ http_status_from_error() const noexcept
 
       default:
         return http_status_bad_request;
-      }
+    }
   }
 
 void

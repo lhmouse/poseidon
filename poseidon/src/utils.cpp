@@ -104,8 +104,7 @@ quote_json_string(tinyfmt& buf, const cow_string& str)
         cp = U'\xFFFD';
       }
 
-      switch(cp)
-        {
+      switch(cp) {
         case '\b':
           buf.putn("\\b", 2);
           break;
@@ -127,13 +126,12 @@ quote_json_string(tinyfmt& buf, const cow_string& str)
           break;
 
         case '\"':  // 0x22
-        case '\\':  // 0x5C
-          {
-            char esc_seq[2] = "\\";
-            esc_seq[1] = static_cast<char>(cp);
-            buf.putn(esc_seq, 2);
-          }
+        case '\\': {  // 0x5C
+          char esc_seq[2] = "\\";
+          esc_seq[1] = static_cast<char>(cp);
+          buf.putn(esc_seq, 2);
           break;
+        }
 
         case 0x20 ... 0x21:
         case 0x23 ... 0x5B:
@@ -141,22 +139,21 @@ quote_json_string(tinyfmt& buf, const cow_string& str)
           buf.putc(static_cast<char>(cp));
           break;
 
-        default:
-          {
-            char16_t ustr[2];
-            char16_t* ueptr = ustr;
-            ::asteria::utf16_encode(ueptr, cp);
+        default: {
+          char16_t ustr[2];
+          char16_t* ueptr = ustr;
+          ::asteria::utf16_encode(ueptr, cp);
 
-            ::asteria::ascii_numput nump;
-            nump.put_XU(ustr[0] * 0x10000UL + ustr[1], 8);
+          ::asteria::ascii_numput nump;
+          nump.put_XU(ustr[0] * 0x10000UL + ustr[1], 8);
 
-            char esc_seq[16] = "\\uXXXX\\uXXXX";
-            ::memcpy(esc_seq + 2, nump.data(), 4);
-            ::memcpy(esc_seq + 8, nump.data() + 4, 4);
-            buf.putn(esc_seq, static_cast<uint32_t>(ueptr - ustr) * 6);
-          }
+          char esc_seq[16] = "\\uXXXX\\uXXXX";
+          ::memcpy(esc_seq + 2, nump.data(), 4);
+          ::memcpy(esc_seq + 8, nump.data() + 4, 4);
+          buf.putn(esc_seq, static_cast<uint32_t>(ueptr - ustr) * 6);
           break;
         }
+      }
     }
     buf.putc('"');
   }

@@ -15,8 +15,7 @@ my_server_callback(const shptr<TCP_Socket>& socket, Abstract_Fiber& fiber,
   {
     (void) fiber;
 
-    switch(event)
-      {
+    switch(event) {
       case easy_stream_open:
         POSEIDON_LOG_ERROR(("example TCP server accepted connection: $1"),
                            socket->remote_address());
@@ -36,7 +35,7 @@ my_server_callback(const shptr<TCP_Socket>& socket, Abstract_Fiber& fiber,
 
       default:
         ASTERIA_TERMINATE(("shouldn't happen: event = $1"), event);
-      }
+    }
   }
 
 }  // namespace

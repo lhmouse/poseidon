@@ -17,8 +17,7 @@ my_client_callback(const shptr<WS_Client_Session>& session,
   {
     (void) fiber;
 
-    switch(event)
-      {
+    switch(event) {
       case easy_ws_open:
         POSEIDON_LOG_WARN(("example WS client established connection to `$1`: $2"),
                           session->remote_address(), data);
@@ -42,7 +41,7 @@ my_client_callback(const shptr<WS_Client_Session>& session,
 
       default:
         ASTERIA_TERMINATE(("shouldn't happen: event = $1"), event);
-      }
+    }
   }
 
 void
@@ -61,150 +60,144 @@ my_timer_callback(const shptr<Abstract_Timer>& timer,
     else
       state ++;
 
-    switch(state)
-      {
-      case 0:
-        {
-          my_client_session = my_client.connect(&connect_addr, my_client_callback);
-          POSEIDON_LOG_WARN(("example WS client connecting: $1"), connect_addr);
-        }
+    switch(state) {
+      case 0: {
+        my_client_session = my_client.connect(&connect_addr, my_client_callback);
+        POSEIDON_LOG_WARN(("example WS client connecting: $1"), connect_addr);
         break;
+      }
 
-      case 1:
-        {
-          const char data[] = "some text data";
-          my_client_session->ws_send(ws_opcode_TEXT, data);
-          POSEIDON_LOG_DEBUG(("example WS client sent TEXT frame: $1"), data);
-        }
+      case 1: {
+        const char data[] = "some text data";
+        my_client_session->ws_send(ws_opcode_TEXT, data);
+        POSEIDON_LOG_DEBUG(("example WS client sent TEXT frame: $1"), data);
         break;
+      }
 
-      case 2:
-        {
-          const char data[] = "some binary data";
-          my_client_session->ws_send(ws_opcode_BINARY, data);
-          POSEIDON_LOG_DEBUG(("example WS client sent BINARY frame: $1"), data);
-        }
+      case 2: {
+        const char data[] = "some binary data";
+        my_client_session->ws_send(ws_opcode_BINARY, data);
+        POSEIDON_LOG_DEBUG(("example WS client sent BINARY frame: $1"), data);
         break;
+      }
 
-      case 3:
-        {
-          // HACKS; DO NOT PLAY WITH THESE AT HOME.
-          WebSocket_Frame_Header header;
-          header.masked = 1;
-          header.masking_key = 0x87654321U;
+      case 3: {
+        // HACKS; DO NOT PLAY WITH THESE AT HOME.
+        WebSocket_Frame_Header header;
+        header.masked = 1;
+        header.masking_key = 0x87654321U;
 
-          // fragment 1
-          header.fin = 0;
-          header.opcode = ws_opcode_TEXT;
-          char data1[] = "fragmented";
-          header.payload_len = sizeof(data1) - 1;
+        // fragment 1
+        header.fin = 0;
+        header.opcode = ws_opcode_TEXT;
+        char data1[] = "fragmented";
+        header.payload_len = sizeof(data1) - 1;
 
-          tinyfmt_ln fmt;
-          header.encode(fmt);
-          header.mask_payload(data1, sizeof(data1) - 1);
-          fmt.putn(data1, sizeof(data1) - 1);
-          my_client_session->tcp_send(fmt);
+        tinyfmt_ln fmt;
+        header.encode(fmt);
+        header.mask_payload(data1, sizeof(data1) - 1);
+        fmt.putn(data1, sizeof(data1) - 1);
+        my_client_session->tcp_send(fmt);
 
-          // nested PING
-          header.fin = 1;
-          header.opcode = ws_opcode_PING;
-          char ping1[] = "ping within fragmented text message";
-          header.payload_len = sizeof(ping1) - 1;
+        // nested PING
+        header.fin = 1;
+        header.opcode = ws_opcode_PING;
+        char ping1[] = "ping within fragmented text message";
+        header.payload_len = sizeof(ping1) - 1;
 
-          fmt.clear_buffer();
-          header.encode(fmt);
-          header.mask_payload(ping1, sizeof(ping1) - 1);
-          fmt.putn(ping1, sizeof(ping1) - 1);
-          my_client_session->tcp_send(fmt);
+        fmt.clear_buffer();
+        header.encode(fmt);
+        header.mask_payload(ping1, sizeof(ping1) - 1);
+        fmt.putn(ping1, sizeof(ping1) - 1);
+        my_client_session->tcp_send(fmt);
 
-          // fragment 2
-          header.fin = 0;
-          header.opcode = ws_opcode_CONTINUATION;
-          char data2[] = " text";
-          header.payload_len = sizeof(data2) - 1;
+        // fragment 2
+        header.fin = 0;
+        header.opcode = ws_opcode_CONTINUATION;
+        char data2[] = " text";
+        header.payload_len = sizeof(data2) - 1;
 
-          fmt.clear_buffer();
-          header.encode(fmt);
-          header.mask_payload(data2, sizeof(data2) - 1);
-          fmt.putn(data2, sizeof(data2) - 1);
-          my_client_session->tcp_send(fmt);
+        fmt.clear_buffer();
+        header.encode(fmt);
+        header.mask_payload(data2, sizeof(data2) - 1);
+        fmt.putn(data2, sizeof(data2) - 1);
+        my_client_session->tcp_send(fmt);
 
-          // fragment 3
-          header.fin = 1;
-          header.opcode = ws_opcode_CONTINUATION;
-          char data3[] = " data";
-          header.payload_len = sizeof(data3) - 1;
+        // fragment 3
+        header.fin = 1;
+        header.opcode = ws_opcode_CONTINUATION;
+        char data3[] = " data";
+        header.payload_len = sizeof(data3) - 1;
 
-          fmt.clear_buffer();
-          header.encode(fmt);
-          header.mask_payload(data3, sizeof(data3) - 1);
-          fmt.putn(data3, sizeof(data3) - 1);
-          my_client_session->tcp_send(fmt);
-        }
+        fmt.clear_buffer();
+        header.encode(fmt);
+        header.mask_payload(data3, sizeof(data3) - 1);
+        fmt.putn(data3, sizeof(data3) - 1);
+        my_client_session->tcp_send(fmt);
         break;
+      }
 
-      case 4:
-        {
-          // HACKS; DO NOT PLAY WITH THESE AT HOME.
-          WebSocket_Frame_Header header;
-          header.masked = 1;
-          header.masking_key = 0x87654321U;
+      case 4: {
+        // HACKS; DO NOT PLAY WITH THESE AT HOME.
+        WebSocket_Frame_Header header;
+        header.masked = 1;
+        header.masking_key = 0x87654321U;
 
-          // fragment 1
-          header.fin = 0;
-          header.opcode = ws_opcode_BINARY;
-          char data1[] = "fragmented";
-          header.payload_len = sizeof(data1) - 1;
+        // fragment 1
+        header.fin = 0;
+        header.opcode = ws_opcode_BINARY;
+        char data1[] = "fragmented";
+        header.payload_len = sizeof(data1) - 1;
 
-          tinyfmt_ln fmt;
-          header.encode(fmt);
-          header.mask_payload(data1, sizeof(data1) - 1);
-          fmt.putn(data1, sizeof(data1) - 1);
-          my_client_session->tcp_send(fmt);
+        tinyfmt_ln fmt;
+        header.encode(fmt);
+        header.mask_payload(data1, sizeof(data1) - 1);
+        fmt.putn(data1, sizeof(data1) - 1);
+        my_client_session->tcp_send(fmt);
 
-          // fragment 2
-          header.fin = 0;
-          header.opcode = ws_opcode_CONTINUATION;
-          char data2[] = " binary";
-          header.payload_len = sizeof(data2) - 1;
+        // fragment 2
+        header.fin = 0;
+        header.opcode = ws_opcode_CONTINUATION;
+        char data2[] = " binary";
+        header.payload_len = sizeof(data2) - 1;
 
-          fmt.clear_buffer();
-          header.encode(fmt);
-          header.mask_payload(data2, sizeof(data2) - 1);
-          fmt.putn(data2, sizeof(data2) - 1);
-          my_client_session->tcp_send(fmt);
+        fmt.clear_buffer();
+        header.encode(fmt);
+        header.mask_payload(data2, sizeof(data2) - 1);
+        fmt.putn(data2, sizeof(data2) - 1);
+        my_client_session->tcp_send(fmt);
 
-          // nested PING
-          header.fin = 1;
-          header.opcode = ws_opcode_PING;
-          char ping1[] = "ping within fragmented binary message";
-          header.payload_len = sizeof(ping1) - 1;
+        // nested PING
+        header.fin = 1;
+        header.opcode = ws_opcode_PING;
+        char ping1[] = "ping within fragmented binary message";
+        header.payload_len = sizeof(ping1) - 1;
 
-          fmt.clear_buffer();
-          header.encode(fmt);
-          header.mask_payload(ping1, sizeof(ping1) - 1);
-          fmt.putn(ping1, sizeof(ping1) - 1);
-          my_client_session->tcp_send(fmt);
+        fmt.clear_buffer();
+        header.encode(fmt);
+        header.mask_payload(ping1, sizeof(ping1) - 1);
+        fmt.putn(ping1, sizeof(ping1) - 1);
+        my_client_session->tcp_send(fmt);
 
-          // fragment 3
-          header.fin = 1;
-          header.opcode = ws_opcode_CONTINUATION;
-          char data3[] = " data";
-          header.payload_len = sizeof(data3) - 1;
+        // fragment 3
+        header.fin = 1;
+        header.opcode = ws_opcode_CONTINUATION;
+        char data3[] = " data";
+        header.payload_len = sizeof(data3) - 1;
 
-          fmt.clear_buffer();
-          header.encode(fmt);
-          header.mask_payload(data3, sizeof(data3) - 1);
-          fmt.putn(data3, sizeof(data3) - 1);
-          my_client_session->tcp_send(fmt);
-        }
+        fmt.clear_buffer();
+        header.encode(fmt);
+        header.mask_payload(data3, sizeof(data3) - 1);
+        fmt.putn(data3, sizeof(data3) - 1);
+        my_client_session->tcp_send(fmt);
         break;
+      }
 
       default:
         POSEIDON_LOG_DEBUG(("example WS client shutting down"));
         my_client_session->ws_shut_down(ws_status_going_away, "bye");
         my_client_session.reset();
-      }
+    }
   }
 
 }  // namespace

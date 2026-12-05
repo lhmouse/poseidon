@@ -184,8 +184,7 @@ fetch_reply(cow_string& status, Redis_Value& value)
     }
 
   do_pack_loop_:
-    switch(reply->type)
-      {
+    switch(reply->type) {
       case REDIS_REPLY_NIL:
         pval->clear();
         break;
@@ -214,7 +213,7 @@ fetch_reply(cow_string& status, Redis_Value& value)
         // empty
         pval->open_array();
         break;
-      }
+    }
 
     while(!stack.empty()) {
       auto& frm = stack.back();

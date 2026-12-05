@@ -17,23 +17,21 @@ my_client_callback(const shptr<HTTP_Client_Session>& session, Abstract_Fiber& fi
   {
     (void) fiber;
 
-    switch(event)
-      {
+    switch(event) {
       case easy_http_open:
         POSEIDON_LOG_ERROR(("example HTTP client connected to server: $1"),
                            session->remote_address());
         break;
 
-      case easy_http_message:
-        {
-          POSEIDON_LOG_ERROR(("example HTTP client received response: $1 $2"),
-                             resp.status, resp.reason);
-          for(const auto& pair : resp.headers)
-            POSEIDON_LOG_ERROR(("  $1 --> $2"), pair.first, pair.second);
+      case easy_http_message: {
+        POSEIDON_LOG_ERROR(("example HTTP client received response: $1 $2"),
+                           resp.status, resp.reason);
+        for(const auto& pair : resp.headers)
+          POSEIDON_LOG_ERROR(("  $1 --> $2"), pair.first, pair.second);
 
-          POSEIDON_LOG_ERROR(("    content ($1 bytes):\n$2"), data.size(), data);
-        }
+        POSEIDON_LOG_ERROR(("    content ($1 bytes):\n$2"), data.size(), data);
         break;
+      }
 
       case easy_http_close:
         POSEIDON_LOG_ERROR(("example HTTP client shutdown: $1"), data);
@@ -41,7 +39,7 @@ my_client_callback(const shptr<HTTP_Client_Session>& session, Abstract_Fiber& fi
 
       default:
         ASTERIA_TERMINATE(("shouldn't happen: event = $1"), event);
-      }
+    }
   }
 
 void
@@ -60,51 +58,46 @@ my_timer_callback(const shptr<Abstract_Timer>& timer,
     else
       state ++;
 
-    switch(state)
-      {
-      case 0:
-        {
-          my_client_session = my_client.connect(&connect_addr, my_client_callback);
-          POSEIDON_LOG_ERROR(("example HTTP client connecting: $1"), connect_addr);
-        }
+    switch(state) {
+      case 0: {
+        my_client_session = my_client.connect(&connect_addr, my_client_callback);
+        POSEIDON_LOG_ERROR(("example HTTP client connecting: $1"), connect_addr);
         break;
+      }
 
-      case 1:
-        {
-          HTTP_Request_Headers req;
-          req.method = http_method_GET;
-          req.encode_and_set_path(&"/");
-          req.headers.emplace_back(&"Connection", &"keep-alive");
-          my_client_session->http_request(req, "");
-          POSEIDON_LOG_ERROR(("example HTTP client: $1 $2"), req.method, req.raw_path);
-        }
+      case 1: {
+        HTTP_Request_Headers req;
+        req.method = http_method_GET;
+        req.encode_and_set_path(&"/");
+        req.headers.emplace_back(&"Connection", &"keep-alive");
+        my_client_session->http_request(req, "");
+        POSEIDON_LOG_ERROR(("example HTTP client: $1 $2"), req.method, req.raw_path);
         break;
+      }
 
-      case 2:
-        {
-          HTTP_Request_Headers req;
-          req.method = http_method_POST;
-          req.encode_and_set_path(&"/");
-          my_client_session->http_request(req, "testdata");
-          POSEIDON_LOG_ERROR(("example HTTP client: $1 $2"), req.method, req.raw_path);
-        }
+      case 2: {
+        HTTP_Request_Headers req;
+        req.method = http_method_POST;
+        req.encode_and_set_path(&"/");
+        my_client_session->http_request(req, "testdata");
+        POSEIDON_LOG_ERROR(("example HTTP client: $1 $2"), req.method, req.raw_path);
         break;
+      }
 
-      case 3:
-        {
-          HTTP_Request_Headers req;
-          req.method = http_method_DELETE;
-          req.encode_and_set_path(&"/");
-          my_client_session->http_request(req, "");
-          POSEIDON_LOG_ERROR(("example HTTP client: $1 $2"), req.method, req.raw_path);
-        }
+      case 3: {
+        HTTP_Request_Headers req;
+        req.method = http_method_DELETE;
+        req.encode_and_set_path(&"/");
+        my_client_session->http_request(req, "");
+        POSEIDON_LOG_ERROR(("example HTTP client: $1 $2"), req.method, req.raw_path);
         break;
+      }
 
       default:
         POSEIDON_LOG_ERROR(("example HTTP client shutting down"));
         my_client_session->tcp_shut_down();
         my_client_session.reset();
-      }
+    }
   }
 
 }  // namespace

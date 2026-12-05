@@ -15,8 +15,7 @@ do_append_column_definition(tinyfmt_str& sql, const MySQL_Table_Column& column)
   {
     sql << "`" << column.name << "` ";
 
-    switch(column.type)
-      {
+    switch(column.type) {
       case mysql_column_dropped:
         ASTERIA_UNREACHABLE();
 
@@ -54,7 +53,7 @@ do_append_column_definition(tinyfmt_str& sql, const MySQL_Table_Column& column)
 
       default:
         POSEIDON_THROW(("Invalid MySQL column type `$1`"), column.type);
-      }
+    }
 
     if(column.type != mysql_column_auto_increment) {
       // An auto-increment field is always non-null and has no default value so
@@ -73,8 +72,7 @@ do_append_index_definition(tinyfmt_str& sql, const MySQL_Table_Index& index)
     if(index.name == "PRIMARY")
       sql << "PRIMARY KEY";
     else
-      switch(index.type)
-        {
+      switch(index.type) {
         case mysql_index_dropped:
           ASTERIA_UNREACHABLE();
 
@@ -88,7 +86,7 @@ do_append_index_definition(tinyfmt_str& sql, const MySQL_Table_Index& index)
 
         default:
           POSEIDON_THROW(("Invalid MySQL index type `$1`"), index.type);
-        }
+      }
 
     size_t ncolumns = 0;
     sql << " (";
@@ -107,8 +105,7 @@ do_append_engine(tinyfmt_str& sql, MySQL_Engine_Type engine)
   {
     sql << "ENGINE = '";
 
-    switch(engine)
-      {
+    switch(engine) {
       case mysql_engine_innodb:
         sql << "InnoDB";
         break;
@@ -127,7 +124,7 @@ do_append_engine(tinyfmt_str& sql, MySQL_Engine_Type engine)
 
       default:
         POSEIDON_THROW(("Invalid MySQL engine `$1`"), engine);
-      }
+    }
 
     sql << "'";
   }
@@ -289,198 +286,189 @@ do_on_abstract_future_initialize()
         continue;
 
       if(ex != excolumns.end()) {
-        switch(column.type)
-          {
+        switch(column.type) {
           case mysql_column_dropped:
             // Drop the column.
             goto do_alter_table_column_;
 
           case mysql_column_varchar:
-            {
-              // The type shall be an exact match.
-              if(ex->second.type != "varchar(255)")
+            // The type shall be an exact match.
+            if(ex->second.type != "varchar(255)")
+              goto do_alter_table_column_;
+
+            if(column.default_value.is_null() == false) {
+              // The default value is a string and shall be an exact match of
+              // the configuration.
+              if(!ex->second.default_value.is_blob())
                 goto do_alter_table_column_;
 
-              if(column.default_value.is_null() == false) {
-                // The default value is a string and shall be an exact match of
-                // the configuration.
-                if(!ex->second.default_value.is_blob())
-                  goto do_alter_table_column_;
-
-                if(ex->second.default_value.as_blob() != column.default_value.as_blob())
-                  goto do_alter_table_column_;
-              }
-
-              if(ex->second.extra != "")
+              if(ex->second.default_value.as_blob() != column.default_value.as_blob())
                 goto do_alter_table_column_;
             }
+
+            if(ex->second.extra != "")
+              goto do_alter_table_column_;
+
             break;
 
           case mysql_column_bool:
-            {
-              // MySQL does not have a real boolean type, so we use an integer.
-              // Some old MySQL versions include a display width in the type,
-              // which is deprecated since 8.0 anyway. Both forms are accepted.
-              if((ex->second.type != "tinyint(1)") && (ex->second.type != "tinyint"))
+            // MySQL does not have a real boolean type, so we use an integer.
+            // Some old MySQL versions include a display width in the type,
+            // which is deprecated since 8.0 anyway. Both forms are accepted.
+            if((ex->second.type != "tinyint(1)") && (ex->second.type != "tinyint"))
+              goto do_alter_table_column_;
+
+            if(column.default_value.is_null() == false) {
+              // The default value is an integer and shall be an exact match
+              // of the configuration. The MySQL server returns the default as
+              // a generic string, so parse it first.
+              if(!ex->second.default_value.is_blob())
                 goto do_alter_table_column_;
 
-              if(column.default_value.is_null() == false) {
-                // The default value is an integer and shall be an exact match
-                // of the configuration. The MySQL server returns the default as
-                // a generic string, so parse it first.
-                if(!ex->second.default_value.is_blob())
-                  goto do_alter_table_column_;
+              int64_t def_value;
+              ::asteria::ascii_numget numg;
+              numg.get(def_value, ex->second.default_value.as_blob_data(),
+                       ex->second.default_value.as_blob_size());
 
-                int64_t def_value;
-                ::asteria::ascii_numget numg;
-                numg.get(def_value, ex->second.default_value.as_blob_data(),
-                         ex->second.default_value.as_blob_size());
-
-                if(def_value != column.default_value.as_integer())
-                  goto do_alter_table_column_;
-              }
-
-              if(ex->second.extra != "")
+              if(def_value != column.default_value.as_integer())
                 goto do_alter_table_column_;
             }
+
+            if(ex->second.extra != "")
+              goto do_alter_table_column_;
+
             break;
 
           case mysql_column_int:
-            {
-              // Some old MySQL versions include a display width in the type,
-              // which is deprecated since 8.0 anyway. Both forms are accepted.
-              if((ex->second.type != "int(11)") && (ex->second.type != "int"))
+            // Some old MySQL versions include a display width in the type,
+            // which is deprecated since 8.0 anyway. Both forms are accepted.
+            if((ex->second.type != "int(11)") && (ex->second.type != "int"))
+              goto do_alter_table_column_;
+
+            if(column.default_value.is_null() == false) {
+              // The default value is an integer and shall be an exact match
+              // of the configuration. The MySQL server returns the default as
+              // a generic string, so parse it first.
+              if(!ex->second.default_value.is_blob())
                 goto do_alter_table_column_;
 
-              if(column.default_value.is_null() == false) {
-                // The default value is an integer and shall be an exact match
-                // of the configuration. The MySQL server returns the default as
-                // a generic string, so parse it first.
-                if(!ex->second.default_value.is_blob())
-                  goto do_alter_table_column_;
+              int64_t def_value;
+              ::asteria::ascii_numget numg;
+              numg.get(def_value, ex->second.default_value.as_blob_data(),
+                       ex->second.default_value.as_blob_size());
 
-                int64_t def_value;
-                ::asteria::ascii_numget numg;
-                numg.get(def_value, ex->second.default_value.as_blob_data(),
-                         ex->second.default_value.as_blob_size());
-
-                if(def_value != column.default_value.as_integer())
-                  goto do_alter_table_column_;
-              }
-
-              if(ex->second.extra != "")
+              if(def_value != column.default_value.as_integer())
                 goto do_alter_table_column_;
             }
+
+            if(ex->second.extra != "")
+              goto do_alter_table_column_;
+
             break;
 
           case mysql_column_int64:
-            {
-              // Some old MySQL versions include a display width in the type,
-              // which is deprecated since 8.0 anyway. Both forms are accepted.
-              if((ex->second.type != "bigint(20)") && (ex->second.type != "bigint"))
+            // Some old MySQL versions include a display width in the type,
+            // which is deprecated since 8.0 anyway. Both forms are accepted.
+            if((ex->second.type != "bigint(20)") && (ex->second.type != "bigint"))
+              goto do_alter_table_column_;
+
+            if(column.default_value.is_null() == false) {
+              // The default value is an integer and shall be an exact match
+              // of the configuration. The MySQL server returns the default as
+              // a generic string, so parse it first.
+              if(!ex->second.default_value.is_blob())
                 goto do_alter_table_column_;
 
-              if(column.default_value.is_null() == false) {
-                // The default value is an integer and shall be an exact match
-                // of the configuration. The MySQL server returns the default as
-                // a generic string, so parse it first.
-                if(!ex->second.default_value.is_blob())
-                  goto do_alter_table_column_;
+              int64_t def_value;
+              ::asteria::ascii_numget numg;
+              numg.get(def_value, ex->second.default_value.as_blob_data(),
+                       ex->second.default_value.as_blob_size());
 
-                int64_t def_value;
-                ::asteria::ascii_numget numg;
-                numg.get(def_value, ex->second.default_value.as_blob_data(),
-                         ex->second.default_value.as_blob_size());
-
-                if(def_value != column.default_value.as_integer())
-                  goto do_alter_table_column_;
-              }
-
-              if(ex->second.extra != "")
+              if(def_value != column.default_value.as_integer())
                 goto do_alter_table_column_;
             }
+
+            if(ex->second.extra != "")
+              goto do_alter_table_column_;
+
             break;
 
           case mysql_column_double:
-            {
-              // The type shall be an exact match.
-              if(ex->second.type != "double")
+            // The type shall be an exact match.
+            if(ex->second.type != "double")
+              goto do_alter_table_column_;
+
+            if(column.default_value.is_null() == false) {
+              // The default value is a double and shall be an exact match of
+              // the configuration. The MySQL server returns the default as a
+              // generic string, so parse it first.
+              if(!ex->second.default_value.is_blob())
                 goto do_alter_table_column_;
 
-              if(column.default_value.is_null() == false) {
-                // The default value is a double and shall be an exact match of
-                // the configuration. The MySQL server returns the default as a
-                // generic string, so parse it first.
-                if(!ex->second.default_value.is_blob())
-                  goto do_alter_table_column_;
+              double def_value;
+              ::asteria::ascii_numget numg;
+              numg.get(def_value, ex->second.default_value.as_blob_data(),
+                       ex->second.default_value.as_blob_size());
 
-                double def_value;
-                ::asteria::ascii_numget numg;
-                numg.get(def_value, ex->second.default_value.as_blob_data(),
-                         ex->second.default_value.as_blob_size());
-
-                if(def_value != column.default_value.as_double())
-                  goto do_alter_table_column_;
-              }
-
-              if(ex->second.extra != "")
+              if(def_value != column.default_value.as_double())
                 goto do_alter_table_column_;
             }
+
+            if(ex->second.extra != "")
+              goto do_alter_table_column_;
+
             break;
 
           case mysql_column_blob:
-            {
-              // The type shall be an exact match. BLOB and TEXT fields cannot
-              // have a default value, so there is no need to check it.
-              if(ex->second.type != "longblob")
-                goto do_alter_table_column_;
+            // The type shall be an exact match. BLOB and TEXT fields cannot
+            // have a default value, so there is no need to check it.
+            if(ex->second.type != "longblob")
+              goto do_alter_table_column_;
 
-              if(ex->second.extra != "")
-                goto do_alter_table_column_;
-            }
+            if(ex->second.extra != "")
+              goto do_alter_table_column_;
+
             break;
 
           case mysql_column_datetime:
-            {
-              // The type shall be an exact match.
-              if(ex->second.type != "datetime(6)")
+            // The type shall be an exact match.
+            if(ex->second.type != "datetime(6)")
+              goto do_alter_table_column_;
+
+            if(column.default_value.is_null() == false) {
+              // The default value is a broken-down date/time and shall be an
+              // exact match of the configuration. The MySQL server returns
+              // the default as a generic string, so parse it first.
+              if(!ex->second.default_value.is_blob())
                 goto do_alter_table_column_;
 
-              if(column.default_value.is_null() == false) {
-                // The default value is a broken-down date/time and shall be an
-                // exact match of the configuration. The MySQL server returns
-                // the default as a generic string, so parse it first.
-                if(!ex->second.default_value.is_blob())
-                  goto do_alter_table_column_;
-
-                char def_str[32];
-                column.default_value.as_datetime().print_git_partial(def_str);
-                if(::strncmp(ex->second.default_value.as_blob_data(), def_str, 19) != 0)
-                  goto do_alter_table_column_;
-              }
-
-              if(ex->second.extra != "")
+              char def_str[32];
+              column.default_value.as_datetime().print_git_partial(def_str);
+              if(::strncmp(ex->second.default_value.as_blob_data(), def_str, 19) != 0)
                 goto do_alter_table_column_;
             }
+
+            if(ex->second.extra != "")
+              goto do_alter_table_column_;
+
             break;
 
           case mysql_column_auto_increment:
-            {
-              // Some old MySQL versions include a display width in the type,
-              // which is deprecated since 8.0 anyway. Both forms are accepted.
-              // Auto-increment fields cannot have a default value, so there is
-              // no need to check it.
-              if((ex->second.type != "bigint(20)") && (ex->second.type != "bigint"))
-                goto do_alter_table_column_;
+            // Some old MySQL versions include a display width in the type,
+            // which is deprecated since 8.0 anyway. Both forms are accepted.
+            // Auto-increment fields cannot have a default value, so there is
+            // no need to check it.
+            if((ex->second.type != "bigint(20)") && (ex->second.type != "bigint"))
+              goto do_alter_table_column_;
 
-              if(ex->second.extra != "auto_increment")
-                goto do_alter_table_column_;
-            }
+            if(ex->second.extra != "auto_increment")
+              goto do_alter_table_column_;
+
             break;
 
           default:
             POSEIDON_THROW(("Invalid MySQL column type `$1`"), column.type);
-          }
+        }
 
         if(column.type != mysql_column_auto_increment) {
           // An auto-increment field is always non-null and has no default value
@@ -520,29 +508,27 @@ do_on_abstract_future_initialize()
         continue;
 
       if(ex != exindexes.end()) {
-        switch(index.type)
-          {
+        switch(index.type) {
           case mysql_index_dropped:
             // Drop the index.
             goto do_alter_table_index_;
 
           case mysql_index_unique:
-            {
-              if(ex->second.multi)
-                goto do_alter_table_index_;
-            }
+            if(ex->second.multi)
+              goto do_alter_table_index_;
+
             break;
 
+
           case mysql_index_multi:
-            {
-              if(!ex->second.multi)
-                goto do_alter_table_index_;
-            }
+            if(!ex->second.multi)
+              goto do_alter_table_index_;
+
             break;
 
           default:
             POSEIDON_THROW(("Invalid MySQL index type `$1`"), index.type);
-          }
+        }
 
         if(ex->second.has_prefix)
           goto do_alter_table_index_;

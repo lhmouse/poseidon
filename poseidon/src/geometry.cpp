@@ -415,8 +415,7 @@ arctan_degrees(float y, float x) noexcept
     __m128 ps2 = _mm_cmpgt_ps(_mm_set_ps(x, x, y, y), _mm_set_ps(0, -y, 0, x));
     int bits = _mm_movemask_ps(ps1) << 4 | _mm_movemask_ps(ps2);
     ASTERIA_ASSERT((bits >= 0) && (bits <= 255));
-    switch(bits)
-      {
+    switch(bits) {
       case 0b00000000:
       case 0b11110000:
         // both NaN or both 0
@@ -478,7 +477,7 @@ arctan_degrees(float y, float x) noexcept
 
       default:
         ASTERIA_UNREACHABLE();
-      }
+    }
   }
 
 }  // namespace poseidon

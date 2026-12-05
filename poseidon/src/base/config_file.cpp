@@ -100,11 +100,9 @@ query(chars_view vpath) const
     }
 
     while(++ offset != vpath.n)
-      switch(ps)
-        {
+      switch(ps) {
         case parser_name_i:
-          switch(vpath.p[offset])
-            {
+          switch(vpath.p[offset]) {
             case ' ':
             case '\t':
               ps = parser_name_i;
@@ -126,11 +124,10 @@ query(chars_view vpath) const
                   "Invalid value path `$1` at offset `$2`: name expected",
                   "[in configuration file '$3']"),
                   vpath, offset, this->m_path);
-            }
+          }
 
         case parser_name:
-          switch(vpath.p[offset])
-            {
+          switch(vpath.p[offset]) {
             case 'A' ... 'Z':
             case 'a' ... 'z':
             case '0' ... '9':
@@ -164,11 +161,10 @@ query(chars_view vpath) const
                   "Invalid value path `$1` at offset `$2`: invalid character",
                   "[in configuration file '$3']"),
                   vpath, offset, this->m_path);
-            }
+          }
 
         case parser_name_t:
-          switch(vpath.p[offset])
-            {
+          switch(vpath.p[offset]) {
             case ' ':
             case '\t':
               ps = parser_name_t;
@@ -187,11 +183,10 @@ query(chars_view vpath) const
                   "Invalid value path `$1` at offset `$2`: invalid character",
                   "[in configuration file '$3']"),
                   vpath, offset, this->m_path);
-            }
+          }
 
         case parser_index_i:
-          switch(vpath.p[offset])
-            {
+          switch(vpath.p[offset]) {
             case ' ':
             case '\t':
               ps = parser_index_i;
@@ -207,11 +202,10 @@ query(chars_view vpath) const
                   "Invalid value path `$1` at offset `$2`: digit expected",
                   "[in configuration file '$3']"),
                   vpath, offset, this->m_path);
-            }
+          }
 
         case parser_index:
-          switch(vpath.p[offset])
-            {
+          switch(vpath.p[offset]) {
             case '0' ... '9':
               if(index >= 999999)
                 POSEIDON_THROW((
@@ -239,11 +233,10 @@ query(chars_view vpath) const
                   "Invalid value path `$1` at offset `$2`: closed bracket expected",
                   "[in configuration file '$3']"),
                   vpath, offset, this->m_path);
-            }
+          }
 
         case parser_index_t:
-          switch(vpath.p[offset])
-            {
+          switch(vpath.p[offset]) {
             case ' ':
             case '\t':
               ps = parser_index_t;
@@ -258,11 +251,11 @@ query(chars_view vpath) const
                   "Invalid value path `$1` at offset `$2`: closed bracket expected",
                   "[in configuration file '$3']"),
                   vpath, offset, this->m_path);
-            }
+          }
 
         default:
           ASTERIA_ASSERT(false);
-        }
+      }
 
     if(ps == parser_name)
       do_apply_subscript_name_no_semicolon_

@@ -118,8 +118,7 @@ next_attribute()
     if(this->m_hpos >= this->m_hstr.size())
       return false;
     else
-      switch(this->m_hstr.at(this->m_hpos))
-        {
+      switch(this->m_hstr.at(this->m_hpos)) {
         case ',':
           // Stop at this element separator.
           return false;
@@ -131,7 +130,7 @@ next_attribute()
         default:
           this->m_hpos = error_hpos;
           return false;
-        }
+      }
   }
 
 bool
@@ -146,8 +145,7 @@ next_element()
       if(this->m_hpos >= this->m_hstr.size())
         return false;
       else
-        switch(this->m_hstr.at(this->m_hpos))
-          {
+        switch(this->m_hstr.at(this->m_hpos)) {
           case ',':
             // Move past this element separator.
             return this->do_next_attribute_from_separator() >= 0;
@@ -160,7 +158,7 @@ next_element()
           default:
             this->m_hpos = error_hpos;
             return false;
-          }
+        }
   }
 
 }  // namespace poseidon

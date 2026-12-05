@@ -136,8 +136,7 @@ execute(const Mongo_Document& cmd)
         pval = &(cur_o->at(pos).second);
       }
 
-      switch(pval->type())
-        {
+      switch(pval->type()) {
         case mongo_value_null:
           success = ::bson_append_null(pbson, key, key_len);
           break;
@@ -169,47 +168,45 @@ execute(const Mongo_Document& cmd)
                                             static_cast<unsigned>(pval->as_binary_size()));
           break;
 
-        case mongo_value_array:
-          {
-            auto& frm = stack.emplace_front();
-            success = ::bson_append_array_unsafe_begin(pbson, key, key_len, &(frm.temp));
-            if(success) {
-              // open
-              frm.psa = cur_a;
-              frm.pso = cur_o;
-              frm.rpos = cur_rpos;
-              frm.append_end_fn = ::bson_append_array_end;
-              cur_a = &(pval->as_array());
-              cur_o = nullptr;
-              cur_rpos = cur_a->size();
-              goto do_unpack_loop_;
-            }
-
-            // invalid; shouldn't happen, but be tolerant anyway.
-            stack.pop_front();
+        case mongo_value_array: {
+          auto& frm = stack.emplace_front();
+          success = ::bson_append_array_unsafe_begin(pbson, key, key_len, &(frm.temp));
+          if(success) {
+            // open
+            frm.psa = cur_a;
+            frm.pso = cur_o;
+            frm.rpos = cur_rpos;
+            frm.append_end_fn = ::bson_append_array_end;
+            cur_a = &(pval->as_array());
+            cur_o = nullptr;
+            cur_rpos = cur_a->size();
+            goto do_unpack_loop_;
           }
+
+          // invalid; shouldn't happen, but be tolerant anyway.
+          stack.pop_front();
           break;
+        }
 
-        case mongo_value_document:
-          {
-            auto& frm = stack.emplace_front();
-            success = ::bson_append_document_begin(pbson, key, key_len, &(frm.temp));
-            if(success) {
-              // open
-              frm.psa = cur_a;
-              frm.pso = cur_o;
-              frm.rpos = cur_rpos;
-              frm.append_end_fn = ::bson_append_document_end;
-              cur_a = nullptr;
-              cur_o = &(pval->as_document());
-              cur_rpos = cur_o->size();
-              goto do_unpack_loop_;
-            }
-
-            // invalid; shouldn't happen, but be tolerant anyway.
-            stack.pop_front();
+        case mongo_value_document: {
+          auto& frm = stack.emplace_front();
+          success = ::bson_append_document_begin(pbson, key, key_len, &(frm.temp));
+          if(success) {
+            // open
+            frm.psa = cur_a;
+            frm.pso = cur_o;
+            frm.rpos = cur_rpos;
+            frm.append_end_fn = ::bson_append_document_end;
+            cur_a = nullptr;
+            cur_o = &(pval->as_document());
+            cur_rpos = cur_o->size();
+            goto do_unpack_loop_;
           }
+
+          // invalid; shouldn't happen, but be tolerant anyway.
+          stack.pop_front();
           break;
+        }
 
         case mongo_value_oid:
           success = ::bson_append_oid(pbson, key, key_len, &(pval->as_oid()));
@@ -222,7 +219,7 @@ execute(const Mongo_Document& cmd)
 
         default:
           ASTERIA_TERMINATE(("Corrupted value type `$1`"), pval->m_stor.index());
-        }
+      }
     }
 
     if(success && !stack.empty()) {
@@ -336,8 +333,7 @@ fetch_reply(Mongo_Document& output)
       }
 
       type = ::bson_iter_type_unsafe(&top_iter);
-      switch(type)
-        {
+      switch(type) {
         case BSON_TYPE_NULL:
           break;
 
@@ -369,8 +365,7 @@ fetch_reply(Mongo_Document& output)
 
         case BSON_TYPE_ARRAY:
         case BSON_TYPE_DOCUMENT:
-          switch(type)
-            {
+          switch(type) {
             case BSON_TYPE_ARRAY:
               ::bson_iter_array(&top_iter, &len, &bytes);
               pval->open_array();
@@ -380,7 +375,7 @@ fetch_reply(Mongo_Document& output)
               ::bson_iter_document(&top_iter, &len, &bytes);
               pval->open_document();
               break;
-            }
+          }
 
           if(len > 5) {
             auto& frm = stack.emplace_front();
@@ -408,7 +403,7 @@ fetch_reply(Mongo_Document& output)
           dur = milliseconds(::bson_iter_date_time(&top_iter));
           pval->open_datetime() = system_time() + dur;
           break;
-        }
+      }
     }
 
     if(!stack.empty()) {

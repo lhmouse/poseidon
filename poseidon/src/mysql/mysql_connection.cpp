@@ -113,8 +113,7 @@ execute(const cow_string& stmt, const cow_vector<MySQL_Value>& args)
 
     ::std::vector<::MYSQL_BIND> binds(nparams);
     for(uint32_t col = 0;  col != binds.size();  ++col)
-      switch(args.at(col).type())
-        {
+      switch(args.at(col).type()) {
         case mysql_value_null:
           binds[col].buffer_type = MYSQL_TYPE_NULL;
           break;
@@ -162,7 +161,7 @@ execute(const cow_string& stmt, const cow_vector<MySQL_Value>& args)
 
         default:
           ASTERIA_TERMINATE(("Corrupted MySQL value type `$1`"), args[col].type());
-        }
+      }
 
     if(::mysql_stmt_bind_param(this->m_stmt, binds.data()) != 0)
       POSEIDON_THROW((
@@ -267,8 +266,7 @@ fetch_row(cow_vector<MySQL_Value>& output)
       // Prepare output buffers. When there is no metadata o we can't know the
       // type of this field, the output is written as an omnipotent string.
       uint32_t field_type = meta_fields ? meta_fields[col].type : MYSQL_TYPE_BLOB;
-      switch(field_type)
-        {
+      switch(field_type) {
         case MYSQL_TYPE_NULL:
           binds[col].buffer_type = MYSQL_TYPE_NULL;
           binds[col].buffer = nullptr;
@@ -307,7 +305,7 @@ fetch_row(cow_vector<MySQL_Value>& output)
           binds[col].buffer = output.mut(col).open_blob().mut_data();
           binds[col].buffer_length = output.mut(col).open_blob().size();
           break;
-        }
+      }
 
       // XXX: What are these fields used for? Why aren't they used by default?
       binds[col].length = &(binds[col].length_value);

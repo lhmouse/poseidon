@@ -10,8 +10,7 @@ shallow_string
 HTTP_Response_Headers::
 default_reason(HTTP_Status status) noexcept
   {
-    switch(status)
-      {
+    switch(status) {
       case http_status_null:
         return &"No Status";
 
@@ -312,7 +311,7 @@ default_reason(HTTP_Status status) noexcept
 
       default:
         return &"Unknown Status";
-      }
+    }
   }
 
 HTTP_Response_Headers::

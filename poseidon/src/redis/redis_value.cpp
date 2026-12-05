@@ -14,8 +14,7 @@ Redis_Value::
     ::std::vector<decltype(Redis_Value::m_stor)> stack;
 
   do_unpack_loop_:
-    switch(this->m_stor.index())
-      {
+    switch(this->m_stor.index()) {
       case redis_value_array:
         try {
           auto& sa = this->m_stor.mut<Redis_Array>();
@@ -26,7 +25,7 @@ Redis_Value::
         catch(::std::exception& stdex)
           { ::fprintf(stderr, "WARNING: %s\n", stdex.what());  }
         break;
-      }
+    }
 
     if(!stack.empty()) {
       // Destroy the this value. This will not result in recursion.
@@ -52,8 +51,7 @@ print_to(tinyfmt& fmt) const
     const Redis_Value* pval = this;
 
   do_unpack_loop_:
-    switch(pval->type())
-      {
+    switch(pval->type()) {
       case redis_value_nil:
         fmt << "nil";
         break;
@@ -85,7 +83,7 @@ print_to(tinyfmt& fmt) const
 
       default:
         ASTERIA_TERMINATE(("Corrupted value type `$1`"), pval->m_stor.index());
-      }
+    }
 
     while(!stack.empty()) {
       auto& frm = stack.back();
