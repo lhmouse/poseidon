@@ -52,13 +52,26 @@ SSL_Socket(const cow_string& host, const Network_Scheduler& scheduler)
     // server certificates by a client socket.
     Network_Reference addr;
     size_t len = parse_network_reference(addr, host);
-    if((len != 0) && (addr.host.n >= 1) && (addr.host.n <= 254)) {
-      ::std::array<char, 256> host_cstr;
-      ::memcpy(host_cstr.data(), addr.host.p, addr.host.n);
-      host_cstr[addr.host.n] = 0;
-      ::SSL_set1_host(this->m_ssl, host_cstr.data());
-      ::SSL_set_tlsext_host_name(this->m_ssl, host_cstr.data());
-    }
+    if((len != host.size()) || (addr.host.n == 0) || (addr.host.n > 254))
+      POSEIDON_THROW((
+          "Invalid host name `$3` for SSL connection"),
+          host);
+
+    ::std::array<char, 256> host_cstr;
+    ::memcpy(host_cstr.data(), addr.host.p, addr.host.n);
+    host_cstr[addr.host.n] = 0;
+
+    if(::SSL_set1_host(this->m_ssl, host_cstr.data()) != 1)
+      POSEIDON_THROW((
+          "Could not enable host name verification for `$1`",
+          "[`SSL_set1_host()` failed]"),
+          host_cstr.data());
+
+    if(::SSL_set_tlsext_host_name(this->m_ssl, host_cstr.data()) != 1)
+      POSEIDON_THROW((
+          "Could not set SNI host name `$1`",
+          "[`SSL_set_tlsext_host_name()` failed]"),
+          host_cstr.data());
 
     ::SSL_set_connect_state(this->m_ssl);
   }
