@@ -140,16 +140,19 @@ HTTP_Request_Parser::s_llhttp_settings =
           this->m_headers.raw_path = &"*";
         }
         else {
-          size_t pos = this->m_stash.find("://");
-          if(pos != this->m_stash.npos) {
+          // A request target which begins with a scheme is in absolute-form;
+          // otherwise it is in origin-form. Do not search for `://` anywhere
+          // else, as it may also appear in a path or a query string.
+          size_t pos = this->m_stash.find_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+.-");
+          if((pos != this->m_stash.npos) && this->m_stash.substr_equals(pos, 3, "://")) {
             // An explicit scheme indicates a proxy request.
             if(::asteria::ascii_ci_equal(this->m_stash.data(), pos, "http", 4)) {
               this->m_headers.is_ssl = false;
-              this->m_stash.erase(0, 7);
+              this->m_stash.erase(0, pos + 3);
             }
             else if(::asteria::ascii_ci_equal(this->m_stash.data(), pos, "https", 5)) {
               this->m_headers.is_ssl = true;
-              this->m_stash.erase(0, 8);
+              this->m_stash.erase(0, pos + 3);
             }
             else
               return -1;  // fail

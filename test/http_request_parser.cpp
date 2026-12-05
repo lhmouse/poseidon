@@ -113,4 +113,42 @@ main()
     clte_parser.parse_headers_from_stream(clte_data, false);
     POSEIDON_TEST_CHECK(clte_parser.error());
     POSEIDON_TEST_CHECK(clte_parser.status_from_error() == http_status_bad_request);
+
+    // `://` in a path or query string does not make an origin-form target an
+    // absolute URI.
+    HTTP_Request_Parser origin_slashes_parser;
+    linear_buffer origin_slashes_data;
+    origin_slashes_data.puts("GET /r?u=http://example.com HTTP/1.1\r\n"
+                             "Host: example.com\r\n\r\n");
+    origin_slashes_parser.parse_headers_from_stream(origin_slashes_data, false);
+    POSEIDON_TEST_CHECK(!origin_slashes_parser.error());
+    POSEIDON_TEST_CHECK(origin_slashes_parser.headers_complete());
+    POSEIDON_TEST_CHECK(!origin_slashes_parser.headers().is_proxy);
+    POSEIDON_TEST_CHECK(origin_slashes_parser.headers().raw_path == "/r");
+    POSEIDON_TEST_CHECK(origin_slashes_parser.headers().raw_query
+                        == "u=http://example.com");
+
+    // An absolute URI indicates a proxy request, whose scheme is parsed apart.
+    HTTP_Request_Parser absolute_parser;
+    linear_buffer absolute_data;
+    absolute_data.puts("GET HTTPS://user@example.com:8443/a/b?q=1 HTTP/1.1\r\n"
+                       "Host: example.com\r\n\r\n");
+    absolute_parser.parse_headers_from_stream(absolute_data, false);
+    POSEIDON_TEST_CHECK(!absolute_parser.error());
+    POSEIDON_TEST_CHECK(absolute_parser.headers_complete());
+    POSEIDON_TEST_CHECK(absolute_parser.headers().is_proxy);
+    POSEIDON_TEST_CHECK(absolute_parser.headers().is_ssl);
+    POSEIDON_TEST_CHECK(absolute_parser.headers().raw_userinfo == "user");
+    POSEIDON_TEST_CHECK(absolute_parser.headers().raw_host == "example.com");
+    POSEIDON_TEST_CHECK(absolute_parser.headers().port == 8443);
+    POSEIDON_TEST_CHECK(absolute_parser.headers().raw_path == "/a/b");
+    POSEIDON_TEST_CHECK(absolute_parser.headers().raw_query == "q=1");
+
+    // An unsupported scheme is `Bad Request`.
+    HTTP_Request_Parser ftp_parser;
+    linear_buffer ftp_data;
+    ftp_data.puts("GET ftp://example.com/a HTTP/1.1\r\nHost: example.com\r\n\r\n");
+    ftp_parser.parse_headers_from_stream(ftp_data, false);
+    POSEIDON_TEST_CHECK(ftp_parser.error());
+    POSEIDON_TEST_CHECK(ftp_parser.status_from_error() == http_status_bad_request);
   }
