@@ -155,11 +155,11 @@ http_request(HTTP_Request_Headers& req, chars_view data)
     // Erase `Transfer-Encoding:` and `Content-Length:` headers, if any. Check
     // whether `Host:` has been set.
     for(size_t index = 0;  index != req.headers.size();  index ++)
-      if(req.headers.at(index).first == "Transfer-Encoding")
+      if(req.headers[index].first == "Transfer-Encoding")
         req.headers.erase(index --, 1);
-      else if(req.headers.at(index).first == "Content-Length")
+      else if(req.headers[index].first == "Content-Length")
         req.headers.erase(index --, 1);
-      else if(!req.is_proxy && (req.headers.at(index).first == "Host"))
+      else if(!req.is_proxy && (req.headers[index].first == "Host"))
         has_host = true;
 
     // Ensure `Host:` is set, as per HTTP/1.1.
@@ -202,11 +202,11 @@ http_chunked_request_start(HTTP_Request_Headers& req)
     // Erase `Transfer-Encoding:` and `Content-Length:` headers, if any. Sending
     // both would allow request smuggling.
     for(size_t index = 0;  index != req.headers.size();  index ++)
-      if(req.headers.at(index).first == "Transfer-Encoding")
+      if(req.headers[index].first == "Transfer-Encoding")
         req.headers.erase(index --, 1);
-      else if(req.headers.at(index).first == "Content-Length")
+      else if(req.headers[index].first == "Content-Length")
         req.headers.erase(index --, 1);
-      else if(!req.is_proxy && (req.headers.at(index).first == "Host"))
+      else if(!req.is_proxy && (req.headers[index].first == "Host"))
         has_host = true;
 
     // Ensure `Host:` is set, as per HTTP/1.1.

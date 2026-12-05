@@ -133,16 +133,17 @@ https_response(HTTP_Method method, HTTP_Response_Headers& resp, chars_view data)
 
     HTTP_Header_Parser hparser;
     bool connection_close = false;
+    bool keep_content_length = (method == http_method_HEAD) || (resp.status == 304);
 
     // Check for `Connection: close`. Erase `Transfer-Encoding:` and
     // `Content-Length:` headers, if any.
     for(size_t index = 0;  index != resp.headers.size();  index ++)
-      if(resp.headers.at(index).first == "Transfer-Encoding")
+      if(resp.headers[index].first == "Transfer-Encoding")
         resp.headers.erase(index --, 1);
-      else if(resp.headers.at(index).first == "Content-Length")
+      else if(!keep_content_length && (resp.headers[index].first == "Content-Length"))
         resp.headers.erase(index --, 1);
-      else if(resp.headers.at(index).first == "Connection") {
-        hparser.reload(resp.headers.at(index).second.as_string());
+      else if(resp.headers[index].first == "Connection") {
+        hparser.reload(resp.headers[index].second.as_string());
         while(hparser.next_element())
           if(hparser.current_name() == "close")
             connection_close = true;
@@ -158,9 +159,13 @@ https_response(HTTP_Method method, HTTP_Response_Headers& resp, chars_view data)
         || (resp.status == 204))
       resp.encode(fmt);
     else {
-      resp.headers.emplace_back(&"Content-Length", static_cast<int64_t>(data.n));
+      // For HEAD or 304 responses, don't compute a content length; a
+      // `Content-Length` header supplied by the caller (if any) is preserved.
+      if(!keep_content_length)
+        resp.headers.emplace_back(&"Content-Length", static_cast<int64_t>(data.n));
+
       resp.encode(fmt);
-      if(!((resp.status == 304) || (method == http_method_HEAD)))
+      if(!keep_content_length)
         fmt.putn(data.p, data.n);
     }
 
@@ -201,9 +206,9 @@ https_chunked_response_start(HTTP_Method method, HTTP_Response_Headers& resp)
     // Erase `Transfer-Encoding:` and `Content-Length:` headers, if any. Sending
     // both would allow request smuggling.
     for(size_t index = 0;  index != resp.headers.size();  index ++)
-      if(resp.headers.at(index).first == "Transfer-Encoding")
+      if(resp.headers[index].first == "Transfer-Encoding")
         resp.headers.erase(index --, 1);
-      else if(resp.headers.at(index).first == "Content-Length")
+      else if(resp.headers[index].first == "Content-Length")
         resp.headers.erase(index --, 1);
 
     // Write a chunked header.
@@ -257,8 +262,8 @@ https_chunked_response_finish(HTTP_Response_Headers& resp)
 
     // Check for `Connection: close`.
     for(size_t index = 0;  index != resp.headers.size();  index ++)
-      if(resp.headers.at(index).first == "Connection") {
-        hparser.reload(resp.headers.at(index).second.as_string());
+      if(resp.headers[index].first == "Connection") {
+        hparser.reload(resp.headers[index].second.as_string());
         while(hparser.next_element())
           if(hparser.current_name() == "close")
             connection_close = true;
