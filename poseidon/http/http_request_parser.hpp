@@ -72,7 +72,7 @@ class HTTP_Request_Parser
     // Translates the error code to an HTTP status code.
     ASTERIA_PURE
     HTTP_Status
-    http_status_from_error() const noexcept;
+    status_from_error() const noexcept;
 
     // Clears the current complete message, so the parser can start the next one.
     void

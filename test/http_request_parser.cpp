@@ -102,7 +102,7 @@ main()
     unknown_method_data.puts("FOOBAR /resource HTTP/1.1\r\nHost: example.com\r\n\r\n");
     unknown_method_parser.parse_headers_from_stream(unknown_method_data, false);
     POSEIDON_TEST_CHECK(unknown_method_parser.error());
-    POSEIDON_TEST_CHECK(unknown_method_parser.http_status_from_error()
+    POSEIDON_TEST_CHECK(unknown_method_parser.status_from_error()
                         == http_status_not_implemented);
 
     // `Content-Length` together with `Transfer-Encoding: chunked` is `Bad Request`.
@@ -112,5 +112,5 @@ main()
                    "Content-Length: 5\r\nTransfer-Encoding: chunked\r\n\r\n0\r\n\r\n");
     clte_parser.parse_headers_from_stream(clte_data, false);
     POSEIDON_TEST_CHECK(clte_parser.error());
-    POSEIDON_TEST_CHECK(clte_parser.http_status_from_error() == http_status_bad_request);
+    POSEIDON_TEST_CHECK(clte_parser.status_from_error() == http_status_bad_request);
   }

@@ -290,7 +290,7 @@ HTTP_Request_Parser::
 
 HTTP_Status
 HTTP_Request_Parser::
-http_status_from_error() const noexcept
+status_from_error() const noexcept
   {
     switch(this->m_llhttp_parser.error) {
       case HPE_OK:

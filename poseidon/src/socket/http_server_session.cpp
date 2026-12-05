@@ -41,7 +41,7 @@ do_on_tcp_stream(linear_buffer& data, bool eof)
 
         if(this->m_req_parser.error()) {
           data.clear();
-          this->do_on_http_request_error(req.method, this->m_req_parser.http_status_from_error());
+          this->do_on_http_request_error(req.method, this->m_req_parser.status_from_error());
           return;
         }
 
@@ -67,7 +67,7 @@ do_on_tcp_stream(linear_buffer& data, bool eof)
 
         if(this->m_req_parser.error()) {
           data.clear();
-          this->do_on_http_request_error(req.method, this->m_req_parser.http_status_from_error());
+          this->do_on_http_request_error(req.method, this->m_req_parser.status_from_error());
           return;
         }
 
