@@ -272,7 +272,7 @@ HTTP_Request_Parser::s_llhttp_settings =
 HTTP_Request_Parser::
 HTTP_Request_Parser()
   {
-    ::llhttp_init(&(this->m_llhttp_parser), HTTP_REQUEST, &(s_llhttp_settings));
+    ::llhttp_init(&(this->m_llhttp_parser), HTTP_REQUEST, &s_llhttp_settings);
     this->m_llhttp_parser.data = this;
 
     auto conf_file = main_config.copy();

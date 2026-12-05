@@ -173,7 +173,7 @@ HTTP_Response_Parser::s_llhttp_settings =
 HTTP_Response_Parser::
 HTTP_Response_Parser()
   {
-    ::llhttp_init(&(this->m_llhttp_parser), HTTP_RESPONSE, &(s_llhttp_settings));
+    ::llhttp_init(&(this->m_llhttp_parser), HTTP_RESPONSE, &s_llhttp_settings);
     this->m_llhttp_parser.data = this;
     ::llhttp_set_lenient_chunked_length(&(this->m_llhttp_parser), true);
 
