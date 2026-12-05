@@ -14,9 +14,15 @@ namespace poseidon {
 struct HTTP_Request_Headers
   {
     HTTP_Method method = http_method_null;
-    uint16_t port = 0;
-    bool is_proxy = false;
-    bool is_ssl = false;
+    union {
+      uint64_t packed_fields_1 = 0;
+      struct {
+        uint16_t port;
+        bool is_proxy;
+        bool is_ssl;
+        HTTP_Version http_version;
+      };
+    };
     cow_string raw_host;
     cow_string raw_userinfo;
     cow_string raw_path;
@@ -34,9 +40,7 @@ struct HTTP_Request_Headers
     swap(HTTP_Request_Headers& other) noexcept
       {
         ::std::swap(this->method, other.method);
-        ::std::swap(this->port, other.port);
-        ::std::swap(this->is_proxy, other.is_proxy);
-        ::std::swap(this->is_ssl, other.is_ssl);
+        ::std::swap(this->packed_fields_1, other.packed_fields_1);
         this->raw_host.swap(other.raw_host);
         this->raw_userinfo.swap(other.raw_userinfo);
         this->raw_path.swap(other.raw_path);
@@ -50,9 +54,7 @@ struct HTTP_Request_Headers
     clear() noexcept
       {
         this->method = http_method_null;
-        this->port = 0;
-        this->is_proxy = false;
-        this->is_ssl = false;
+        this->packed_fields_1 = 0;
         this->raw_host.clear();
         this->raw_userinfo.clear();
         this->raw_path.clear();

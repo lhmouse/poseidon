@@ -218,7 +218,11 @@ HTTP_Request_Parser::s_llhttp_settings =
       },
 
     // on_version_complete
-    nullptr,
+    +[](::llhttp_t* ps) -> int
+      {
+        this->m_headers.http_version = static_cast<HTTP_Version>(ps->http_major * 100 + ps->http_minor);
+        return 0;
+      },
 
     // on_header_field_complete
     +[](::llhttp_t* ps) -> int

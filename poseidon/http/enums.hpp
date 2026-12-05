@@ -7,6 +7,15 @@
 #include "../fwd.hpp"
 namespace poseidon {
 
+enum HTTP_Version : uint16_t
+  {
+    http_version_null  =   0,
+    http_version_0_9   =   9,
+    http_version_1_0   = 100,
+    http_version_1_1   = 101,
+    http_version_2_0   = 200,
+  };
+
 enum HTTP_Method_Number : uint64_t
   {
     http_method_null         = 0,

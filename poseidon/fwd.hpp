@@ -607,6 +607,7 @@ class WSS_Client_Session;
 class DNS_Connect_Task;
 
 // HTTP and WebSocket types
+enum HTTP_Version : uint16_t;
 enum HTTP_Method_Number : uint64_t;
 enum HTTP_Status : uint16_t;
 enum WS_Opcode : uint8_t;
