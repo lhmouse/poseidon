@@ -91,6 +91,10 @@ struct Easy_TCP_Server_Fiber final : Abstract_Fiber
 
           session_iter = { };
           lock.unlock();
+
+          // `table->mutex` has been unlocked, and we don't need to hold a
+          // reference to the table anymore. This allows the table to be
+          // destroyed.
           table.reset();
 
           try {
