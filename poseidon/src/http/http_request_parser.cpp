@@ -304,10 +304,7 @@ http_status_from_error() const noexcept
 
       case HPE_INVALID_METHOD:
       case HPE_CB_METHOD_COMPLETE:
-        return http_status_method_not_allowed;
-
-      case HPE_INVALID_TRANSFER_ENCODING:
-        return http_status_length_required;
+        return http_status_not_implemented;
 
       default:
         return http_status_bad_request;
