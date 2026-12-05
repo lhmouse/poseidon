@@ -48,14 +48,6 @@ do_on_ssl_stream(linear_buffer& data, bool eof)
         if(!this->m_req_parser.headers_complete())
           return;
 
-        // Check headers.
-        if(req.raw_host.empty()) {
-          data.clear();
-          this->m_req_parser.set_error();
-          this->do_on_https_request_error(req.method, http_status_bad_request);
-          return;
-        }
-
         if(!req.is_proxy)
           req.is_ssl = true;
 
