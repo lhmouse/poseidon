@@ -172,7 +172,6 @@ struct Easy_WSS_Server_Session final : WSS_Server_Session
     do_on_wss_message_finish(WS_Opcode opcode, linear_buffer&& data) override
       {
         Event event;
-
         if(opcode == ws_opcode_TEXT)
           event.type = easy_ws_text;
         else if(opcode == ws_opcode_BINARY)
