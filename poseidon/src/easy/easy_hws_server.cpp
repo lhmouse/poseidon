@@ -4,6 +4,7 @@
 #include "../xprecompiled.hpp"
 #include "../../easy/easy_hws_server.hpp"
 #include "../../socket/tcp_acceptor.hpp"
+#include "../../http/http_header_parser.hpp"
 #include "../../static/network_scheduler.hpp"
 #include "../../fiber/abstract_fiber.hpp"
 #include "../../static/fiber_scheduler.hpp"
@@ -16,10 +17,8 @@ namespace {
 struct Event
   {
     Easy_HWS_Event type;
-    bool http_close_after_content = false;
     HTTP_Status http_status = http_status_null;
-    HTTP_Method http_method = http_method_null;
-    uniptr<HTTP_Request_Headers> wshs_req;
+    HTTP_Request_Headers http_req;
     linear_buffer data;
   };
 
@@ -104,13 +103,18 @@ struct Easy_HWS_Server_Fiber final : Abstract_Fiber
 
           try {
             if(event.http_status >= http_status_ok)
-              session->http_shut_down(event.http_method, event.http_status);
-            else if(event.wshs_req)
-              do_complete_websocket_handshake(*session, move(*(event.wshs_req)));
+              session->http_shut_down(event.http_req.method, event.http_status);
+            else if(event.http_status == http_status_switching_protocols)
+              do_complete_websocket_handshake(*session, move(event.http_req));
+            else if(event.http_status != http_status_null) {
+              HTTP_Response_Headers resp;
+              resp.status = event.http_status;
+              session->http_response(event.http_req.method, resp, "");
+            }
             else {
               // Process a request.
-              bool connection_close = event.http_close_after_content;
-              this->m_callback(session, *this, event.type, move(event.data));
+              bool connection_close = event.http_req.close_after_content;
+              this->m_callback(session, *this, event.type, move(event.http_req), move(event.data));
               if(connection_close)
                 session->tcp_shut_down();
             }
@@ -172,6 +176,31 @@ struct Easy_HWS_Server_Session final : WS_Server_Session
         }
       }
 
+    virtual
+    void
+    do_on_http_request_headers(HTTP_Request_Headers& req) override
+      {
+        HTTP_Header_Parser hparser;
+        bool expects_100_continue = false;
+
+        if(req.http_version >= http_version_1_1)
+          for(const auto& hr : req.headers)
+            if(hr.first == "Expect") {
+              hparser.reload(hr.second.as_string());
+              while(hparser.next_element())
+                if(hparser.current_name() == "100-continue")
+                  expects_100_continue = true;
+            }
+
+        if(expects_100_continue) {
+          Event event;
+          event.type = easy_hws_http;
+          event.http_status = http_status_continue;
+          event.http_req.method = req.method;
+          this->do_push_event_common(move(event));
+        }
+      }
+
     template<typename xSession>
     friend
     void
@@ -182,7 +211,7 @@ struct Easy_HWS_Server_Session final : WS_Server_Session
 
     virtual
     void
-    do_on_http_request_finish(HTTP_Request_Headers&& req, linear_buffer&& /*data*/) override
+    do_on_http_request_finish(HTTP_Request_Headers&& req, linear_buffer&& data) override
       {
         bool is_wshs = (req.method == http_method_OPTIONS)
                        || ((req.method == http_method_GET) && any_of(req.headers,
@@ -196,27 +225,25 @@ struct Easy_HWS_Server_Session final : WS_Server_Session
         }
 
         Event event;
-        event.type = (req.method != http_method_HEAD) ? easy_hws_get : easy_hws_head;
-        event.http_method = req.method;
+        event.type = easy_hws_http;  // generic
         if(req.is_proxy) {
-          event.http_close_after_content = true;
           event.http_status = http_status_forbidden;
+          event.http_req.method = req.method;
+          event.http_req.close_after_content = true;
         }
-        else if(is_none_of(req.method, { http_method_OPTIONS, http_method_GET,
-                                         http_method_HEAD })) {
-          event.http_close_after_content = true;
+        else if(is_none_of(req.method, { http_method_OPTIONS, http_method_HEAD,
+                                         http_method_GET, http_method_POST, http_method_PUT,
+                                         http_method_PATCH, http_method_DELETE })) {
+          event.http_req.close_after_content = true;
           event.http_status = http_status_method_not_allowed;
         }
+        else if(is_wshs) {
+          event.http_req = move(req);
+          event.http_status = http_status_switching_protocols;
+        }
         else {
-          event.http_close_after_content = req.close_after_content;
-          if(is_wshs)
-            event.wshs_req = new_uni(move(req));  // pending
-          else {
-            event.data.putn(req.raw_host.data(), req.raw_host.size());
-            event.data.putn(req.raw_path.data(), req.raw_path.size());
-            event.data.putc('?');
-            event.data.putn(req.raw_query.data(), req.raw_query.size());
-          }
+          event.http_req = move(req);
+          event.data = move(data);
         }
         this->do_push_event_common(move(event));
         this->m_pipelined = true;
@@ -232,6 +259,7 @@ struct Easy_HWS_Server_Session final : WS_Server_Session
         event.data.putn(req.raw_path.data(), req.raw_path.size());
         event.data.putc('?');
         event.data.putn(req.raw_query.data(), req.raw_query.size());
+        event.http_req = move(req);
         this->do_push_event_common(move(event));
       }
 

@@ -14,20 +14,22 @@ class Easy_HWSS_Server
   public:
     // This is the user-defined callback, where `session` points to an internal
     // client session object, and if `event` is
-    // 1) `easy_hws_open`, then `data` is the request URI with an optional query
-    //    string; or
-    // 2) `easy_hws_msg_text`, then `data` is a complete text message that has
-    //    been received; or
-    // 3) `easy_hws_msg_bin`, then `data` is a complete binary message that has
-    //    been received; or
-    // 4) `easy_hws_pong`, then `data` is a PONG notification that has been
-    //    received, usually a copy of a previous PING notification; or
-    // 5) `easy_hws_get`, then `data` is the request URI with an optional query
-    //    string; or
-    // 6) `easy_hws_head`, then `data` is the request URI with an optional query
-    //    string; or
-    // 7) `easy_hws_close`, then `data` is a string about the reason, such as
-    //    `"1002: invalid opcode"`.
+    // 1) `easy_hws_open`, then the WebSocket handshake has been accepted;
+    //    `http_req` contains the request headers while `data` is the request
+    //    URI, so the request URI is available from both of them, which is
+    //    compatible with `Easy_WS_Server` and `Easy_HTTP_Server`; or
+    // 2) `easy_hws_http`, then `http_req` contains the headers of a complete
+    //    HTTP request message and `data` is its body, after which a response
+    //    can be sent by calling `session->https_response()`; or
+    // 3) `easy_hws_text`, then `http_req` is empty and `data` is a complete
+    //    text message that has been received; or
+    // 4) `easy_hws_binary`, then `http_req` is empty and `data` is a complete
+    //    binary message that has been received; or
+    // 5) `easy_hws_pong`, then `http_req` is empty and `data` is a PONG
+    //    notification that has been received, usually a copy of a previous
+    //    PING notification; or
+    // 6) `easy_hws_close`, then `http_req` is empty and `data` is a string
+    //    about the reason, such as `"1002: invalid opcode"`.
     //
     // The server object owns all client socket objects. As a recommendation,
     // applications should store only `weak`s to client sockets, and call
@@ -39,6 +41,7 @@ class Easy_HWSS_Server
              (const shptr<WSS_Server_Session>& session,
               Abstract_Fiber& fiber,
               Easy_HWS_Event event,
+              HTTP_Request_Headers&& http_req,
               linear_buffer&& data)>;
 
   private:

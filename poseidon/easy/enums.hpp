@@ -33,8 +33,7 @@ enum Easy_WS_Event : uint8_t
 enum Easy_HWS_Event : uint8_t
   {
     easy_hws_open    =  1,  // connection established
-    easy_hws_get     = 11,  // simple HTTP GET
-    easy_hws_head    = 12,  // simple HTTP HEAD
+    easy_hws_http    = 11,  // HTTP GET/HEAD/POST/PUT/PATCH/DELETE received
     easy_hws_text    = 13,  // text message received
     easy_hws_binary  = 14,  // binary message received
     easy_hws_pong    = 15,  // pong notification received

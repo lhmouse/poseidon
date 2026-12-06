@@ -10,15 +10,15 @@ constexpr char bind_addr[] = "[::]:3807";
 Easy_HWSS_Server my_server;
 
 void
-my_server_callback(const shptr<WSS_Server_Session>& session,
-      Abstract_Fiber& fiber, Easy_HWS_Event event, linear_buffer&& data)
+my_server_callback(const shptr<WSS_Server_Session>& session, Abstract_Fiber& fiber,
+      Easy_HWS_Event event, HTTP_Request_Headers&& req, linear_buffer&& data)
   {
     (void) fiber;
 
     switch(event) {
       case easy_hws_open:
-        POSEIDON_LOG_ERROR(("example HTTPS/WSS server accepted connection from `$1`: $2"),
-                           session->remote_address(), data);
+        POSEIDON_LOG_ERROR(("example HTTPS/WSS server accepted connection from `$1`: $2?$3"),
+                           session->remote_address(), req.raw_path, req.raw_query);
         break;
 
       case easy_hws_text:
@@ -39,23 +39,14 @@ my_server_callback(const shptr<WSS_Server_Session>& session,
         POSEIDON_LOG_ERROR(("example HTTPS/WSS server closed connection: $1"), data);
         break;
 
-      case easy_hws_get: {
-        POSEIDON_LOG_ERROR(("example HTTPS/WSS server received HTTP GET: $1"), data);
+      case easy_hws_http: {
+        POSEIDON_LOG_ERROR(("example HTTPS/WSS server received HTTP: $1 $2?$3"),
+                           session->remote_address(), req.method, req.raw_path, req.raw_query);
 
         HTTP_Response_Headers resp;
         resp.status = http_status_ok;
         resp.headers.emplace_back(&"Content-Type", &"text/plain");
-        session->https_response(http_method_GET, resp, "example HTTPS/WSS server GET\n");
-        break;
-      }
-
-      case easy_hws_head: {
-        POSEIDON_LOG_ERROR(("example HTTPS/WSS server received HTTP HEAD: $1"), data);
-
-        HTTP_Response_Headers resp;
-        resp.status = http_status_ok;
-        resp.headers.emplace_back(&"Content-Type", &"text/plain");
-        session->https_response(http_method_HEAD, resp, "example HTTPS/WSS server HEAD\n");
+        session->https_response(req.method, resp, "example HTTPS/WSS server GET\n");
         break;
       }
 
