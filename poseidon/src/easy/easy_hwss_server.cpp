@@ -25,7 +25,7 @@ struct Event
 
 template<typename xSession>
 void
-do_complete_websocket_handshake(xSession& session, HTTP_Request_Headers& req);
+do_complete_websocket_handshake(xSession& session, HTTP_Request_Headers&& req);
 
 struct Event_Queue
   {
@@ -106,7 +106,7 @@ struct Easy_HWSS_Server_Fiber final : Abstract_Fiber
             if(event.http_status >= http_status_ok)
               session->https_shut_down(event.http_method, event.http_status);
             else if(event.wshs_req)
-              do_complete_websocket_handshake(*session, *(event.wshs_req));
+              do_complete_websocket_handshake(*session, move(*(event.wshs_req)));
             else {
               // Process a request.
               bool connection_close = event.http_close_after_content;
@@ -175,9 +175,9 @@ struct Easy_HWSS_Server_Session final : WSS_Server_Session
     template<typename xSession>
     friend
     void
-    do_complete_websocket_handshake(xSession& session, HTTP_Request_Headers& req)
+    do_complete_websocket_handshake(xSession& session, HTTP_Request_Headers&& req)
       {
-        static_cast<Easy_HWSS_Server_Session&>(session).do_wss_complete_handshake(req);
+        static_cast<Easy_HWSS_Server_Session&>(session).do_wss_complete_handshake(move(req));
       }
 
     virtual
@@ -191,7 +191,7 @@ struct Easy_HWSS_Server_Session final : WSS_Server_Session
         if(!this->m_pipelined && is_wshs) {
           // Send the response in the network thread to reduce pression on
           // the main thread.
-          this->do_wss_complete_handshake(req);
+          this->do_wss_complete_handshake(move(req));
           return;
         }
 
@@ -224,11 +224,14 @@ struct Easy_HWSS_Server_Session final : WSS_Server_Session
 
     virtual
     void
-    do_on_wss_accepted(cow_string&& caddr) override
+    do_on_wss_accepted(HTTP_Request_Headers&& req) override
       {
         Event event;
         event.type = easy_hws_open;
-        event.data.putn(caddr.data(), caddr.size());
+        event.data.putn(req.raw_host.data(), req.raw_host.size());
+        event.data.putn(req.raw_path.data(), req.raw_path.size());
+        event.data.putc('?');
+        event.data.putn(req.raw_query.data(), req.raw_query.size());
         this->do_push_event_common(move(event));
       }
 

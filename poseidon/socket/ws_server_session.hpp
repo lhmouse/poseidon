@@ -54,11 +54,11 @@ class WS_Server_Session
     do_on_http_upgraded_stream(linear_buffer& data, bool eof) override;
 
     // This callback is invoked by the network thread when a WebSocket connection
-    // has been accepted. The argument is the request URI of the client.
-    // The default implementation does nothing.
+    // has been accepted. The argument is the request headers of the client.
+    // The default implementation only writes a debug log entry.
     virtual
     void
-    do_on_ws_accepted(cow_string&& caddr);
+    do_on_ws_accepted(HTTP_Request_Headers&& req);
 
     // This callback is invoked by the network thread for each fragment of a data
     // message. `opcode` indicates the type of the message, which can be either
@@ -84,15 +84,15 @@ class WS_Server_Session
     // This callback is invoked by the network thread when an error occurs, or
     // after a CLOSE frame has been received. The connection will be closed after
     // this function returns.
-    // The default implementation does nothing.
+    // The default implementation only writes a debug log entry.
     virtual
     void
     do_on_ws_close(WS_Status status, chars_view reason);
 
-    // This function shall be called by `do_on_http_request_headers()` to
+    // This function shall be called by `do_on_http_request_finish()` to
     // establish a WebSocket connection.
     void
-    do_ws_complete_handshake(HTTP_Request_Headers& req);
+    do_ws_complete_handshake(HTTP_Request_Headers&& req);
 
     // Sends a raw frame (not a message). No error checking is performed. This
     // function is provided for convenience only, and maybe isn't very useful

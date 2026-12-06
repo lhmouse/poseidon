@@ -48,7 +48,7 @@ void
 WS_Server_Session::
 do_on_http_request_finish(HTTP_Request_Headers&& req, linear_buffer&& /*data*/)
   {
-    this->do_ws_complete_handshake(req);
+    this->do_ws_complete_handshake(move(req));
   }
 
 void
@@ -221,9 +221,12 @@ do_on_http_upgraded_stream(linear_buffer& data, bool eof)
 
 void
 WS_Server_Session::
-do_on_ws_accepted(cow_string&& caddr)
+do_on_ws_accepted(HTTP_Request_Headers&& req)
   {
-    POSEIDON_LOG_INFO(("Accepted WebSocket from `$1`: $2"), this->remote_address(), caddr);
+    POSEIDON_LOG_DEBUG((
+        "Accepted WebSocket from `$3`: $4?$5",
+        "[WebSocket server session `$1` (class `$2`)]"),
+        this, typeid(*this), this->remote_address(), req.raw_path, req.raw_query);
   }
 
 void
@@ -244,12 +247,15 @@ void
 WS_Server_Session::
 do_on_ws_close(WS_Status status, chars_view reason)
   {
-    POSEIDON_LOG_INFO(("Closed WebSocket from `$1`: $2: $3"), this->remote_address(), status, reason);
+    POSEIDON_LOG_DEBUG((
+        "Closed WebSocket from `$3`: $4: $5",
+        "[WebSocket server session `$1` (class `$2`)]"),
+        this, typeid(*this), this->remote_address(), status, reason);
   }
 
 void
 WS_Server_Session::
-do_ws_complete_handshake(HTTP_Request_Headers& req)
+do_ws_complete_handshake(HTTP_Request_Headers&& req)
   {
     if(req.is_proxy) {
       // Reject proxy requests.
@@ -275,8 +281,7 @@ do_ws_complete_handshake(HTTP_Request_Headers& req)
     if(this->m_parser.pmce_sender_window_bits() != 0)
       this->m_pmce_opt = new_sh<WebSocket_Deflator>(this->m_parser);
 
-    // Rebuild the URI.
-    this->do_on_ws_accepted(req.raw_host + req.raw_path + '?' + req.raw_query);
+    this->do_on_ws_accepted(move(req));
   }
 
 bool
