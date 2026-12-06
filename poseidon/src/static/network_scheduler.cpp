@@ -279,10 +279,6 @@ thread_loop()
         if(pev.events & EPOLLIN)
           socket->do_abstract_socket_on_readable();
 
-        // This needs to be called a second time for SSL sockets.
-        if(pev.events & EPOLLOUT)
-          socket->do_abstract_socket_on_writeable();
-
         // Similarly, `EPOLLHUP` delivers connection closure notification, so
         // it has to be called last.
         if(pev.events & EPOLLHUP) {
