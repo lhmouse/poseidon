@@ -15,6 +15,7 @@ class WSS_Client_Session
     public virtual HTTPS_Client_Session
   {
   private:
+    uniptr<HTTP_Request_Headers> m_handshake_req;
     WebSocket_Frame_Parser m_parser;
     shptr<WebSocket_Deflator> m_pmce_opt;
     linear_buffer m_msg;
@@ -52,10 +53,10 @@ class WSS_Client_Session
 
     // This callback is invoked by the network thread when a WebSocket connection
     // has been established.
-    // The default implementation does nothing.
+    // The default implementation only writes a debug log entry.
     virtual
     void
-    do_on_wss_connected();
+    do_on_wss_connected(HTTP_Request_Headers&& req);
 
     // This callback is invoked by the network thread for each fragment of a data
     // message. `opcode` indicates the type of the message, which can be either
@@ -81,7 +82,7 @@ class WSS_Client_Session
     // This callback is invoked by the network thread when an error occurs, or
     // after a CLOSE frame has been received. The connection will be closed after
     // this function returns.
-    // The default implementation does nothing.
+    // The default implementation only writes a debug log entry.
     virtual
     void
     do_on_wss_close(WS_Status status, chars_view reason);

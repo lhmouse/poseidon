@@ -113,16 +113,14 @@ struct Easy_WSS_Client_Session final : WSS_Client_Session
     Easy_WSS_Client::callback_type m_callback;
     wkptr<Session_Table> m_wtable;
     uint64_t m_serial;
-    cow_string m_path;
-    cow_string m_query;
 
     Easy_WSS_Client_Session(const Easy_WSS_Client::callback_type& callback,
           const shptr<Session_Table>& table, uint64_t serial,
           const cow_string& host, const cow_string& path, const cow_string& query)
       :
         SSL_Socket(host, network_scheduler), HTTPS_Client_Session(host),
-        WSS_Client_Session(path, query), m_callback(callback),
-        m_wtable(table), m_serial(serial), m_path(path), m_query(query)
+        WSS_Client_Session(path, query), m_callback(callback), m_wtable(table),
+        m_serial(serial)
       {
       }
 
@@ -160,20 +158,14 @@ struct Easy_WSS_Client_Session final : WSS_Client_Session
 
     virtual
     void
-    do_on_wss_connected() override
+    do_on_wss_connected(HTTP_Request_Headers&& req) override
       {
         Event event;
         event.type = easy_ws_open;
-
-        const cow_string& req_host = this->https_default_host();
-        cow_string req_path = ::asteria::exchange(this->m_path);
-        cow_string req_query = ::asteria::exchange(this->m_query);
-
-        event.data.putn(req_host.data(), req_host.size());
-        event.data.putn(req_path.data(), req_path.size());
+        event.data.putn(req.raw_host.data(), req.raw_host.size());
+        event.data.putn(req.raw_path.data(), req.raw_path.size());
         event.data.putc('?');
-        event.data.putn(req_query.data(), req_query.size());
-
+        event.data.putn(req.raw_query.data(), req.raw_query.size());
         this->do_push_event_common(move(event));
       }
 

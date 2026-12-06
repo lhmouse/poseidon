@@ -10,12 +10,13 @@ namespace poseidon {
 WSS_Client_Session::
 WSS_Client_Session(const cow_string& raw_path, const cow_string& raw_query)
   {
-    HTTP_Request_Headers req;
-    this->m_parser.create_handshake_request(req);
-    req.is_ssl = true;
-    req.raw_path = raw_path;
-    req.raw_query = raw_query;
-    this->https_request(req, "");
+    this->m_handshake_req = new_uni<HTTP_Request_Headers>();
+    this->m_parser.create_handshake_request(*(this->m_handshake_req));
+    this->m_handshake_req->is_ssl = true;
+    this->m_handshake_req->raw_host = this->https_default_host();
+    this->m_handshake_req->raw_path = raw_path;
+    this->m_handshake_req->raw_query = raw_query;
+    this->https_request(*(this->m_handshake_req), "");
   }
 
 WSS_Client_Session::
@@ -54,6 +55,12 @@ void
 WSS_Client_Session::
 do_on_https_response_finish(HTTP_Response_Headers&& resp, linear_buffer&& /*data*/)
   {
+    if(!this->m_handshake_req) {
+      // ???
+      this->do_call_on_wss_close_once(ws_status_unexpected_error, "no handshake sent?");
+      return;
+    }
+
     // Accept the handshake response.
     this->m_parser.accept_handshake_response(resp);
 
@@ -67,7 +74,8 @@ do_on_https_response_finish(HTTP_Response_Headers&& resp, linear_buffer&& /*data
     if(this->m_parser.pmce_sender_window_bits() != 0)
       this->m_pmce_opt = new_sh<WebSocket_Deflator>(this->m_parser);
 
-    this->do_on_wss_connected();
+    this->do_on_wss_connected(move(*(this->m_handshake_req)));
+    this->m_handshake_req.reset();
   }
 
 void
@@ -226,9 +234,12 @@ do_on_https_upgraded_stream(linear_buffer& data, bool eof)
 
 void
 WSS_Client_Session::
-do_on_wss_connected()
+do_on_wss_connected(HTTP_Request_Headers&& req)
   {
-    POSEIDON_LOG_INFO(("Connected WebSocket to `$1`"), this->remote_address());
+    POSEIDON_LOG_DEBUG((
+        "Connected WebSocket to `$3`: $4?$5",
+        "[WebSocket client session `$1` (class `$2`)]"),
+        this, typeid(*this), this->remote_address(), req.raw_path, req.raw_query);
   }
 
 void
@@ -249,7 +260,10 @@ void
 WSS_Client_Session::
 do_on_wss_close(WS_Status status, chars_view reason)
   {
-    POSEIDON_LOG_INFO(("Closed WebSocket to `$1`: $2: $3"), this->remote_address(), status, reason);
+    POSEIDON_LOG_DEBUG((
+        "Closed WebSocket to `$3`: $4: $5",
+        "[WebSocket client session `$1` (class `$2`)]"),
+        this, typeid(*this), this->remote_address(), status, reason);
   }
 
 bool
