@@ -3,6 +3,7 @@
 
 #include "utils.hpp"
 #include "../poseidon/base/uuid.hpp"
+#include <set>
 using namespace ::poseidon;
 
 int
@@ -56,4 +57,19 @@ main()
 
     POSEIDON_TEST_CHECK(t1.parse("00010002-0003-0004-0005-000600070008") == 36);
     POSEIDON_TEST_CHECK(UUID::hash()(t1) == (size_t) 0xE000C0014001000);
+
+    // Check version-4 UUIDs. The version shall be 4 and the variant shall be
+    // `10xx`. They shall be unique, and have valid textual forms.
+    ::std::set<UUID> v4_set;
+    for(size_t k = 0;  k != 1000;  ++k) {
+      UUID t4 = random_uuid_v4();
+      POSEIDON_TEST_CHECK((t4.as_array()[6] >> 4) == 4);
+      POSEIDON_TEST_CHECK((t4.as_array()[8] >> 6) == 2);
+      POSEIDON_TEST_CHECK(v4_set.emplace(t4).second);
+    }
+
+    UUID t4 = random_uuid_v4();
+    t4.print_partial(uuid_dstr);
+    ::fprintf(stderr, "t4 = %s\n", uuid_dstr);
+    POSEIDON_TEST_CHECK(t4.parse(uuid_dstr) == 36);
   }
