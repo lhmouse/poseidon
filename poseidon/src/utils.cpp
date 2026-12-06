@@ -211,14 +211,7 @@ hex_encode_16_partial(char* str, const void* data) noexcept
 void
 random_bytes(void* ptr, size_t size) noexcept
   {
-    auto ctx = ::OSSL_LIB_CTX_get0_global_default();
-    if(!ctx)
-      ASTERIA_TERMINATE((
-          "Could not get OpenSSL global context: $1",
-          "[`OSSL_LIB_CTX_get0_global_default()` failed]"),
-          ::ERR_reason_error_string(::ERR_get_error()));
-
-    if(::RAND_bytes_ex(ctx, static_cast<unsigned char*>(ptr), size, 64) != 1)
+    if(::RAND_bytes_ex(nullptr, static_cast<unsigned char*>(ptr), size, 64) != 1)
       ASTERIA_TERMINATE((
           "Could not generate random bytes: $1",
           "[`RAND_bytes_ex()` failed]"),
@@ -229,10 +222,10 @@ UUID
 random_uuid_v4() noexcept
   {
     ::std::array<uint8_t, 16> bytes;
-    if(::RAND_bytes(bytes.data(), bytes.size()) != 1)
+    if(::RAND_bytes_ex(nullptr, bytes.data(), bytes.size(), 64) != 1)
       ASTERIA_TERMINATE((
           "Could not generate random bytes: $1",
-          "[`RAND_bytes()` failed]"),
+          "[`RAND_bytes_ex()` failed]"),
           ::ERR_reason_error_string(::ERR_get_error()));
 
     // Set the version to 4.
@@ -251,10 +244,10 @@ UUID
 random_uuid_v7() noexcept
   {
     ::std::array<uint8_t, 16> bytes;
-    if(::RAND_bytes(bytes.data(), bytes.size()) != 1)
+    if(::RAND_bytes_ex(nullptr, bytes.data(), bytes.size(), 64) != 1)
       ASTERIA_TERMINATE((
           "Could not generate random bytes: $1",
-          "[`RAND_bytes()` failed]"),
+          "[`RAND_bytes_ex()` failed]"),
           ::ERR_reason_error_string(::ERR_get_error()));
 
     // Get the number of milliseconds since 1970-01-01T00:00:00Z.
