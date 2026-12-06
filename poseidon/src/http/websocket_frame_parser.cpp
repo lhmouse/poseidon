@@ -239,7 +239,7 @@ accept_handshake_request(HTTP_Response_Headers& resp, const HTTP_Request_Headers
     if(req.method == http_method_OPTIONS) {
       // Response with allowed methods and all CORS headers in RFC 6455.
       resp.status = http_status_no_content;
-      resp.headers.reserve(8);
+      resp.headers.clear();
       resp.headers.emplace_back(&"Allow", &"GET");
       resp.headers.emplace_back(&"Date", system_clock::now());
       resp.headers.emplace_back(&"Access-Control-Allow-Origin", &"*");
@@ -249,7 +249,8 @@ accept_handshake_request(HTTP_Response_Headers& resp, const HTTP_Request_Headers
                                  "Sec-WebSocket-Extensions, Sec-WebSocket-Protocol");
       return;
     }
-    else if(req.method != http_method_GET) {
+
+    if(req.method != http_method_GET) {
       // The method MUST be GET.
       // Reference: https://datatracker.ietf.org/doc/html/rfc6455#section-4.2.1
       resp.status = http_status_method_not_allowed;
