@@ -180,7 +180,8 @@ main()
       POSEIDON_TEST_CHECK(cli.pmce_sender_window_bits() == 0);
     }
 
-    // A repeated extension header is not acceptable, either.
+    // The same extension must not be accepted more than once, even if it is
+    // split between multiple header fields.
     {
       WebSocket_Frame_Parser cli, srv;
       cli.create_handshake_request(req);
@@ -244,6 +245,58 @@ main()
       POSEIDON_TEST_CHECK(get_extension(resp.headers) == c.extension);
       POSEIDON_TEST_CHECK(srv.pmce_sender_window_bits() == c.sender_bits);
       POSEIDON_TEST_CHECK(srv.pmce_receiver_window_bits() == c.receiver_bits);
+    }
+
+    // The extension header may appear multiple times, which is logically a
+    // single field containing all offers.
+    // Reference: https://errata.rfc-editor.org/eid3433/
+    {
+      WebSocket_Frame_Parser cli, srv;
+      cli.create_handshake_request(req);
+      POSEIDON_TEST_CHECK(set_header(req.headers, "Sec-WebSocket-Extensions",
+          "permessage-deflate; server_max_window_bits=10"));
+      req.headers.emplace_back(&"Sec-WebSocket-Extensions",
+                               &"permessage-deflate; server_max_window_bits=12");
+      srv.accept_handshake_request(resp, req);
+      POSEIDON_TEST_CHECK(srv.is_server_mode());
+      POSEIDON_TEST_CHECK(get_extension(resp.headers) ==
+          "permessage-deflate; server_max_window_bits=10");
+      POSEIDON_TEST_CHECK(srv.pmce_sender_window_bits() == 10);
+
+      cli.accept_handshake_response(resp);
+      POSEIDON_TEST_CHECK(!cli.error());
+      POSEIDON_TEST_CHECK(cli.is_client_mode());
+      POSEIDON_TEST_CHECK(cli.pmce_receiver_window_bits() == 10);
+    }
+
+    // An acceptable offer can be in any of the header fields.
+    {
+      WebSocket_Frame_Parser cli, srv;
+      cli.create_handshake_request(req);
+      POSEIDON_TEST_CHECK(set_header(req.headers, "Sec-WebSocket-Extensions",
+          "permessage-deflate; unknown"));
+      req.headers.emplace_back(&"Sec-WebSocket-Extensions",
+                               &"permessage-deflate; server_max_window_bits=12");
+      srv.accept_handshake_request(resp, req);
+      POSEIDON_TEST_CHECK(srv.is_server_mode());
+      POSEIDON_TEST_CHECK(get_extension(resp.headers) ==
+          "permessage-deflate; server_max_window_bits=12");
+      POSEIDON_TEST_CHECK(srv.pmce_sender_window_bits() == 12);
+    }
+
+    // An accepted offer shall not be overridden by later header fields.
+    {
+      WebSocket_Frame_Parser cli, srv;
+      cli.create_handshake_request(req);
+      POSEIDON_TEST_CHECK(set_header(req.headers, "Sec-WebSocket-Extensions",
+          "permessage-deflate; server_max_window_bits=10"));
+      req.headers.emplace_back(&"Sec-WebSocket-Extensions",
+                               &"permessage-deflate; unknown");
+      srv.accept_handshake_request(resp, req);
+      POSEIDON_TEST_CHECK(srv.is_server_mode());
+      POSEIDON_TEST_CHECK(get_extension(resp.headers) ==
+          "permessage-deflate; server_max_window_bits=10");
+      POSEIDON_TEST_CHECK(srv.pmce_sender_window_bits() == 10);
     }
 
     // Valid responses from servers.

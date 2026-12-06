@@ -58,6 +58,9 @@ struct PerMessage_Deflate
     bool
     use_hparser(HTTP_Header_Parser& hparser, int req_compression_level, bool is_from_client)
       {
+        if(this->compression_level != 0)
+          return false;
+
         // Clear existent parameters. In case of errors, we return immediately.
         // PMCE is accepted only if all parameters are valid and accepted.
         // https://datatracker.ietf.org/doc/html/rfc7692
@@ -264,7 +267,6 @@ accept_handshake_request(HTTP_Response_Headers& resp, const HTTP_Request_Headers
     bool websocket_version = false;
     Sec_WebSocket sec_ws;
     PerMessage_Deflate pmce;
-    uint32_t extension_count = 0;
 
     HTTP_Header_Parser hparser;
     for(const auto& hr : req.headers)
@@ -302,20 +304,16 @@ accept_handshake_request(HTTP_Response_Headers& resp, const HTTP_Request_Headers
       }
       else if(hr.first == "Sec-WebSocket-Extensions") {
         // Sec-WebSocket-Extensions: permessage-deflate; client_max_window_bits
-        // At most one extension is allowed in a response; only accept the first
-        // extension that is acceptable, and ignore others.
+        // The header field may appear multiple times, which is logically the
+        // same as a single field containing all elements. Accept the first
+        // acceptable offer, and ignore all others.
+        // Reference: https://errata.rfc-editor.org/eid3433/
         hparser.reload(hr.second.as_string());
         while(hparser.next_element())
           if(hparser.current_name() == "permessage-deflate") {
-            if(!pmce.use_hparser(hparser, this->m_default_compression_level, true))
-              continue;
-            else if(++ extension_count != 1)
-              return;
-            else
-              break;
+            // This function sets `compression_level` if the offer is acceptable.
+            pmce.use_hparser(hparser, this->m_default_compression_level, true);
           }
-          else
-            continue;  // unknown extension; ignore.
 
         if(hparser.error())
           return;
@@ -413,7 +411,6 @@ accept_handshake_response(const HTTP_Response_Headers& resp)
     bool upgrade_websocket = false;
     char sec_ws_accept_resp[29] = "";
     PerMessage_Deflate pmce;
-    uint32_t extension_count = 0;
 
     HTTP_Header_Parser hparser;
     for(const auto& hr : resp.headers)
@@ -446,17 +443,17 @@ accept_handshake_response(const HTTP_Response_Headers& resp)
       }
       else if(hr.first == "Sec-WebSocket-Extensions") {
         // Sec-WebSocket-Extensions: permessage-deflate; client_max_window_bits
-        // At most one extension is allowed in a response; if the extension is
-        // not what we have requested, fail the handshake.
+        // The header field may appear multiple times, which is logically the
+        // same as a single field containing all elements. As we have requested
+        // only PMCE, anything else would not have been offered by us, and PMCE
+        // must not be accepted more than once.
+        // Reference: https://errata.rfc-editor.org/eid3433/
         hparser.reload(hr.second.as_string());
         while(hparser.next_element())
           if(hparser.current_name() == "permessage-deflate") {
+            // If the extension is not parseable, then the connection shall fail.
             if(!pmce.use_hparser(hparser, this->m_default_compression_level, false))
               return;
-            else if(++ extension_count != 1)
-              return;
-            else
-              continue;
           }
           else
             return;  // unknown extension; fail.
