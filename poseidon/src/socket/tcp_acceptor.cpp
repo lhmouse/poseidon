@@ -97,7 +97,7 @@ do_abstract_socket_on_readable()
         if(ASTERIA_UNEXPECT(!client))
           continue;
 
-        POSEIDON_LOG_INFO((
+        POSEIDON_LOG_DEBUG((
             "TCP socket accepted new connection from `$3`",
             "[TCP client socket `$4` (class `$5`)]",
             "[TCP acceptor `$1` (class `$2`)]"),
