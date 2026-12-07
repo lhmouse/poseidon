@@ -21,21 +21,87 @@ main()
     POSEIDON_CHECK(1 + 1);
     POSEIDON_CHECK(true);
 
-    auto leading_delimiter = explode(&",a");
-    POSEIDON_TEST_CHECK(leading_delimiter.size() == 2);
-    POSEIDON_TEST_CHECK(leading_delimiter[0].empty());
-    POSEIDON_TEST_CHECK(leading_delimiter[1] == "a");
+    // `explode()` splits a string into tokens. Whitespace (spaces and tabs)
+    // around each token is removed. A non-whitespace delimiter separates
+    // tokens, while runs of a whitespace delimiter collapse into one. The last
+    // token is dropped if it is empty; `limit` bounds the number of tokens, the
+    // remainder of the string being returned as the last token.
+    auto expect_explode = [](::std::initializer_list<const char*> exp,
+                             const cow_string& text, char delim = ',', size_t limit = SIZE_MAX) -> bool
+      {
+        auto segments = explode(text, delim, limit);
+        if(segments.size() != exp.size())
+          return false;
 
-    auto whitespace_before_delimiter = explode(&" \t,a");
-    POSEIDON_TEST_CHECK(whitespace_before_delimiter.size() == 2);
-    POSEIDON_TEST_CHECK(whitespace_before_delimiter[0].empty());
-    POSEIDON_TEST_CHECK(whitespace_before_delimiter[1] == "a");
+        size_t k = 0;
+        for(const char* token : exp)
+          if(segments[k ++] != token)
+            return false;
 
-    auto consecutive_delimiters = explode(&"a,,b");
-    POSEIDON_TEST_CHECK(consecutive_delimiters.size() == 3);
-    POSEIDON_TEST_CHECK(consecutive_delimiters[0] == "a");
-    POSEIDON_TEST_CHECK(consecutive_delimiters[1].empty());
-    POSEIDON_TEST_CHECK(consecutive_delimiters[2] == "b");
+        return true;
+      };
+
+    // Empty and blank strings produce no tokens.
+    POSEIDON_TEST_CHECK(expect_explode({ }, &""));
+    POSEIDON_TEST_CHECK(expect_explode({ }, &" "));
+    POSEIDON_TEST_CHECK(expect_explode({ }, &" \t "));
+
+    // A non-whitespace delimiter splits the string.
+    POSEIDON_TEST_CHECK(expect_explode({ "a" }, &"a"));
+    POSEIDON_TEST_CHECK(expect_explode({ "a", "b" }, &"a,b"));
+    POSEIDON_TEST_CHECK(expect_explode({ "a", "b", "c" }, &"a,b,c"));
+
+    // Whitespace around each token is removed.
+    POSEIDON_TEST_CHECK(expect_explode({ "a" }, &"a  "));
+    POSEIDON_TEST_CHECK(expect_explode({ "a" }, &"  a"));
+    POSEIDON_TEST_CHECK(expect_explode({ "a" }, &"  a  "));
+    POSEIDON_TEST_CHECK(expect_explode({ "a", "b" }, &"a  ,  b"));
+    POSEIDON_TEST_CHECK(expect_explode({ "a", "b" }, &"  a  ,  b  "));
+
+    // Empty tokens between delimiters are preserved.
+    POSEIDON_TEST_CHECK(expect_explode({ "", "a" }, &",a"));
+    POSEIDON_TEST_CHECK(expect_explode({ "", "a" }, &" \t,a"));
+    POSEIDON_TEST_CHECK(expect_explode({ "a", "", "b" }, &"a,,b"));
+    POSEIDON_TEST_CHECK(expect_explode({ "a", "", "b" }, &"a, ,b"));
+    POSEIDON_TEST_CHECK(expect_explode({ "", "" }, &",,"));
+    POSEIDON_TEST_CHECK(expect_explode({ "" }, &","));
+
+    // The last token is dropped if it is empty.
+    POSEIDON_TEST_CHECK(expect_explode({ "a" }, &"a,"));
+    POSEIDON_TEST_CHECK(expect_explode({ "a" }, &"a, "));
+    POSEIDON_TEST_CHECK(expect_explode({ "a" }, &"a,  "));
+    POSEIDON_TEST_CHECK(expect_explode({ "a", "" }, &"a,,"));
+    POSEIDON_TEST_CHECK(expect_explode({ "a", "b" }, &"a,b,"));
+
+    // `limit` bounds the number of tokens.
+    POSEIDON_TEST_CHECK(expect_explode({ "a,b" }, &"a,b", ',', 1));
+    POSEIDON_TEST_CHECK(expect_explode({ "," }, &",", ',', 1));
+    POSEIDON_TEST_CHECK(expect_explode({ }, &"", ',', 1));
+    POSEIDON_TEST_CHECK(expect_explode({ }, &"", ',', 2));
+    POSEIDON_TEST_CHECK(expect_explode({ }, &" ", ',', 1));
+    POSEIDON_TEST_CHECK(expect_explode({ "a" }, &"a,", ',', 2));
+    POSEIDON_TEST_CHECK(expect_explode({ "a" }, &"a  ", ',', 2));
+    POSEIDON_TEST_CHECK(expect_explode({ "a", "b,c" }, &"a,b,c", ',', 2));
+    POSEIDON_TEST_CHECK(expect_explode({ "a", "b," }, &"a,b,", ',', 2));
+    POSEIDON_TEST_CHECK(expect_explode({ "a", "b" }, &"a,b,", ',', 3));
+    POSEIDON_TEST_CHECK(expect_explode({ "a", "b" }, &"a,b  ", ',', 2));
+
+    // Runs of a whitespace delimiter collapse into one.
+    POSEIDON_TEST_CHECK(expect_explode({ "a", "b" }, &"a b", ' '));
+    POSEIDON_TEST_CHECK(expect_explode({ "a", "b" }, &"a  b", ' '));
+    POSEIDON_TEST_CHECK(expect_explode({ "a", "b" }, &"a b ", ' '));
+    POSEIDON_TEST_CHECK(expect_explode({ "a", "b" }, &"  a  b  ", ' '));
+    POSEIDON_TEST_CHECK(expect_explode({ "a" }, &"a  ", ' '));
+    POSEIDON_TEST_CHECK(expect_explode({ "a" }, &"a ", ' '));
+    POSEIDON_TEST_CHECK(expect_explode({ "a" }, &"  a", ' '));
+    POSEIDON_TEST_CHECK(expect_explode({ }, &"  ", ' '));
+    POSEIDON_TEST_CHECK(expect_explode({ "a", "b" }, &"a\t\tb", '\t'));
+    POSEIDON_TEST_CHECK(expect_explode({ "a" }, &"a\t\t", '\t'));
+
+    // Only spaces and tabs are whitespace; CR and LF are ordinary data.
+    POSEIDON_TEST_CHECK(expect_explode({ "a", "b\r\n" }, &"a,b\r\n"));
+    POSEIDON_TEST_CHECK(expect_explode({ "a", "b \r\n" }, &"a,b \r\n"));
+    POSEIDON_TEST_CHECK(expect_explode({ "a", "b\r\n" }, &"a,b\r\n", ',', 2));
 
     try {
       POSEIDON_CHECK(0+0);

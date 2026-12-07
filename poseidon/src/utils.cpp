@@ -45,35 +45,25 @@ explode(cow_vector<cow_string>& segments, const cow_string& text, char delim, si
     if(limit == 0)
       return;
 
-    auto current_segment = text.begin();
-    for(;;) {
-      auto end_of_segment = text.end();
-      if(segments.size() + 1 < limit)
-        end_of_segment = ::std::find(current_segment, text.end(), delim);
-
-      // Remove leading and trailing whitespace.
-      auto bpos = current_segment;
-      auto epos = end_of_segment;
-      for(;;)
-        if(bpos == end_of_segment)
-          break;
-        else if((bpos[0] == ' ') || (bpos[0] == '\t'))
-          bpos += 1;
-        else {
-          while((epos[-1] == ' ') || (epos[-1] == '\t'))
-            epos -= 1;
-
-          ASTERIA_ASSERT(bpos <= epos);
-          break;
+    size_t seg_pos = 0;
+    while(seg_pos < text.size())
+      if(is_any_of(text[seg_pos], { ' ', '\t' }))
+        seg_pos ++;
+      else {
+        // Find the next delimiter.
+        size_t seg_len = 0;
+        bool check_delim = segments.size() + 1 < limit;
+        size_t delim_pos = seg_pos;
+        while((delim_pos < text.size()) && !(check_delim && (text[delim_pos] == delim))) {
+          if(is_none_of(text[delim_pos], { ' ', '\t' }))
+            seg_len = delim_pos + 1 - seg_pos;
+          delim_pos ++;
         }
 
-      segments.emplace_back(bpos, epos);
-
-      if(end_of_segment == text.end())
-        break;
-
-      current_segment = end_of_segment + 1;
-    }
+        // Append a segment, and move `seg_pos` past the next delimiter.
+        segments.emplace_back(text.data() + seg_pos, seg_len);
+        seg_pos = delim_pos + 1;
+      }
   }
 
 cow_vector<cow_string>
