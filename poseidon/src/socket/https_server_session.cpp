@@ -91,8 +91,8 @@ HTTPS_Server_Session::
 do_on_https_request_headers(HTTP_Request_Headers& req)
   {
     POSEIDON_LOG_DEBUG((
-        "HTTPS server received request: $3 $4",
-        "[HTTPS server session `$1` (class `$2`)]"),
+        "HTTP server received request: $3 $4",
+        "[HTTP server session `$1` (class `$2`)]"),
         this, typeid(*this), req.method, req.raw_path);
   }
 
@@ -106,7 +106,7 @@ do_on_https_request_content_stream(linear_buffer& data)
     if(data.size() > this->m_req_parser.max_content_length())
       POSEIDON_THROW((
           "HTTP request content too large: `$3` > `$4`",
-          "[HTTPS server session `$1` (class `$2`)]"),
+          "[HTTP server session `$1` (class `$2`)]"),
           this, typeid(*this), data.size(), this->m_req_parser.max_content_length());
   }
 
@@ -117,7 +117,7 @@ do_on_https_upgraded_stream(linear_buffer& data, bool eof)
   {
     POSEIDON_THROW((
         "`do_on_https_upgraded_stream()` not implemented: data.size `$3`, eof `$4`",
-        "[HTTPS server session `$1` (class `$2`)]"),
+        "[HTTP server session `$1` (class `$2`)]"),
         this, typeid(*this), data.size(), eof);
   }
 
@@ -127,8 +127,8 @@ https_response(HTTP_Method method, HTTP_Response_Headers& resp, chars_view data)
   {
     if(this->m_upgrade_ack.load())
       POSEIDON_THROW((
-          "HTTPS connection switched to another protocol",
-          "[HTTPS server session `$1` (class `$2`)]"),
+          "HTTP connection switched to another protocol",
+          "[HTTP server session `$1` (class `$2`)]"),
           this, typeid(*this));
 
     HTTP_Header_Parser hparser;
@@ -189,8 +189,8 @@ https_chunked_response_start(HTTP_Method method, HTTP_Response_Headers& resp)
   {
     if(this->m_upgrade_ack.load())
       POSEIDON_THROW((
-          "HTTPS connection switched to another protocol",
-          "[HTTPS server session `$1` (class `$2`)]"),
+          "HTTP connection switched to another protocol",
+          "[HTTP server session `$1` (class `$2`)]"),
           this, typeid(*this));
 
     if(((method == http_method_CONNECT) && (resp.status >= 200) && (resp.status <= 299))
@@ -200,7 +200,7 @@ https_chunked_response_start(HTTP_Method method, HTTP_Response_Headers& resp)
         || (method == http_method_HEAD))
       POSEIDON_THROW((
           "Message body not allowed for this response; call `https_response()` instead",
-          "[HTTPS server session `$1` (class `$2`)]"),
+          "[HTTP server session `$1` (class `$2`)]"),
           this, typeid(*this));
 
     // Erase `Transfer-Encoding:` and `Content-Length:` headers, if any. Sending
@@ -226,8 +226,8 @@ https_chunked_response_send(chars_view data)
   {
     if(this->m_upgrade_ack.load())
       POSEIDON_THROW((
-          "HTTPS connection switched to another protocol",
-          "[HTTPS server session `$1` (class `$2`)]"),
+          "HTTP connection switched to another protocol",
+          "[HTTP server session `$1` (class `$2`)]"),
           this, typeid(*this));
 
     // Ignore empty chunks, which would mark the end of the content.
@@ -309,7 +309,7 @@ https_shut_down(HTTP_Method method, HTTP_Status status) noexcept
     catch(exception& stdex) {
       POSEIDON_LOG_ERROR((
           "Failed to send default page: $3",
-          "[HTTPS server session `$1` (class `$2`)]"),
+          "[HTTP server session `$1` (class `$2`)]"),
           this, typeid(*this), stdex);
     }
 

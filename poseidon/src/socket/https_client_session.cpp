@@ -101,7 +101,7 @@ do_on_ssl_stream(linear_buffer& data, bool eof)
       }
 
       this->m_resp_parser.next_message();
-      POSEIDON_LOG_TRACE(("HTTPS parser done: data.size = $1, eof = $2"), data.size(), eof);
+      POSEIDON_LOG_TRACE(("HTTP parser done: data.size = $1, eof = $2"), data.size(), eof);
     }
   }
 
@@ -110,8 +110,8 @@ HTTPS_Client_Session::
 do_on_https_response_headers(HTTP_Method method, HTTP_Response_Headers& resp)
   {
     POSEIDON_LOG_DEBUG((
-        "HTTPS client received response for method $3: $4 $5",
-        "[HTTPS client session `$1` (class `$2`)]"),
+        "HTTP client received response for method $3: $4 $5",
+        "[HTTP client session `$1` (class `$2`)]"),
         this, typeid(*this), method, resp.status, resp.reason);
   }
 
@@ -124,8 +124,8 @@ do_on_https_response_content_stream(linear_buffer& data)
     // 3rd-party servers.
     if(data.size() > this->m_resp_parser.max_content_length())
       POSEIDON_THROW((
-          "HTTPS response content too large: `$3` > `$4`",
-          "[HTTPS client session `$1` (class `$2`)]"),
+          "HTTP response content too large: `$3` > `$4`",
+          "[HTTP client session `$1` (class `$2`)]"),
           this, typeid(*this), data.size(), this->m_resp_parser.max_content_length());
   }
 
@@ -136,7 +136,7 @@ do_on_https_upgraded_stream(linear_buffer& data, bool eof)
   {
     POSEIDON_THROW((
         "`do_on_https_upgraded_stream()` not implemented: data.size `$3`, eof `$4`",
-        "[HTTPS client session `$1` (class `$2`)]"),
+        "[HTTP client session `$1` (class `$2`)]"),
         this, typeid(*this), data.size(), eof);
   }
 
@@ -146,8 +146,8 @@ https_request(HTTP_Request_Headers& req, chars_view data)
   {
     if(this->m_upgrade_ack.load())
       POSEIDON_THROW((
-          "HTTPS connection switched to another protocol",
-          "[HTTPS client session `$1` (class `$2`)]"),
+          "HTTP connection switched to another protocol",
+          "[HTTP client session `$1` (class `$2`)]"),
           this, typeid(*this));
 
     bool has_host = false;
@@ -193,8 +193,8 @@ https_chunked_request_start(HTTP_Request_Headers& req)
   {
     if(this->m_upgrade_ack.load())
       POSEIDON_THROW((
-          "HTTPS connection switched to another protocol",
-          "[HTTPS client session `$1` (class `$2`)]"),
+          "HTTP connection switched to another protocol",
+          "[HTTP client session `$1` (class `$2`)]"),
           this, typeid(*this));
 
     bool has_host = false;
@@ -232,8 +232,8 @@ https_chunked_request_send(chars_view data)
   {
     if(this->m_upgrade_ack.load())
       POSEIDON_THROW((
-          "HTTPS connection switched to another protocol",
-          "[HTTPS client session `$1` (class `$2`)]"),
+          "HTTP connection switched to another protocol",
+          "[HTTP client session `$1` (class `$2`)]"),
           this, typeid(*this));
 
     // Ignore empty chunks, which would mark the end of the content.
@@ -259,8 +259,8 @@ https_chunked_request_finish(HTTP_Request_Headers& req)
   {
     if(this->m_upgrade_ack.load())
       POSEIDON_THROW((
-          "HTTPS connection switched to another protocol",
-          "[HTTPS client session `$1` (class `$2`)]"),
+          "HTTP connection switched to another protocol",
+          "[HTTP client session `$1` (class `$2`)]"),
           this, typeid(*this));
 
     (void) req;
