@@ -123,19 +123,8 @@ encode_and_append_query(chars_view key, chars_view value)
 
 void
 HTTP_Request_Headers::
-encode(tinyfmt& fmt) const
+encode_uri(tinyfmt& fmt) const
   {
-    // Write the request line. If `method` is an empty string, `GET` is assumed.
-    // This function does not validate whether these fields contain valid values.
-    if(this->method == http_method_null)
-      fmt << "GET ";
-    else {
-      char temp[16];
-      size_t len = this->method.print_partial(temp);
-      temp[len] = ' ';
-      fmt.putn(temp, len + 1);
-    }
-
     if(this->is_proxy && (this->method != http_method_CONNECT)) {
       // The URI shall be absolute.
       if(this->is_ssl)
@@ -172,7 +161,24 @@ encode(tinyfmt& fmt) const
 
     if((this->method != http_method_CONNECT) && (this->raw_query != ""))
       fmt << '?' << this->raw_query;
+  }
 
+void
+HTTP_Request_Headers::
+encode(tinyfmt& fmt) const
+  {
+    // Write the request line. If `method` is not specified, `GET` is assumed.
+    // This function does not validate whether these fields contain valid values.
+    if(this->method == http_method_null)
+      fmt << "GET ";
+    else {
+      char temp[16];
+      size_t len = this->method.print_partial(temp);
+      temp[len] = ' ';
+      fmt.putn(temp, len + 1);
+    }
+
+    this->encode_uri(fmt);
     fmt << " HTTP/1.1";
 
     // Write request headers. Empty headers are ignored.

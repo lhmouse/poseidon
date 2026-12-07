@@ -72,6 +72,10 @@ struct HTTP_Request_Headers
     void
     encode_and_append_query(chars_view key, chars_view value);
 
+    // Encodes the request URI in wire format.
+    void
+    encode_uri(tinyfmt& fmt) const;
+
     // Encodes headers in wire format. Lines are separated by CR LF pairs. The
     // output will be suitable for sending through a stream socket.
     void

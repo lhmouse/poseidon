@@ -159,12 +159,13 @@ struct Easy_WS_Client_Session final : WS_Client_Session
     void
     do_on_ws_connected(HTTP_Request_Headers&& req) override
       {
+        tinyfmt_ln fmt;
+        req.is_proxy = true;  // ensure absolute form
+        req.encode_uri(fmt);
+
         Event event;
         event.type = easy_ws_open;
-        event.data.putn(req.raw_host.data(), req.raw_host.size());
-        event.data.putn(req.raw_path.data(), req.raw_path.size());
-        event.data.putc('?');
-        event.data.putn(req.raw_query.data(), req.raw_query.size());
+        event.data = fmt.extract_buffer();
         this->do_push_event_common(move(event));
       }
 
