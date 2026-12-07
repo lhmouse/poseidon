@@ -98,15 +98,15 @@ struct Easy_HTTPS_Server_Fiber final : Abstract_Fiber
           table.reset();
 
           try {
-            if(event.status >= http_status_ok)
+            if(event.status >= http_status_ok) {
               session->https_shut_down(event.req.method, event.status);
+            }
             else if(event.status != http_status_null) {
               HTTP_Response_Headers resp;
               resp.status = event.status;
               session->https_response(event.req.method, resp, "");
             }
             else {
-              // Process a request.
               bool connection_close = event.req.close_after_content;
               this->m_callback(session, *this, event.type, move(event.req), move(event.data));
               if(connection_close)

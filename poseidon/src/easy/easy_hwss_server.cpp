@@ -102,17 +102,18 @@ struct Easy_HWSS_Server_Fiber final : Abstract_Fiber
           table.reset();
 
           try {
-            if(event.http_status >= http_status_ok)
+            if(event.http_status >= http_status_ok) {
               session->https_shut_down(event.http_req.method, event.http_status);
-            else if(event.http_status == http_status_switching_protocols)
+            }
+            else if(event.http_status == http_status_switching_protocols) {
               do_complete_websocket_handshake(*session, move(event.http_req));
+            }
             else if(event.http_status != http_status_null) {
               HTTP_Response_Headers resp;
               resp.status = event.http_status;
               session->https_response(event.http_req.method, resp, "");
             }
             else {
-              // Process a request.
               bool connection_close = event.http_req.close_after_content;
               this->m_callback(session, *this, event.type, move(event.http_req), move(event.data));
               if(connection_close)
