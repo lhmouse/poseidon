@@ -15,7 +15,7 @@ namespace {
 
 struct Event
   {
-    Easy_Stream_Event type;
+    Easy_TCP_Server::Event_Type type;
     int code = 0;
     linear_buffer data;
   };
@@ -84,7 +84,7 @@ struct Easy_TCP_Server_Fiber final : Abstract_Fiber
           auto stream = session_iter->second.stream;
           auto event = move(session_iter->second.events.front());
 
-          if(ASTERIA_UNEXPECT(event.type != easy_stream_close))
+          if(ASTERIA_UNEXPECT(event.type != Easy_TCP_Server::event_close))
             session_iter->second.events.pop_front();
           else
             table->session_map.erase(session_iter);
@@ -98,11 +98,11 @@ struct Easy_TCP_Server_Fiber final : Abstract_Fiber
           table.reset();
 
           try {
-            // `easy_stream_data` is really special. We append new data to
-            // `stream` which is passed to the callback instead of `event.data`.
-            // `stream` may be consumed partially by user code, and shall be
-            // preserved across callbacks.
-            if(event.type == easy_stream_data)
+            // `event_stream` is really special. We append new data to `stream`
+            // which is passed to the callback instead of `event.data`. `stream`
+            // may be consumed partially by user code, and shall be preserved
+            // across callbacks.
+            if(event.type == Easy_TCP_Server::event_stream)
               this->m_callback(socket, *this, event.type,
                      splice_buffers(*stream, move(event.data)), event.code);
             else
@@ -170,7 +170,7 @@ struct Easy_TCP_Server_Socket final : TCP_Socket
     do_on_tcp_connected() override
       {
         Event event;
-        event.type = easy_stream_open;
+        event.type = Easy_TCP_Server::event_open;
         this->do_push_event_common(move(event));
       }
 
@@ -179,7 +179,7 @@ struct Easy_TCP_Server_Socket final : TCP_Socket
     do_on_tcp_stream(linear_buffer& data, bool eof) override
       {
         Event event;
-        event.type = easy_stream_data;
+        event.type = Easy_TCP_Server::event_stream;
         event.data.swap(data);
         event.code = eof;
         this->do_push_event_common(move(event));
@@ -194,7 +194,7 @@ struct Easy_TCP_Server_Socket final : TCP_Socket
         const char* err_str = ::strerror_r(err_code, sbuf, sizeof(sbuf));
 
         Event event;
-        event.type = easy_stream_close;
+        event.type = Easy_TCP_Server::event_close;
         event.data.puts(err_str);
         event.code = err_code;
         this->do_push_event_common(move(event));

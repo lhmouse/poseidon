@@ -16,7 +16,7 @@ namespace {
 
 struct Event
   {
-    Easy_HTTP_Event type;
+    Easy_HTTP_Client::Event_Type type;
     HTTP_Response_Headers resp;
     linear_buffer data;
   };
@@ -83,7 +83,7 @@ struct Easy_HTTP_Client_Fiber final : Abstract_Fiber
           auto session = session_iter->second.session;
           auto event = move(session_iter->second.events.front());
 
-          if(ASTERIA_UNEXPECT(event.type != easy_http_close))
+          if(ASTERIA_UNEXPECT(event.type != Easy_HTTP_Client::event_close))
             session_iter->second.events.pop_front();
           else
             table->session_map.erase(session_iter);
@@ -162,7 +162,7 @@ struct Easy_HTTP_Client_Session final : HTTP_Client_Session
     do_on_tcp_connected() override
       {
         Event event;
-        event.type = easy_http_open;
+        event.type = Easy_HTTP_Client::event_open;
         this->do_push_event_common(move(event));
       }
 
@@ -171,7 +171,7 @@ struct Easy_HTTP_Client_Session final : HTTP_Client_Session
     do_on_http_response_finish(HTTP_Response_Headers&& resp, linear_buffer&& data) override
       {
         Event event;
-        event.type = easy_http_message;
+        event.type = Easy_HTTP_Client::event_response;
         event.resp = move(resp);
         event.data = move(data);
         this->do_push_event_common(move(event));
@@ -186,7 +186,7 @@ struct Easy_HTTP_Client_Session final : HTTP_Client_Session
         const char* err_str = ::strerror_r(err_code, sbuf, sizeof(sbuf));
 
         Event event;
-        event.type = easy_http_close;
+        event.type = Easy_HTTP_Client::event_close;
         event.data.puts(err_str);
         this->do_push_event_common(move(event));
       }

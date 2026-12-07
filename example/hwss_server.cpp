@@ -11,35 +11,35 @@ Easy_HWSS_Server my_server;
 
 void
 my_server_callback(const shptr<WSS_Server_Session>& session, Abstract_Fiber& fiber,
-      Easy_HWS_Event event, HTTP_Request_Headers&& req, linear_buffer&& data)
+      Easy_HWSS_Server::Event_Type event, HTTP_Request_Headers&& req, linear_buffer&& data)
   {
     (void) fiber;
 
     switch(event) {
-      case easy_hws_open:
+      case Easy_HWSS_Server::event_open:
         POSEIDON_LOG_ERROR(("example HTTPS/WSS server accepted connection from `$1`: $2?$3"),
                            session->remote_address(), req.raw_path, req.raw_query);
         break;
 
-      case easy_hws_text:
+      case Easy_HWSS_Server::event_text:
         POSEIDON_LOG_ERROR(("example HTTPS/WSS server received TEXT data: $1"), data);
         session->wss_send(ws_opcode_TEXT, data);
         break;
 
-      case easy_hws_binary:
+      case Easy_HWSS_Server::event_binary:
         POSEIDON_LOG_ERROR(("example HTTPS/WSS server received BINARY data: $1"), data);
         session->wss_send(ws_opcode_BINARY, data);
         break;
 
-      case easy_hws_pong:
+      case Easy_HWSS_Server::event_pong:
         POSEIDON_LOG_ERROR(("example HTTPS/WSS server received PONG data: $1"), data);
         break;
 
-      case easy_hws_close:
+      case Easy_HWSS_Server::event_close:
         POSEIDON_LOG_ERROR(("example HTTPS/WSS server closed connection: $1"), data);
         break;
 
-      case easy_hws_http: {
+      case Easy_HWSS_Server::event_http: {
         POSEIDON_LOG_ERROR(("example HTTPS/WSS server received HTTP: $1 $2?$3"),
                            session->remote_address(), req.method, req.raw_path, req.raw_query);
 

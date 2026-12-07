@@ -16,7 +16,7 @@ namespace {
 
 struct Event
   {
-    Easy_WS_Event type;
+    Easy_WSS_Client::Event_Type type;
     linear_buffer data;
   };
 
@@ -82,7 +82,7 @@ struct Easy_WSS_Client_Fiber final : Abstract_Fiber
           auto session = session_iter->second.session;
           auto event = move(session_iter->second.events.front());
 
-          if(ASTERIA_UNEXPECT(event.type != easy_ws_close))
+          if(ASTERIA_UNEXPECT(event.type != Easy_WSS_Client::event_close))
             session_iter->second.events.pop_front();
           else
             table->session_map.erase(session_iter);
@@ -165,7 +165,7 @@ struct Easy_WSS_Client_Session final : WSS_Client_Session
         req.encode_uri(fmt);
 
         Event event;
-        event.type = easy_ws_open;
+        event.type = Easy_WSS_Client::event_open;
         event.data = fmt.extract_buffer();
         this->do_push_event_common(move(event));
       }
@@ -176,11 +176,11 @@ struct Easy_WSS_Client_Session final : WSS_Client_Session
       {
         Event event;
         if(opcode == ws_opcode_TEXT)
-          event.type = easy_ws_text;
+          event.type = Easy_WSS_Client::event_text;
         else if(opcode == ws_opcode_BINARY)
-          event.type = easy_ws_binary;
+          event.type = Easy_WSS_Client::event_binary;
         else if(opcode == ws_opcode_PONG)
-          event.type = easy_ws_pong;
+          event.type = Easy_WSS_Client::event_pong;
         else
           return;
 
@@ -193,7 +193,7 @@ struct Easy_WSS_Client_Session final : WSS_Client_Session
     do_on_wss_close(WS_Status status, chars_view reason) override
       {
         Event event;
-        event.type = easy_ws_close;
+        event.type = Easy_WSS_Client::event_close;
 
         tinyfmt_ln fmt;
         fmt << status << ": " << reason;

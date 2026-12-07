@@ -5,23 +5,32 @@
 #define POSEIDON_EASY_EASY_WSS_CLIENT_
 
 #include "../fwd.hpp"
-#include "enums.hpp"
 #include "../socket/wss_client_session.hpp"
 namespace poseidon {
 
 class Easy_WSS_Client
   {
   public:
+    // Note event values are globally unique.
+    enum Event_Type : uint8_t
+      {
+        event_open    =  1,  // connection established
+        event_text    = 13,  // text message received
+        event_binary  = 14,  // binary message received
+        event_pong    = 15,  // pong notification received
+        event_close   =  2,  // closure notification received
+      };
+
     // This is the user-defined callback, where `session` points to an internal
     // client session object, and if `event` is
-    // 1) `easy_ws_open`, then `data` is the request URI; or
-    // 2) `easy_ws_text`, then `data` is a complete text message that has been
+    // 1) `event_open`, then `data` is the request URI; or
+    // 2) `event_text`, then `data` is a complete text message that has been
     //    received; or
-    // 3) `easy_ws_binary`, then `data` is a complete binary message that has
+    // 3) `event_binary`, then `data` is a complete binary message that has
     //    been received; or
-    // 4) `easy_ws_pong`, then `data` is a PONG notification that has been
+    // 4) `event_pong`, then `data` is a PONG notification that has been
     //    received, usually a copy of a previous PING notification; or
-    // 5) `easy_ws_close`, then `data` is a string about the reason, such
+    // 5) `event_close`, then `data` is a string about the reason, such
     //    as `"1002: invalid opcode"`.
     //
     // This client object stores a copy of the callback, which is invoked
@@ -31,7 +40,7 @@ class Easy_WSS_Client
             void
              (const shptr<WSS_Client_Session>& session,
               Abstract_Fiber& fiber,
-              Easy_WS_Event event,
+              Event_Type event,
               linear_buffer&& data)>;
 
   private:

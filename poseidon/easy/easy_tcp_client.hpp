@@ -5,22 +5,29 @@
 #define POSEIDON_EASY_EASY_TCP_CLIENT_
 
 #include "../fwd.hpp"
-#include "enums.hpp"
 #include "../socket/tcp_socket.hpp"
 namespace poseidon {
 
 class Easy_TCP_Client
   {
   public:
+    // Note event values are globally unique.
+    enum Event_Type : uint8_t
+      {
+        event_open    =  1,  // connection established
+        event_stream  = 10,  // binary data received
+        event_close   =  2,  // connection closed
+      };
+
     // This is the user-defined callback, where `socket` points to an internal
     // client socket object, and if `event` is
-    // 1) `easy_stream_open`, then `data` is empty; or
-    // 2) `easy_stream_data`, then `data` contains all data that have been
+    // 1) `event_open`, then `data` is empty; or
+    // 2) `event_stream`, then `data` contains all data that have been
     //    received and have not been removed so far (this callback shall
     //    `.discard()` processed data from `data`, otherwise they will remain
     //    there for the next call); `code` is non-zero if the remote peer has
     //    closed the connection; or
-    // 3) `easy_stream_close`, then `data` is the error description and `code`
+    // 3) `event_close`, then `data` is the error description and `code`
     //    is the system error number.
     //
     // This client object stores a copy of the callback, which is invoked
@@ -30,7 +37,7 @@ class Easy_TCP_Client
             void (
               const shptr<TCP_Socket>& socket,
               Abstract_Fiber& fiber,
-              Easy_Stream_Event event,
+              Event_Type event,
               linear_buffer& data,
               int code)>;
 

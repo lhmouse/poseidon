@@ -657,10 +657,6 @@ class Redis_Connection;
 // Easy types
 // Being 'easy' means all callbacks are invoked in fibers and can perform
 // async/await operations. These are suitable for agile development.
-enum Easy_Stream_Event : uint8_t;  // TCP, SSL
-enum Easy_HTTP_Event : uint8_t;  // HTTP, HTTPS
-enum Easy_HWS_Event : uint8_t;  // HTTP+WS, HTTPS+WSS
-enum Easy_WS_Event : uint8_t;  // WS, WSS
 class Easy_Timer;
 class Easy_UDP_Server;
 class Easy_UDP_Client;

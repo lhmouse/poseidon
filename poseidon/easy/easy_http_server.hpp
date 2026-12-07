@@ -5,19 +5,26 @@
 #define POSEIDON_EASY_EASY_HTTP_SERVER_
 
 #include "../fwd.hpp"
-#include "enums.hpp"
 #include "../socket/http_server_session.hpp"
 namespace poseidon {
 
 class Easy_HTTP_Server
   {
   public:
+    // Note event values are globally unique.
+    enum Event_Type : uint8_t
+      {
+        event_open      =  1,  // connection established
+        event_request   = 11,  // request message received
+        event_close     =  2,  // connection closed
+      };
+
     // This is the user-defined callback, where `session` points to an internal
     // client session object, and if `event` is
-    // 1) `easy_http_open`, then `req` and `data` are empty; or
-    // 2) `easy_http_message`, then `req` and `data` are the headers and body
+    // 1) `event_open`, then `req` and `data` are empty; or
+    // 2) `event_request`, then `req` and `data` are the headers and body
     //    of a request message, respectively; or
-    // 3) `easy_http_close`, then `req` is empty and `data` is the error
+    // 3) `event_close`, then `req` is empty and `data` is the error
     //    description.
     //
     // The server object owns all client session objects. As a recommendation,
@@ -29,7 +36,7 @@ class Easy_HTTP_Server
             void
              (const shptr<HTTP_Server_Session>& session,
               Abstract_Fiber& fiber,
-              Easy_HTTP_Event event,
+              Event_Type event,
               HTTP_Request_Headers&& req,
               linear_buffer&& data)>;
 

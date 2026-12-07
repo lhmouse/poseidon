@@ -11,24 +11,24 @@ Easy_SSL_Server my_server;
 
 void
 my_server_callback(const shptr<SSL_Socket>& socket, Abstract_Fiber& fiber,
-      Easy_Stream_Event event, linear_buffer& data, int code)
+      Easy_SSL_Server::Event_Type event, linear_buffer& data, int code)
   {
     (void) fiber;
 
     switch(event) {
-      case easy_stream_open:
+      case Easy_SSL_Server::event_open:
         POSEIDON_LOG_WARN(("example SSL server accepted connection: $1"),
                           socket->remote_address());
         break;
 
-      case easy_stream_data:
+      case Easy_SSL_Server::event_stream:
         POSEIDON_LOG_WARN(("example SSL server received data (eof = $1): $2"),
                           code, data);
         socket->ssl_send(data);
         data.clear();
         break;
 
-      case easy_stream_close:
+      case Easy_SSL_Server::event_close:
         POSEIDON_LOG_WARN(("example SSL server closed connection: (errno = $1) $2"),
                           code, data);
         break;

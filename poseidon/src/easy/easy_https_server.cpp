@@ -16,7 +16,7 @@ namespace {
 
 struct Event
   {
-    Easy_HTTP_Event type;
+    Easy_HTTPS_Server::Event_Type type;
     HTTP_Status status = http_status_null;
     HTTP_Request_Headers req;
     linear_buffer data;
@@ -84,7 +84,7 @@ struct Easy_HTTPS_Server_Fiber final : Abstract_Fiber
           auto session = session_iter->second.session;
           auto event = move(session_iter->second.events.front());
 
-          if(ASTERIA_UNEXPECT(event.type != easy_http_close))
+          if(ASTERIA_UNEXPECT(event.type != Easy_HTTPS_Server::event_close))
             session_iter->second.events.pop_front();
           else
             table->session_map.erase(session_iter);
@@ -174,7 +174,7 @@ struct Easy_HTTPS_Server_Session final : HTTPS_Server_Session
     do_on_ssl_connected() override
       {
         Event event;
-        event.type = easy_http_open;
+        event.type = Easy_HTTPS_Server::event_open;
         this->do_push_event_common(move(event));
       }
 
@@ -196,7 +196,7 @@ struct Easy_HTTPS_Server_Session final : HTTPS_Server_Session
 
         if(expects_100_continue) {
           Event event;
-          event.type = easy_http_message;
+          event.type = Easy_HTTPS_Server::event_request;
           event.status = http_status_continue;
           event.req.method = req.method;
           this->do_push_event_common(move(event));
@@ -208,7 +208,7 @@ struct Easy_HTTPS_Server_Session final : HTTPS_Server_Session
     do_on_https_request_finish(HTTP_Request_Headers&& req, linear_buffer&& data) override
       {
         Event event;
-        event.type = easy_http_message;  // generic
+        event.type = Easy_HTTPS_Server::event_request;
         if(req.is_proxy) {
           event.status = http_status_forbidden;
           event.req.method = req.method;
@@ -226,7 +226,7 @@ struct Easy_HTTPS_Server_Session final : HTTPS_Server_Session
     do_on_https_request_error(HTTP_Method method, HTTP_Status status) override
       {
         Event event;
-        event.type = easy_http_message;
+        event.type = Easy_HTTPS_Server::event_request;
         event.req.method = method;
         event.req.close_after_content = true;
         event.status = status;
@@ -242,7 +242,7 @@ struct Easy_HTTPS_Server_Session final : HTTPS_Server_Session
         const char* err_str = ::strerror_r(err_code, sbuf, sizeof(sbuf));
 
         Event event;
-        event.type = easy_http_close;
+        event.type = Easy_HTTPS_Server::event_close;
         event.data.puts(err_str);
         this->do_push_event_common(move(event));
       }

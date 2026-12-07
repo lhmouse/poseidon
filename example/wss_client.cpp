@@ -13,29 +13,29 @@ Easy_Timer my_timer;
 
 void
 my_client_callback(const shptr<WSS_Client_Session>& session,
-      Abstract_Fiber& fiber, Easy_WS_Event event, linear_buffer&& data)
+      Abstract_Fiber& fiber, Easy_WSS_Client::Event_Type event, linear_buffer&& data)
   {
     (void) fiber;
 
     switch(event) {
-      case easy_ws_open:
+      case Easy_WSS_Client::event_open:
         POSEIDON_LOG_WARN(("example WSS client established connection to `$1`: $2"),
                           session->remote_address(), data);
         break;
 
-      case easy_ws_text:
+      case Easy_WSS_Client::event_text:
         POSEIDON_LOG_WARN(("example WSS client received TEXT data: $1"), data);
         break;
 
-      case easy_ws_binary:
+      case Easy_WSS_Client::event_binary:
         POSEIDON_LOG_WARN(("example WSS client received BINARY data: $1"), data);
         break;
 
-      case easy_ws_pong:
+      case Easy_WSS_Client::event_pong:
         POSEIDON_LOG_WARN(("example WSS client received PONG data: $1"), data);
         break;
 
-      case easy_ws_close:
+      case Easy_WSS_Client::event_close:
         POSEIDON_LOG_WARN(("example WSS client closed connection: $1"), data);
         break;
 

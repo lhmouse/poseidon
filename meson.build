@@ -48,7 +48,7 @@ poseidon_include = [
   'poseidon/http/http_request_parser.hpp', 'poseidon/http/http_response_headers.hpp',
   'poseidon/http/http_response_parser.hpp', 'poseidon/http/websocket_frame_header.hpp',
   'poseidon/http/websocket_frame_parser.hpp', 'poseidon/http/websocket_deflator.hpp',
-  'poseidon/easy/enums.hpp', 'poseidon/easy/easy_timer.hpp',
+  'poseidon/easy/easy_timer.hpp',
   'poseidon/easy/easy_udp_server.hpp', 'poseidon/easy/easy_udp_client.hpp',
   'poseidon/easy/easy_tcp_server.hpp', 'poseidon/easy/easy_http_server.hpp',
   'poseidon/easy/easy_hws_server.hpp', 'poseidon/easy/easy_ws_server.hpp',

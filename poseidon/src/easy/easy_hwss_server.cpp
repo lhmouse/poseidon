@@ -16,7 +16,7 @@ namespace {
 
 struct Event
   {
-    Easy_HWS_Event type;
+    Easy_HWSS_Server::Event_Type type;
     HTTP_Status http_status = http_status_null;
     HTTP_Request_Headers http_req;
     linear_buffer data;
@@ -88,7 +88,7 @@ struct Easy_HWSS_Server_Fiber final : Abstract_Fiber
           auto session = session_iter->second.session;
           auto event = move(session_iter->second.events.front());
 
-          if(ASTERIA_UNEXPECT(event.type != easy_hws_close))
+          if(ASTERIA_UNEXPECT(event.type != Easy_HWSS_Server::event_close))
             session_iter->second.events.pop_front();
           else
             table->session_map.erase(session_iter);
@@ -194,7 +194,7 @@ struct Easy_HWSS_Server_Session final : WSS_Server_Session
 
         if(expects_100_continue) {
           Event event;
-          event.type = easy_hws_http;
+          event.type = Easy_HWSS_Server::event_http;
           event.http_status = http_status_continue;
           event.http_req.method = req.method;
           this->do_push_event_common(move(event));
@@ -225,7 +225,7 @@ struct Easy_HWSS_Server_Session final : WSS_Server_Session
         }
 
         Event event;
-        event.type = easy_hws_http;  // generic
+        event.type = Easy_HWSS_Server::event_http;
         if(req.is_proxy) {
           event.http_status = http_status_forbidden;
           event.http_req.method = req.method;
@@ -258,7 +258,7 @@ struct Easy_HWSS_Server_Session final : WSS_Server_Session
         req.encode_uri(fmt);
 
         Event event;
-        event.type = easy_hws_open;
+        event.type = Easy_HWSS_Server::event_open;
         event.data = fmt.extract_buffer();
         event.http_req = move(req);
         this->do_push_event_common(move(event));
@@ -270,11 +270,11 @@ struct Easy_HWSS_Server_Session final : WSS_Server_Session
       {
         Event event;
         if(opcode == ws_opcode_TEXT)
-          event.type = easy_hws_text;
+          event.type = Easy_HWSS_Server::event_text;
         else if(opcode == ws_opcode_BINARY)
-          event.type = easy_hws_binary;
+          event.type = Easy_HWSS_Server::event_binary;
         else if(opcode == ws_opcode_PONG)
-          event.type = easy_hws_pong;
+          event.type = Easy_HWSS_Server::event_pong;
         else
           return;
 
@@ -290,7 +290,7 @@ struct Easy_HWSS_Server_Session final : WSS_Server_Session
         fmt << status << ": " << reason;
 
         Event event;
-        event.type = easy_hws_close;
+        event.type = Easy_HWSS_Server::event_close;
         event.data = fmt.extract_buffer();
         this->do_push_event_common(move(event));
       }
