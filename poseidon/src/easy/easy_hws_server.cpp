@@ -22,10 +22,6 @@ struct Event
     linear_buffer data;
   };
 
-template<typename xSession>
-void
-do_complete_websocket_handshake(xSession& session, HTTP_Request_Headers&& req);
-
 struct Event_Queue
   {
     // read-only fields; no locking needed
@@ -42,6 +38,10 @@ struct Session_Table
     mutable plain_mutex mutex;
     ::std::unordered_map<uint64_t, Event_Queue> session_map;
   };
+
+template<typename xSession>
+void
+do_complete_websocket_handshake(xSession& session, HTTP_Request_Headers&& req);
 
 struct Easy_HWS_Server_Fiber final : Abstract_Fiber
   {
