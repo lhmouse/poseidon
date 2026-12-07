@@ -13,10 +13,9 @@ Easy_Timer my_timer;
 
 void
 my_client_callback(const shptr<WSS_Client_Session>& session,
-      Abstract_Fiber& fiber, Easy_WSS_Client::Event_Type event, linear_buffer&& data)
+      Abstract_Fiber& /*fiber*/, Easy_WSS_Client::Event_Type event,
+      linear_buffer&& data)
   {
-    (void) fiber;
-
     switch(event) {
       case Easy_WSS_Client::event_open:
         POSEIDON_LOG_WARN(("example WSS client established connection to `$1`: $2"),
@@ -45,13 +44,9 @@ my_client_callback(const shptr<WSS_Client_Session>& session,
   }
 
 void
-my_timer_callback(const shptr<Abstract_Timer>& timer,
-      Abstract_Fiber& fiber, steady_time now)
+my_timer_callback(const shptr<Abstract_Timer>& /*timer*/,
+      Abstract_Fiber& /*fiber*/, steady_time /*now*/)
   {
-    (void) timer;
-    (void) fiber;
-    (void) now;
-
     static uint32_t state;
     static shptr<WSS_Client_Session> my_client_session;
 

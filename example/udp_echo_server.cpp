@@ -10,11 +10,9 @@ constexpr char bind_addr[] = "[::]:3801";
 Easy_UDP_Server my_server;
 
 void
-my_server_callback(const shptr<UDP_Socket>& socket, Abstract_Fiber& fiber,
-      IPv6_Address&& addr, linear_buffer&& data)
+my_server_callback(const shptr<UDP_Socket>& socket,
+      Abstract_Fiber& /*fiber*/, IPv6_Address&& addr, linear_buffer&& data)
   {
-    (void) fiber;
-
     POSEIDON_LOG_FATAL(("example UDP server received data from `$1`: $2"), addr, data);
     socket->udp_send(addr, data);
     data.clear();

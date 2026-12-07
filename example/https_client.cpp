@@ -12,11 +12,10 @@ Easy_HTTPS_Client my_client;
 Easy_Timer my_timer;
 
 void
-my_client_callback(const shptr<HTTPS_Client_Session>& session, Abstract_Fiber& fiber,
-      Easy_HTTPS_Client::Event_Type event, HTTP_Response_Headers&& resp, linear_buffer&& data)
+my_client_callback(const shptr<HTTPS_Client_Session>& session,
+      Abstract_Fiber& /*fiber*/, Easy_HTTPS_Client::Event_Type event,
+      HTTP_Response_Headers&& resp, linear_buffer&& data)
   {
-    (void) fiber;
-
     switch(event) {
       case Easy_HTTPS_Client::event_open:
         POSEIDON_LOG_WARN(("example HTTPS client connected to server: $1"),
@@ -43,13 +42,9 @@ my_client_callback(const shptr<HTTPS_Client_Session>& session, Abstract_Fiber& f
   }
 
 void
-my_timer_callback(const shptr<Abstract_Timer>& timer,
-      Abstract_Fiber& fiber, steady_time now)
+my_timer_callback(const shptr<Abstract_Timer>& /*timer*/,
+      Abstract_Fiber& /*fiber*/, steady_time /*now*/)
   {
-    (void) timer;
-    (void) fiber;
-    (void) now;
-
     static uint32_t state;
     static shptr<HTTPS_Client_Session> my_client_session;
 

@@ -255,15 +255,13 @@ https_chunked_request_send(chars_view data)
 
 bool
 HTTPS_Client_Session::
-https_chunked_request_finish(HTTP_Request_Headers& req)
+https_chunked_request_finish(HTTP_Request_Headers& /*req*/)
   {
     if(this->m_upgrade_ack.load())
       POSEIDON_THROW((
           "HTTP connection switched to another protocol",
           "[HTTP client session `$1` (class `$2`)]"),
           this, typeid(*this));
-
-    (void) req;
 
     // Send an empty chunk trailer.
     bool sent = this->ssl_send("0\r\n\r\n");

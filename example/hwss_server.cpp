@@ -10,11 +10,10 @@ constexpr char bind_addr[] = "[::]:3807";
 Easy_HWSS_Server my_server;
 
 void
-my_server_callback(const shptr<WSS_Server_Session>& session, Abstract_Fiber& fiber,
-      Easy_HWSS_Server::Event_Type event, HTTP_Request_Headers&& req, linear_buffer&& data)
+my_server_callback(const shptr<WSS_Server_Session>& session,
+      Abstract_Fiber& /*fiber*/, Easy_HWSS_Server::Event_Type event,
+      HTTP_Request_Headers&& req, linear_buffer&& data)
   {
-    (void) fiber;
-
     switch(event) {
       case Easy_HWSS_Server::event_open:
         POSEIDON_LOG_ERROR(("example HTTPS/WSS server accepted connection from `$1`: $2?$3"),

@@ -10,11 +10,10 @@ constexpr char bind_addr[] = "[::]:3803";
 Easy_SSL_Server my_server;
 
 void
-my_server_callback(const shptr<SSL_Socket>& socket, Abstract_Fiber& fiber,
-      Easy_SSL_Server::Event_Type event, linear_buffer& data, int code)
+my_server_callback(const shptr<SSL_Socket>& socket,
+      Abstract_Fiber& /*fiber*/, Easy_SSL_Server::Event_Type event,
+      linear_buffer& data, int code)
   {
-    (void) fiber;
-
     switch(event) {
       case Easy_SSL_Server::event_open:
         POSEIDON_LOG_WARN(("example SSL server accepted connection: $1"),

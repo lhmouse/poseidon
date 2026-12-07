@@ -255,15 +255,13 @@ http_chunked_request_send(chars_view data)
 
 bool
 HTTP_Client_Session::
-http_chunked_request_finish(HTTP_Request_Headers& req)
+http_chunked_request_finish(HTTP_Request_Headers& /*req*/)
   {
     if(this->m_upgrade_ack.load())
       POSEIDON_THROW((
           "HTTP connection switched to another protocol",
           "[HTTP client session `$1` (class `$2`)]"),
           this, typeid(*this));
-
-    (void) req;
 
     // Send an empty chunk trailer.
     bool sent = this->tcp_send("0\r\n\r\n");

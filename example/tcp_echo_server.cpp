@@ -10,11 +10,10 @@ constexpr char bind_addr[] = "[::]:3802";
 Easy_TCP_Server my_server;
 
 void
-my_server_callback(const shptr<TCP_Socket>& socket, Abstract_Fiber& fiber,
-      Easy_TCP_Server::Event_Type event, linear_buffer& data, int code)
+my_server_callback(const shptr<TCP_Socket>& socket,
+      Abstract_Fiber& /*fiber*/, Easy_TCP_Server::Event_Type event,
+      linear_buffer& data, int code)
   {
-    (void) fiber;
-
     switch(event) {
       case Easy_TCP_Server::event_open:
         POSEIDON_LOG_ERROR(("example TCP server accepted connection: $1"),
