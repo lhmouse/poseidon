@@ -41,6 +41,10 @@ class WS_Client_Session
 
     virtual
     void
+    do_on_tcp_connected() override;
+
+    virtual
+    void
     do_on_http_response_headers(HTTP_Method method, HTTP_Response_Headers& resp) override;
 
     virtual
