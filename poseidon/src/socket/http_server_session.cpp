@@ -48,8 +48,10 @@ do_on_tcp_stream(linear_buffer& data, bool eof)
         if(!this->m_req_parser.headers_complete())
           return;
 
-        if(!req.is_proxy)
+        if(!req.is_proxy) {
+          req.port = this->local_address().port();
           req.is_ssl = false;
+        }
 
         this->do_on_http_request_headers(req);
       }

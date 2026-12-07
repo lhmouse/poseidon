@@ -10,10 +10,16 @@ namespace poseidon {
 WS_Client_Session::
 WS_Client_Session(const cow_string& raw_path, const cow_string& raw_query)
   {
+    Network_Reference ref;
+    const cow_string& host = this->http_default_host();
+    if(parse_network_reference(ref, host) != host.size())
+      POSEIDON_THROW(("Invalid default host name `$1`"), host);
+
     this->m_handshake_req = new_uni<HTTP_Request_Headers>();
     this->m_parser.create_handshake_request(*(this->m_handshake_req));
     this->m_handshake_req->is_ssl = false;
-    this->m_handshake_req->raw_host = this->http_default_host();
+    this->m_handshake_req->raw_host.assign(ref.host.p, ref.host.n);
+    this->m_handshake_req->port = ref.port_num;
     this->m_handshake_req->raw_path = raw_path;
     this->m_handshake_req->raw_query = raw_query;
     this->http_request(*(this->m_handshake_req), "");

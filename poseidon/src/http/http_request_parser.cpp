@@ -251,7 +251,15 @@ HTTP_Request_Parser::s_llhttp_settings =
           if(this->m_headers.host_set)
             return -1;  // multiple `Host:` not allowed
 
-          this->m_headers.raw_host = this->m_stash;
+          Network_Reference ref;
+          if(parse_network_reference(ref, this->m_stash) != this->m_stash.size())
+            return -1;  // malformed `Host:`
+
+          if((ref.path.n != 0) || (ref.query.n != 0) || (ref.fragment.n != 0))
+            return -1;  // not an authority
+
+          this->m_headers.raw_host.assign(ref.host.p, ref.host.n);
+          this->m_headers.port = ref.port_num;
           this->m_headers.host_set = true;
         }
 

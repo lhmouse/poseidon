@@ -144,6 +144,44 @@ main()
     POSEIDON_TEST_CHECK(absolute_parser.headers().raw_path == "/a/b");
     POSEIDON_TEST_CHECK(absolute_parser.headers().raw_query == "q=1");
 
+    // An explicit port in `Host:` is parsed apart, so `raw_host` contains the
+    // host only.
+    HTTP_Request_Parser host_port_parser;
+    linear_buffer host_port_data;
+    host_port_data.puts("GET /resource HTTP/1.1\r\nHost: example.com:8080\r\n\r\n");
+    host_port_parser.parse_headers_from_stream(host_port_data, false);
+    POSEIDON_TEST_CHECK(!host_port_parser.error());
+    POSEIDON_TEST_CHECK(host_port_parser.headers_complete());
+    POSEIDON_TEST_CHECK(!host_port_parser.headers().is_proxy);
+    POSEIDON_TEST_CHECK(host_port_parser.headers().raw_host == "example.com");
+    POSEIDON_TEST_CHECK(host_port_parser.headers().port == 8080);
+
+    HTTP_Request_Headers host_port_headers = host_port_parser.headers();
+    host_port_headers.is_proxy = true;
+
+    tinyfmt_str host_port_fmt;
+    host_port_headers.encode_uri(host_port_fmt);
+    POSEIDON_TEST_CHECK(host_port_fmt.extract_string()
+                        == "http://example.com:8080/resource");
+
+    // Brackets around an IPv6 address in `Host:` are not part of `raw_host`.
+    HTTP_Request_Parser host_v6_parser;
+    linear_buffer host_v6_data;
+    host_v6_data.puts("GET /resource HTTP/1.1\r\nHost: [2001:db8::1]:8443\r\n\r\n");
+    host_v6_parser.parse_headers_from_stream(host_v6_data, false);
+    POSEIDON_TEST_CHECK(!host_v6_parser.error());
+    POSEIDON_TEST_CHECK(host_v6_parser.headers_complete());
+    POSEIDON_TEST_CHECK(host_v6_parser.headers().raw_host == "2001:db8::1");
+    POSEIDON_TEST_CHECK(host_v6_parser.headers().port == 8443);
+
+    HTTP_Request_Headers host_v6_headers = host_v6_parser.headers();
+    host_v6_headers.is_proxy = true;
+
+    tinyfmt_str host_v6_fmt;
+    host_v6_headers.encode_uri(host_v6_fmt);
+    POSEIDON_TEST_CHECK(host_v6_fmt.extract_string()
+                        == "http://[2001:db8::1]:8443/resource");
+
     // An unsupported scheme is `Bad Request`.
     HTTP_Request_Parser ftp_parser;
     linear_buffer ftp_data;

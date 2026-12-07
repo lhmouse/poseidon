@@ -48,8 +48,10 @@ do_on_ssl_stream(linear_buffer& data, bool eof)
         if(!this->m_req_parser.headers_complete())
           return;
 
-        if(!req.is_proxy)
+        if(!req.is_proxy) {
+          req.port = this->local_address().port();
           req.is_ssl = true;
+        }
 
         this->do_on_https_request_headers(req);
       }
