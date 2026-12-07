@@ -172,17 +172,19 @@ struct Easy_WSS_Server_Session final : WSS_Server_Session
     void
     do_on_wss_message_finish(WS_Opcode opcode, linear_buffer&& data) override
       {
-        Event event;
+        Easy_WSS_Server::Event_Type event_type;
         if(opcode == ws_opcode_TEXT)
-          event.type = Easy_WSS_Server::event_text;
+          event_type = Easy_WSS_Server::event_text;
         else if(opcode == ws_opcode_BINARY)
-          event.type = Easy_WSS_Server::event_binary;
+          event_type = Easy_WSS_Server::event_binary;
         else if(opcode == ws_opcode_PONG)
-          event.type = Easy_WSS_Server::event_pong;
+          event_type = Easy_WSS_Server::event_pong;
         else
           return;
 
-        event.data.swap(data);
+        Event event;
+        event.type = event_type;
+        event.data = move(data);
         this->do_push_event_common(move(event));
       }
 
@@ -190,13 +192,12 @@ struct Easy_WSS_Server_Session final : WSS_Server_Session
     void
     do_on_wss_close(WS_Status status, chars_view reason) override
       {
-        Event event;
-        event.type = Easy_WSS_Server::event_close;
-
         tinyfmt_ln fmt;
         fmt << status << ": " << reason;
-        event.data = fmt.extract_buffer();
 
+        Event event;
+        event.type = Easy_WSS_Server::event_close;
+        event.data = fmt.extract_buffer();
         this->do_push_event_common(move(event));
       }
   };

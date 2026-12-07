@@ -234,12 +234,12 @@ struct Easy_HWS_Server_Session final : WS_Server_Session
         else if(is_none_of(req.method, { http_method_OPTIONS, http_method_HEAD,
                                          http_method_GET, http_method_POST, http_method_PUT,
                                          http_method_PATCH, http_method_DELETE })) {
-          event.http_req.close_after_content = true;
           event.http_status = http_status_method_not_allowed;
+          event.http_req.close_after_content = true;
         }
         else if(is_wshs) {
-          event.http_req = move(req);
           event.http_status = http_status_switching_protocols;
+          event.http_req = move(req);
         }
         else {
           event.http_req = move(req);
@@ -268,17 +268,19 @@ struct Easy_HWS_Server_Session final : WS_Server_Session
     void
     do_on_ws_message_finish(WS_Opcode opcode, linear_buffer&& data) override
       {
-        Event event;
+        Easy_HWS_Server::Event_Type event_type;
         if(opcode == ws_opcode_TEXT)
-          event.type = Easy_HWS_Server::event_text;
+          event_type = Easy_HWS_Server::event_text;
         else if(opcode == ws_opcode_BINARY)
-          event.type = Easy_HWS_Server::event_binary;
+          event_type = Easy_HWS_Server::event_binary;
         else if(opcode == ws_opcode_PONG)
-          event.type = Easy_HWS_Server::event_pong;
+          event_type = Easy_HWS_Server::event_pong;
         else
           return;
 
-        event.data.swap(data);
+        Event event;
+        event.type = event_type;
+        event.data = move(data);
         this->do_push_event_common(move(event));
       }
 
