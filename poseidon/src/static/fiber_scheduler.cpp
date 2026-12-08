@@ -327,8 +327,8 @@ thread_loop()
       }
 
       time_to_wait = ::asteria::clamp(time_to_wait, 0ms, 500ms);
-      this->m_pq_wait = ::asteria::min(time_to_wait, this->m_pq_wait * 2 + 1us);
-      if(this->m_pq_wait > 0ms) {
+      this->m_pq_wait = ::asteria::min(time_to_wait, this->m_pq_wait * 2 + 1ms);
+      if(this->m_pq_wait > 0ns) {
         POSEIDON_LOG_TRACE(("Going to sleep for $1"), this->m_pq_wait);
         this->m_pq_avail.wait_for(lock, this->m_pq_wait);
         return;
