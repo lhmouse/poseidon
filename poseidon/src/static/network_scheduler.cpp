@@ -127,7 +127,7 @@ reload(const Config_File& conf_file)
         POSEIDON_THROW((
             "Could not allocate server SSL context",
             "[`SSL_CTX_new()` failed]: $1"),
-            ::ERR_error_string(::ERR_get_error(), nullptr));
+            ::ERR_reason_error_string(::ERR_get_error()));
 
       ::SSL_CTX_set_mode(server_ssl_ctx, SSL_MODE_ENABLE_PARTIAL_WRITE);
       ::SSL_CTX_set_mode(server_ssl_ctx, SSL_MODE_ACCEPT_MOVING_WRITE_BUFFER);
@@ -137,7 +137,7 @@ reload(const Config_File& conf_file)
             "Could not load default server SSL certificate file '$3'",
             "[`SSL_CTX_use_certificate_chain_file()` failed: $1]",
             "[in configuration file '$2']"),
-            ::ERR_error_string(::ERR_get_error(), nullptr), conf_file.path(),
+            ::ERR_reason_error_string(::ERR_get_error()), conf_file.path(),
             def_cert);
 
       if(!::SSL_CTX_use_PrivateKey_file(server_ssl_ctx, def_pkey.safe_c_str(), SSL_FILETYPE_PEM))
@@ -145,7 +145,7 @@ reload(const Config_File& conf_file)
             "Could not load default server SSL private key file '$3'",
             "[`SSL_CTX_use_PrivateKey_file()` failed: $1]",
             "[in configuration file '$2']"),
-            ::ERR_error_string(::ERR_get_error(), nullptr), conf_file.path(),
+            ::ERR_reason_error_string(::ERR_get_error()), conf_file.path(),
             def_pkey);
 
       if(!::SSL_CTX_check_private_key(server_ssl_ctx))
@@ -153,7 +153,7 @@ reload(const Config_File& conf_file)
             "Error validating default server SSL certificate '$3' and SSL private key '$4'",
             "[`SSL_CTX_check_private_key()` failed: $1]",
             "[in configuration file '$2']"),
-            ::ERR_error_string(::ERR_get_error(), nullptr), conf_file.path(),
+            ::ERR_reason_error_string(::ERR_get_error()), conf_file.path(),
             def_cert, def_pkey);
 
       // The session context ID is composed from the DNS name of the running
@@ -167,7 +167,7 @@ reload(const Config_File& conf_file)
             "Could not set SSL session ID context",
             "[`SSL_CTX_set_session_id_context()` failed: $1]",
             "[in configuration file '$2']"),
-            ::ERR_error_string(::ERR_get_error(), nullptr), conf_file.path());
+            ::ERR_reason_error_string(::ERR_get_error()), conf_file.path());
 
       ::SSL_CTX_set_verify(server_ssl_ctx, SSL_VERIFY_PEER | SSL_VERIFY_CLIENT_ONCE, nullptr);
     }
@@ -178,7 +178,7 @@ reload(const Config_File& conf_file)
       POSEIDON_THROW((
           "Could not allocate client SSL context: $1",
           "[`SSL_CTX_new()` failed]"),
-          ::ERR_error_string(::ERR_get_error(), nullptr));
+          ::ERR_reason_error_string(::ERR_get_error()));
 
     ::SSL_CTX_set_mode(client_ssl_ctx, SSL_MODE_ENABLE_PARTIAL_WRITE);
     ::SSL_CTX_set_mode(client_ssl_ctx, SSL_MODE_ACCEPT_MOVING_WRITE_BUFFER);
@@ -190,7 +190,7 @@ reload(const Config_File& conf_file)
             "Could not trusted CA path",
             "[`SSL_CTX_load_verify_locations()` failed: $1]",
             "[in configuration file '$2']"),
-            ::ERR_error_string(::ERR_get_error(), nullptr), conf_file.path());
+            ::ERR_reason_error_string(::ERR_get_error()), conf_file.path());
 
       ::SSL_CTX_set_verify(client_ssl_ctx, SSL_VERIFY_PEER, nullptr);
     }

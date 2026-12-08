@@ -205,7 +205,7 @@ random_bytes(void* ptr, size_t size) noexcept
       ASTERIA_TERMINATE((
           "Could not generate random bytes: $1",
           "[`RAND_bytes_ex()` failed]"),
-          ::ERR_error_string(::ERR_peek_error(), nullptr));
+          ::ERR_reason_error_string(::ERR_peek_error()));
   }
 
 UUID
@@ -216,7 +216,7 @@ random_uuid_v4() noexcept
       ASTERIA_TERMINATE((
           "Could not generate random bytes: $1",
           "[`RAND_priv_bytes_ex()` failed]"),
-          ::ERR_error_string(::ERR_peek_error(), nullptr));
+          ::ERR_reason_error_string(::ERR_peek_error()));
 
     // Set the version to 4.
     bytes[6] &= 0x0F;
@@ -238,7 +238,7 @@ random_uuid_v7() noexcept
       ASTERIA_TERMINATE((
           "Could not generate random bytes: $1",
           "[`RAND_priv_bytes_ex()` failed]"),
-          ::ERR_error_string(::ERR_peek_error(), nullptr));
+          ::ERR_reason_error_string(::ERR_peek_error()));
 
     // Get the number of milliseconds since 1970-01-01T00:00:00Z.
     struct timespec ts;

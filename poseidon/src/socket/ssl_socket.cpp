@@ -20,13 +20,13 @@ SSL_Socket(unique_posix_fd&& fd, const Network_Scheduler& scheduler)
       POSEIDON_THROW((
           "Could not allocate SSL structure",
           "[`SSL_new()` failed: $1]"),
-          ::ERR_error_string(::ERR_get_error(), nullptr));
+          ::ERR_reason_error_string(::ERR_get_error()));
 
     if(!::SSL_set_fd(this->m_ssl, this->do_socket_fd()))
       POSEIDON_THROW((
           "Could not allocate SSL BIO",
           "[`SSL_set_fd()` failed: $1]"),
-          ::ERR_error_string(::ERR_get_error(), nullptr));
+          ::ERR_reason_error_string(::ERR_get_error()));
 
     ::SSL_set_accept_state(this->m_ssl);
   }
@@ -40,13 +40,13 @@ SSL_Socket(const cow_string& host, const Network_Scheduler& scheduler)
       POSEIDON_THROW((
           "Could not allocate SSL structure",
           "[`SSL_new()` failed: $1]"),
-          ::ERR_error_string(::ERR_get_error(), nullptr));
+          ::ERR_reason_error_string(::ERR_get_error()));
 
     if(!::SSL_set_fd(this->m_ssl, this->do_socket_fd()))
       POSEIDON_THROW((
           "Could not allocate SSL BIO",
           "[`SSL_set_fd()` failed: $1]"),
-          ::ERR_error_string(::ERR_get_error(), nullptr));
+          ::ERR_reason_error_string(::ERR_get_error()));
 
     // Set the hostname with no port. This is necessary for verification of
     // server certificates by a client socket.
@@ -125,7 +125,7 @@ do_abstract_socket_on_readable()
                 "SSL socket read error: $3",
                 "[system error: ${errno:full}]",
                 "[SSL socket `$1` (class `$2`)]"),
-                this, typeid(*this), ::ERR_error_string(::ERR_get_error(), nullptr));
+                this, typeid(*this), ::ERR_reason_error_string(::ERR_get_error()));
 
             // The connection is now broken.
             this->quick_shut_down();
@@ -181,7 +181,7 @@ do_abstract_socket_on_writeable()
                 "SSL socket handshake error: $3",
                 "[system error: ${errno:full}]",
                 "[SSL socket `$1` (class `$2`)]"),
-                this, typeid(*this), ::ERR_error_string(::ERR_get_error(), nullptr));
+                this, typeid(*this), ::ERR_reason_error_string(::ERR_get_error()));
 
             // The connection is now broken.
             this->quick_shut_down();
@@ -231,7 +231,7 @@ do_abstract_socket_on_writeable()
                 "SSL socket write error: $3",
                 "[system error: ${errno:full}]",
                 "[SSL socket `$1` (class `$2`)]"),
-                this, typeid(*this), ::ERR_error_string(::ERR_get_error(), nullptr));
+                this, typeid(*this), ::ERR_reason_error_string(::ERR_get_error()));
 
             // The connection is now broken.
             this->quick_shut_down();
@@ -310,7 +310,7 @@ ssl_send(chars_view data)
                   "SSL socket write error: $3",
                   "[system error: ${errno:full}]",
                   "[SSL socket `$1` (class `$2`)]"),
-                  this, typeid(*this), ::ERR_error_string(::ERR_get_error(), nullptr));
+                  this, typeid(*this), ::ERR_reason_error_string(::ERR_get_error()));
 
               // The connection is now broken.
               this->quick_shut_down();
