@@ -10,8 +10,6 @@ namespace poseidon {
 class Fiber_Scheduler
   {
   private:
-    struct X_Queued_Fiber;
-
     mutable plain_mutex m_conf_mutex;
     uint32_t m_conf_stack_vm_size = 0;
     seconds m_conf_warn_timeout = 0s;
@@ -19,6 +17,7 @@ class Fiber_Scheduler
 
     mutable plain_mutex m_pq_mutex;
     condition_variable m_pq_avail;
+    struct X_Queued_Fiber;
     cow_vector<shptr<X_Queued_Fiber>> m_pq;
     nanoseconds m_pq_wait = 0s;
 
