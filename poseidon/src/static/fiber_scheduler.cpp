@@ -8,14 +8,14 @@
 #include "../../fiber/abstract_future.hpp"
 #include "../../utils.hpp"
 #include <algorithm>
-#include <time.h>  // clock_gettime()
 #include <sys/resource.h>  // getrlimit()
 #include <sys/mman.h>  // mmap(), munmap()
+#include <sys/syscall.h>
+#include <linux/futex.h>
 #include <ucontext.h>  // ucontext_t
 #ifdef __SANITIZE_ADDRESS__
 #  include <sanitizer/asan_interface.h>
 #endif
-
 namespace poseidon {
 namespace {
 
@@ -303,11 +303,11 @@ thread_loop()
 
     lock.lock(this->m_pq_mutex);
     const steady_time now = steady_clock::now();
-    nanoseconds time_to_wait = 1min;
+    nanoseconds ns_to_wait = 1min;
     if(!this->m_pq.empty())
-      time_to_wait = this->m_pq.front()->check_time - now;
+      ns_to_wait = this->m_pq.front()->check_time - now;
 
-    if(time_to_wait > 0ns) {
+    if(ns_to_wait > 0ns) {
       // Rebuild the heap when there is nothing to do. `async_time` can be
       // modified by other threads arbitrarily, so it has to be copied to
       // somewhere safe first.
@@ -323,14 +323,20 @@ thread_loop()
       if(remake_heap) {
         POSEIDON_LOG_TRACE(("Remaking heap: size = `$1`"), this->m_pq.size());
         ::std::make_heap(this->m_pq.mut_begin(), this->m_pq.mut_end(), Fiber_Comparator());
-        time_to_wait = this->m_pq.front()->check_time - now;
+        ns_to_wait = this->m_pq.front()->check_time - now;
       }
 
-      time_to_wait = ::asteria::clamp(time_to_wait, 0ms, 500ms);
-      this->m_pq_wait = ::asteria::min(time_to_wait, this->m_pq_wait * 2 + 1ms);
-      if(this->m_pq_wait > 0ns) {
-        POSEIDON_LOG_TRACE(("Going to sleep for $1"), this->m_pq_wait);
-        this->m_pq_avail.wait_for(lock, this->m_pq_wait);
+      uint32_t wait_ns = ::asteria::clamp_cast<uint32_t>(ns_to_wait.count(), 0, 500000000);
+      wait_ns = ::asteria::min(this->m_pq_wait_ns * 2 + 10000, wait_ns);
+      this->m_pq_wait_ns = wait_ns;
+      if(wait_ns != 0) {
+        lock.unlock();
+
+        POSEIDON_LOG_TRACE(("Going to sleep for $1 ns"), wait_ns);
+        struct timespec ts;
+        ts.tv_sec = 0;
+        ts.tv_nsec = static_cast<long>(wait_ns);
+        ::syscall(SYS_futex, &(this->m_pq_wait_ns), FUTEX_WAIT, wait_ns, &ts);
         return;
       }
     }
@@ -429,7 +435,11 @@ launch(const shptr<Abstract_Fiber>& fiber)
     plain_mutex::unique_lock lock(this->m_pq_mutex);
     this->m_pq.emplace_back(move(ep));
     ::std::push_heap(this->m_pq.mut_begin(), this->m_pq.mut_end(), Fiber_Comparator());
-    this->m_pq_avail.notify_one();
+    uint32_t wait_ns = ::asteria::exchange(this->m_pq_wait_ns);
+    lock.unlock();
+
+    if(wait_ns != 0)
+      ::syscall(SYS_futex, &(this->m_pq_wait_ns), FUTEX_WAKE, 1);
   }
 
 }  // namespace poseidon
