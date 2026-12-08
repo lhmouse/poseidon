@@ -54,6 +54,43 @@ main()
     POSEIDON_TEST_CHECK(no_scheme_fmt.extract_string()
               == "[2001:db8::1]:8080/resource");
 
+    // Userinfo is part of an absolute-form request target only.
+    HTTP_Request_Headers userinfo_proxy_request;
+    userinfo_proxy_request.method = http_method_GET;
+    userinfo_proxy_request.is_proxy = true;
+    userinfo_proxy_request.raw_userinfo = &"user";
+    userinfo_proxy_request.raw_host = &"example.com";
+    userinfo_proxy_request.raw_path = &"/resource";
+
+    tinyfmt_str userinfo_proxy_fmt;
+    userinfo_proxy_request.encode(userinfo_proxy_fmt);
+    POSEIDON_TEST_CHECK(userinfo_proxy_fmt.extract_string()
+                        == "GET http://user@example.com/resource HTTP/1.1\r\n\r\n");
+
+    // A CONNECT request target is in authority-form, which cannot contain
+    // userinfo, even if `is_proxy` has been set.
+    HTTP_Request_Headers userinfo_connect_request;
+    userinfo_connect_request.method = http_method_CONNECT;
+    userinfo_connect_request.is_proxy = true;
+    userinfo_connect_request.raw_userinfo = &"user";
+    userinfo_connect_request.raw_host = &"example.com";
+    userinfo_connect_request.port = 443;
+
+    tinyfmt_str userinfo_connect_fmt;
+    userinfo_connect_request.encode(userinfo_connect_fmt);
+    POSEIDON_TEST_CHECK(userinfo_connect_fmt.extract_string()
+                        == "CONNECT example.com:443 HTTP/1.1\r\n\r\n");
+
+    // A scheme is only meaningful for an absolute-form request target, and is
+    // ignored otherwise.
+    HTTP_Request_Headers origin_scheme_request;
+    origin_scheme_request.method = http_method_GET;
+    origin_scheme_request.raw_path = &"/resource";
+
+    tinyfmt_str origin_scheme_fmt;
+    origin_scheme_request.encode_uri(origin_scheme_fmt, "http");
+    POSEIDON_TEST_CHECK(origin_scheme_fmt.extract_string() == "/resource");
+
     HTTP_Request_Headers options_request;
     options_request.method = http_method_OPTIONS;
     options_request.raw_path = &"/resource";

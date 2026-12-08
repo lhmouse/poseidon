@@ -125,11 +125,14 @@ void
 HTTP_Request_Headers::
 encode_uri(tinyfmt& fmt, const char* scheme_opt) const
   {
-    if(scheme_opt)
-      fmt << scheme_opt << "://";
+    if(this->is_proxy && (this->method != http_method_CONNECT)) {
+      // The URI must be in absolute form.
+      if(scheme_opt)
+        fmt << scheme_opt << "://";
 
-    if(this->is_proxy && (this->raw_userinfo != ""))
-      fmt << this->raw_userinfo << '@';
+      if(this->raw_userinfo != "")
+        fmt << this->raw_userinfo << '@';
+    }
 
     if(this->is_proxy || (this->method == http_method_CONNECT)) {
       // Write the host.
@@ -142,13 +145,9 @@ encode_uri(tinyfmt& fmt, const char* scheme_opt) const
         fmt << ':' << this->port;
     }
 
-    if(this->method == http_method_OPTIONS) {
-      // For OPTIONS, the path can be anything.
-      fmt << this->raw_path;
-    }
-    else if(this->method != http_method_CONNECT) {
-      // Write the path, which shall be absolute.
-      if(this->raw_path[0] != '/')
+    if(this->method != http_method_CONNECT) {
+      // Write the path, which shall be asterisk-form or absolute.
+      if((this->raw_path != "*") && (this->raw_path[0] != '/'))
         fmt << '/' << this->raw_path;
       else
         fmt << this->raw_path;
@@ -173,11 +172,7 @@ encode(tinyfmt& fmt) const
       fmt.putn(temp, len + 1);
     }
 
-    const char* scheme = nullptr;
-    if(this->is_proxy && (this->method != http_method_CONNECT))
-      scheme = "http\0https" + 5U * this->is_ssl;
-
-    this->encode_uri(fmt, scheme);
+    this->encode_uri(fmt, "http\0https" + 5U * this->is_ssl);
     fmt << " HTTP/1.1";
 
     // Write request headers. Empty headers are ignored.

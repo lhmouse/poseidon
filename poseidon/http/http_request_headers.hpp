@@ -72,7 +72,9 @@ struct HTTP_Request_Headers
     void
     encode_and_append_query(chars_view key, chars_view value);
 
-    // Encodes the request URI in wire format.
+    // Encodes the request URI in wire format. If `scheme_opt` is specified, it
+    // is written only for an absolute-form request target, and is ignored
+    // otherwise.
     void
     encode_uri(tinyfmt& fmt, const char* scheme_opt) const;
 
