@@ -17,9 +17,15 @@ WSS_Client_Session(const cow_string& raw_path, const cow_string& raw_query)
 
     this->m_handshake_req = new_uni<HTTP_Request_Headers>();
     this->m_parser.create_handshake_request(*(this->m_handshake_req));
+    this->m_handshake_req->is_ssl = true;
     this->m_handshake_req->raw_host.assign(ref.host.p, ref.host.n);
+    this->m_handshake_req->port = ref.port_num;
     this->m_handshake_req->raw_path = raw_path;
     this->m_handshake_req->raw_query = raw_query;
+
+    // Send this in the constructor so user may queue their messages once the
+    // construction is complete.
+    this->https_request(*(this->m_handshake_req), "");
   }
 
 WSS_Client_Session::
@@ -46,26 +52,6 @@ do_abstract_socket_on_closed()
   {
     POSEIDON_LOG_INFO(("Closing WebSocket to `$1`: ${errno:full}"), this->remote_address());
     this->do_call_on_wss_close_once(ws_status_no_close_frame, "no CLOSE frame received");
-  }
-
-void
-WSS_Client_Session::
-do_on_ssl_connected()
-  {
-    if(!this->m_handshake_req) {
-      this->quick_shut_down();
-      return;
-    }
-
-    this->m_handshake_req->port = this->remote_address().port();
-    this->m_handshake_req->is_ssl = true;
-    this->https_request(*(this->m_handshake_req), "");
-
-    POSEIDON_LOG_INFO((
-        "Connecting WebSocket to `$3`: $4?$5",
-        "[WebSocket client session `$1` (class `$2`)]"),
-        this, typeid(*this), this->remote_address(),
-        this->m_handshake_req->raw_path, this->m_handshake_req->raw_query);
   }
 
 void
