@@ -233,16 +233,24 @@ import('pkgconfig').generate(libposeidon,
 # Rules for 'bin/poseidon'
 #===========================================================
 
-executable('poseidon',
-           build_subdir: 'bin',
-           implicit_include_directories: false,
-           include_directories: include_directories('.'),
-           cpp_pch: 'poseidon/src/xprecompiled.hpp',
-           sources: [ 'poseidon/src/main.cpp' ],
-           dependencies: [ dep_pthread, dep_asteria ],
-           link_with: libposeidon,
-           install_rpath: '$ORIGIN/lib:$ORIGIN/../lib',
-           install: true)
+poseidon = executable('poseidon',
+      build_subdir: 'bin',
+      implicit_include_directories: false,
+      include_directories: include_directories('.'),
+      cpp_pch: 'poseidon/src/xprecompiled.hpp',
+      sources: [ 'poseidon/src/main.cpp' ],
+      dependencies: [ dep_pthread, dep_asteria ],
+      link_with: libposeidon,
+      link_args: [ '-Wl,--disable-new-dtags' ],
+      install_rpath: '$ORIGIN/lib:$ORIGIN/../lib',
+      install: true)
+
+run_target('run',
+      command: [ poseidon, meson.current_source_dir()/'etc/poseidon/' ])
+
+run_target('gdb',
+      command: [ 'gdb', '-ex', 'handle SIGPIPE pass print nostop', '--args',
+                 poseidon, meson.current_source_dir()/'etc/poseidon/' ])
 
 #===========================================================
 # Rules for default configuration files

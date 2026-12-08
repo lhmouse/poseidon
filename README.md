@@ -25,31 +25,25 @@ sudo apt-get install -y --no-install-recommends g++ meson ninja-build  \
 ```sh
 git submodule update --init
 
-cd asteria
-./makedeb.sh
-sudo dpkg -i *.deb
-cd ..
+(cd asteria &&
+ ./makedeb.sh
+ && sudo dpkg -i *.deb)
 
-cd dep
-./makedeb_hiredis.sh
-./makedeb_llhttp.sh
-./makedeb_mongo-c-driver.sh
-./makedeb_mysql-client.sh
-sudo dpkg -i *.deb
-cd ..
+(cd dep &&
+ ./makedeb_hiredis.sh &&
+ ./makedeb_llhttp.sh &&
+ ./makedeb_mongo-c-driver.sh &&
+ ./makedeb_mysql-client.sh &&
+ sudo dpkg -i *.deb)
 ```
 
-#### Build Poseidon
+#### Build and run Poseidon
 
 ```sh
-meson setup build_debug
-meson compile -Cbuild_debug
-```
-
-#### Start Poseidon in _build_debug_
-
-```sh
-./build_debug/poseidon ./etc/poseidon
+meson setup -Ddebug=true -Denable-debug-checks=true build_debug
+cd build_debug
+ninja
+ninja run   # Press Ctrl-C to quit.
 ```
 
 # License
