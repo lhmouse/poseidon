@@ -22,7 +22,6 @@ class MySQL_Connection
     details_mysql::scoped_MYSQL m_mysql;
     details_mysql::uniptr_STMT m_stmt;
     details_mysql::uniptr_RES m_meta;
-    details_mysql::uniptr_RES m_res;
 
   public:
     // Sets connection parameters. This function does not attempt to connect

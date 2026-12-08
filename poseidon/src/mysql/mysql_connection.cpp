@@ -26,7 +26,6 @@ MySQL_Connection::
 reset() noexcept
   {
     // Discard the current result set.
-    this->m_res.reset();
     this->m_meta.reset();
     this->m_stmt.reset();
 
@@ -170,7 +169,6 @@ execute(const cow_string& stmt, const cow_vector<MySQL_Value>& args)
           ::mysql_stmt_errno(this->m_stmt), ::mysql_stmt_error(this->m_stmt));
 
     // Discard the current result set.
-    this->m_res.reset();
     this->m_meta.reset();
     this->m_reset_clear = false;
 
