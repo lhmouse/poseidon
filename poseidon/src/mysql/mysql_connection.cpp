@@ -220,14 +220,20 @@ fetch_fields(cow_vector<cow_string>& output)
     if(!this->m_stmt)
       return false;
 
-    if(!this->m_meta)
-      this->m_meta.reset(::mysql_stmt_result_metadata(this->m_stmt));
-
-    if(!this->m_meta)
+    if(::mysql_stmt_field_count(this->m_stmt) == 0)
       return false;
 
+    if(!this->m_meta) {
+      this->m_meta.reset(::mysql_stmt_result_metadata(this->m_stmt));
+      if(!this->m_meta)
+        POSEIDON_THROW((
+            "Could not obtain MySQL result metadata: ERROR $1: $2",
+            "[`mysql_stmt_result_metadata()` failed]"),
+            ::mysql_stmt_errno(this->m_stmt), ::mysql_stmt_error(this->m_stmt));
+    }
+
     ::MYSQL_FIELD* meta_fields = ::mysql_fetch_fields(this->m_meta);
-    size_t nfields = ::mysql_stmt_field_count(this->m_stmt);
+    size_t nfields = ::mysql_num_fields(this->m_meta);
 
     output.resize(nfields);
     for(size_t col = 0;  col != nfields;  ++col) {
@@ -247,26 +253,34 @@ fetch_row(cow_vector<MySQL_Value>& output)
     if(!this->m_stmt)
       return false;
 
-    ::MYSQL_FIELD* meta_fields = nullptr;
-    size_t nfields = ::mysql_stmt_field_count(this->m_stmt);
-    ::std::vector<::MYSQL_BIND> binds(nfields);
+    if(::mysql_stmt_field_count(this->m_stmt) == 0)
+      return false;
 
-    if(!this->m_meta)
+    if(!this->m_meta) {
       this->m_meta.reset(::mysql_stmt_result_metadata(this->m_stmt));
+      if(!this->m_meta)
+        POSEIDON_THROW((
+            "Could not obtain MySQL result metadata: ERROR $1: $2",
+            "[`mysql_stmt_result_metadata()` failed]"),
+            ::mysql_stmt_errno(this->m_stmt), ::mysql_stmt_error(this->m_stmt));
+    }
 
-    if(this->m_meta)
-      meta_fields = ::mysql_fetch_fields(this->m_meta);
+    ::MYSQL_FIELD* meta_fields = ::mysql_fetch_fields(this->m_meta);
+    size_t nfields = ::mysql_num_fields(this->m_meta);
 
     struct timespec ts;
     struct tm tm;
     ::std::vector<::MYSQL_TIME> time_buf;
 
+    ::std::vector<::MYSQL_BIND> binds(nfields);
     output.resize(nfields);
     for(size_t col = 0;  col != nfields;  ++col) {
-      // Prepare output buffers. When there is no metadata o we can't know the
-      // type of this field, the output is written as an omnipotent string.
-      uint32_t field_type = meta_fields ? meta_fields[col].type : MYSQL_TYPE_BLOB;
-      switch(field_type) {
+      // XXX: Why aren't they used by default?
+      binds[col].length = &(binds[col].length_value);
+      binds[col].error = &(binds[col].error_value);
+      binds[col].is_null = &(binds[col].is_null_value);
+
+      switch(static_cast<uint32_t>(meta_fields[col].type)) {
         case MYSQL_TYPE_NULL:
           binds[col].buffer_type = MYSQL_TYPE_NULL;
           binds[col].buffer = nullptr;
@@ -306,11 +320,6 @@ fetch_row(cow_vector<MySQL_Value>& output)
           binds[col].buffer_length = output.mut(col).open_blob().size();
           break;
       }
-
-      // XXX: What are these fields used for? Why aren't they used by default?
-      binds[col].length = &(binds[col].length_value);
-      binds[col].error = &(binds[col].error_value);
-      binds[col].is_null = &(binds[col].is_null_value);
     }
 
     if(::mysql_stmt_bind_result(this->m_stmt, binds.data()) != 0)
