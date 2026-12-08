@@ -317,6 +317,8 @@ enqueue(uint8_t level, const char* func, const char* file, uint32_t line, const 
     // Enqueue the element.
     plain_mutex::unique_lock lock(this->m_queue_mutex);
     this->m_queue.emplace_back(move(msg));
+    lock.unlock();
+
     this->m_queue_avail.notify_one();
   }
 

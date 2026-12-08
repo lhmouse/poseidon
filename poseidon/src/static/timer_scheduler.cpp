@@ -115,6 +115,8 @@ insert_weak(const shptr<Abstract_Timer>& timer, milliseconds delay, milliseconds
     plain_mutex::unique_lock lock(this->m_pq_mutex);
     this->m_pq.emplace_back(move(elem));
     ::std::push_heap(this->m_pq.mut_begin(), this->m_pq.mut_end(), Timer_Comparator());
+    lock.unlock();
+
     this->m_pq_avail.notify_one();
   }
 

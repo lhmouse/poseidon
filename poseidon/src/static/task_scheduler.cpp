@@ -53,6 +53,8 @@ launch(const shptr<Abstract_Task>& task)
     // Insert the task.
     plain_mutex::unique_lock lock(this->m_queue_mutex);
     this->m_queue_back.emplace_back(task);
+    lock.unlock();
+
     this->m_queue_avail.notify_one();
   }
 
