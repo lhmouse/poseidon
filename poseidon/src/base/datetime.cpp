@@ -163,7 +163,7 @@ print_rfc1123_partial(char* str) const noexcept
     struct timespec ts;
     timespec_from_system_time(ts, this->m_tp);
     ts.tv_nsec = 0;
-    ts.tv_sec = ::asteria::clamp_cast<::time_t>(ts.tv_sec, -2208988800, 253402300799);
+    ts.tv_sec = clamp_cast<::time_t>(ts.tv_sec, -2208988800, 253402300799);
     struct tm tm;
     ::gmtime_r(&(ts.tv_sec), &tm);
 
@@ -180,7 +180,7 @@ print_rfc850_partial(char* str) const noexcept
     struct timespec ts;
     timespec_from_system_time(ts, this->m_tp);
     ts.tv_nsec = 0;
-    ts.tv_sec = ::asteria::clamp_cast<::time_t>(ts.tv_sec, -2208988800, 253402300799);
+    ts.tv_sec = clamp_cast<::time_t>(ts.tv_sec, -2208988800, 253402300799);
     struct tm tm;
     ::gmtime_r(&(ts.tv_sec), &tm);
 
@@ -197,7 +197,7 @@ print_asctime_partial(char* str) const noexcept
     struct timespec ts;
     timespec_from_system_time(ts, this->m_tp);
     ts.tv_nsec = 0;
-    ts.tv_sec = ::asteria::clamp_cast<::time_t>(ts.tv_sec, -2208988800, 253402300799);
+    ts.tv_sec = clamp_cast<::time_t>(ts.tv_sec, -2208988800, 253402300799);
     struct tm tm;
     ::gmtime_r(&(ts.tv_sec), &tm);
 
@@ -214,7 +214,7 @@ print_cookie_partial(char* str) const noexcept
     struct timespec ts;
     timespec_from_system_time(ts, this->m_tp);
     ts.tv_nsec = 0;
-    ts.tv_sec = ::asteria::clamp_cast<::time_t>(ts.tv_sec, -2208988800, 253402300799);
+    ts.tv_sec = clamp_cast<::time_t>(ts.tv_sec, -2208988800, 253402300799);
     struct tm tm;
     ::gmtime_r(&(ts.tv_sec), &tm);
 
@@ -231,7 +231,7 @@ print_git_partial(char* str) const noexcept
     struct timespec ts;
     timespec_from_system_time(ts, this->m_tp);
     ts.tv_nsec = 0;
-    ts.tv_sec = ::asteria::clamp_cast<::time_t>(ts.tv_sec, -2208988800, 253402300799);
+    ts.tv_sec = clamp_cast<::time_t>(ts.tv_sec, -2208988800, 253402300799);
     struct tm tm;
     ::localtime_r(&(ts.tv_sec), &tm);
 
