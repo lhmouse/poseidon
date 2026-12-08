@@ -241,7 +241,7 @@ poseidon = executable('poseidon',
       sources: [ 'poseidon/src/main.cpp' ],
       dependencies: [ dep_pthread, dep_asteria ],
       link_with: libposeidon,
-      link_args: [ '-Wl,--disable-new-dtags' ],
+      link_args: [ '-Wl,--disable-new-dtags', '-Wl,--no-undefined' ],
       install_rpath: '$ORIGIN/lib:$ORIGIN/../lib',
       install: true)
 
