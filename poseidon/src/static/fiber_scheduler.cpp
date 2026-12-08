@@ -307,13 +307,13 @@ thread_loop()
     if(!this->m_pq.empty())
       time_to_wait = this->m_pq.front()->check_time - now;
 
-    if(time_to_wait > 0ms) {
+    if(time_to_wait > 0ns) {
       // Rebuild the heap when there is nothing to do. `async_time` can be
       // modified by other threads arbitrarily, so it has to be copied to
       // somewhere safe first.
       bool remake_heap = false;
       for(const auto& ptr : this->m_pq) {
-        auto async_time = ptr->async_time.load();
+        steady_time async_time = ptr->async_time.load();
         if(ptr->check_time != async_time) {
           remake_heap = true;
           ptr->check_time = async_time;
@@ -326,8 +326,8 @@ thread_loop()
         time_to_wait = this->m_pq.front()->check_time - now;
       }
 
-      time_to_wait = ::asteria::min(time_to_wait, this->m_pq_wait * 2 + 1us);
-      this->m_pq_wait = ::asteria::clamp(time_to_wait, 0ms, 500ms);
+      time_to_wait = ::asteria::clamp(time_to_wait, 0ms, 500ms);
+      this->m_pq_wait = ::asteria::min(time_to_wait, this->m_pq_wait * 2 + 1us);
       if(this->m_pq_wait > 0ms) {
         POSEIDON_LOG_TRACE(("Going to sleep for $1"), this->m_pq_wait);
         this->m_pq_avail.wait_for(lock, this->m_pq_wait);
