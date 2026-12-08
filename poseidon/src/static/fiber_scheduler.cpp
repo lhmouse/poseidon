@@ -303,9 +303,10 @@ thread_loop()
 
     lock.lock(this->m_pq_mutex);
     const steady_time now = steady_clock::now();
-    nanoseconds time_to_wait = 999ms;
+    nanoseconds time_to_wait = 1min;
     if(!this->m_pq.empty())
       time_to_wait = this->m_pq.front()->check_time - now;
+
     if(time_to_wait > 0ms) {
       // Rebuild the heap when there is nothing to do. `async_time` can be
       // modified by other threads arbitrarily, so it has to be copied to
