@@ -209,7 +209,7 @@ struct Easy_HTTP_Server_Session final : HTTP_Server_Session
       {
         Event event;
         event.type = Easy_HTTP_Server::event_request;
-        if(req.is_proxy) {
+        if(req.is_absolute) {
           event.status = http_status_forbidden;
           event.req.method = req.method;
           event.req.close_after_content = true;

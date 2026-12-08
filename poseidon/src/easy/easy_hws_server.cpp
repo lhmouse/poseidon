@@ -227,7 +227,7 @@ struct Easy_HWS_Server_Session final : WS_Server_Session
 
         Event event;
         event.type = Easy_HWS_Server::event_http;
-        if(req.is_proxy) {
+        if(req.is_absolute) {
           event.http_status = http_status_forbidden;
           event.http_req.method = req.method;
           event.http_req.close_after_content = true;
@@ -255,7 +255,7 @@ struct Easy_HWS_Server_Session final : WS_Server_Session
     do_on_ws_accepted(HTTP_Request_Headers&& req) override
       {
         tinyfmt_ln fmt;
-        req.is_proxy = true;  // ensure absolute form
+        req.is_absolute = true;
         req.encode_uri(fmt, nullptr);
 
         Event event;

@@ -159,14 +159,14 @@ http_request(HTTP_Request_Headers& req, chars_view data)
         req.headers.erase(index --, 1);
       else if(req.headers[index].first == "Content-Length")
         req.headers.erase(index --, 1);
-      else if(!req.is_proxy && (req.headers[index].first == "Host"))
+      else if(!req.is_absolute && (req.headers[index].first == "Host"))
         has_host = true;
 
     // Ensure `Host:` is set, as per HTTP/1.1.
-    if(!req.is_proxy && !has_host)
-      req.headers.emplace_back(&"Host",
-            this->m_default_host.empty() ? this->remote_address().to_string()
-                                         : this->m_default_host);
+    if(!req.is_absolute && !has_host)
+      req.headers.emplace_back(&"Host", this->m_default_host.empty()
+                                          ? this->remote_address().to_string()
+                                          : this->m_default_host);
 
     // For a request, lack of `Content-Length:` means there's no message body.
     // When a message body is given, do set it.
@@ -206,14 +206,14 @@ http_chunked_request_start(HTTP_Request_Headers& req)
         req.headers.erase(index --, 1);
       else if(req.headers[index].first == "Content-Length")
         req.headers.erase(index --, 1);
-      else if(!req.is_proxy && (req.headers[index].first == "Host"))
+      else if(!req.is_absolute && (req.headers[index].first == "Host"))
         has_host = true;
 
     // Ensure `Host:` is set, as per HTTP/1.1.
-    if(!req.is_proxy && !has_host)
-      req.headers.emplace_back(&"Host",
-            this->m_default_host.empty() ? this->remote_address().to_string()
-                                         : this->m_default_host);
+    if(!req.is_absolute && !has_host)
+      req.headers.emplace_back(&"Host", this->m_default_host.empty()
+                                          ? this->remote_address().to_string()
+                                          : this->m_default_host);
 
     // Write a chunked header.
     req.headers.emplace_back(&"Transfer-Encoding", &"chunked");

@@ -45,7 +45,7 @@ encode_and_set_path(chars_view path)
           break;
       }
 
-    if(this->raw_path.empty())
+    if(this->raw_path == "")
       this->raw_path = &"/";
   }
 
@@ -53,7 +53,7 @@ void
 HTTP_Request_Headers::
 encode_and_append_query(chars_view key, chars_view value)
   {
-    if(!this->raw_query.empty())
+    if(this->raw_query != "")
       this->raw_query.push_back('&');
 
     char seq[4] = "%";
@@ -125,8 +125,9 @@ void
 HTTP_Request_Headers::
 encode_uri(tinyfmt& fmt, const char* scheme_opt) const
   {
-    if(this->is_proxy && (this->method != http_method_CONNECT)) {
-      // The URI must be in absolute form.
+    if(this->is_absolute && (this->method != http_method_CONNECT)) {
+      // An explicit scheme indicates a request to a proxy; otherwise it
+      // indicates a request to an origin server.
       if(scheme_opt)
         fmt << scheme_opt << "://";
 
@@ -134,13 +135,15 @@ encode_uri(tinyfmt& fmt, const char* scheme_opt) const
         fmt << this->raw_userinfo << '@';
     }
 
-    if(this->is_proxy || (this->method == http_method_CONNECT)) {
-      // Write the host.
+    if(this->is_absolute || (this->method == http_method_CONNECT)) {
+      // Write the host; if it is an IPv6 address, write it in brackets.
       if(this->raw_host.find(':') != this->raw_host.npos)
         fmt << '[' << this->raw_host << ']';
       else
         fmt << this->raw_host;
 
+      // Add a port if a non-default one is specified. For a CONNECT request,
+      // the port is mandatory and shall be supplied by the user.
       if((this->port != 0) || (this->method == http_method_CONNECT))
         fmt << ':' << this->port;
     }
@@ -151,10 +154,10 @@ encode_uri(tinyfmt& fmt, const char* scheme_opt) const
         fmt << '/' << this->raw_path;
       else
         fmt << this->raw_path;
-    }
 
-    if((this->method != http_method_CONNECT) && (this->raw_query != ""))
-      fmt << '?' << this->raw_query;
+      if(this->raw_query != "")
+        fmt << '?' << this->raw_query;
+    }
   }
 
 void

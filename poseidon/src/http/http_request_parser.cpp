@@ -135,7 +135,7 @@ HTTP_Request_Parser::s_llhttp_settings =
 
           this->m_headers.raw_host.assign(ref.host.p, ref.host.n);
           this->m_headers.port = ref.port_num;
-          this->m_headers.is_proxy = true;
+          this->m_headers.is_absolute = true;
           this->m_headers.host_set = true;
         }
         else if((this->m_headers.method == http_method_OPTIONS) && (this->m_stash == "*")) {
@@ -170,7 +170,7 @@ HTTP_Request_Parser::s_llhttp_settings =
               return -1;  // fail
 
             this->m_headers.raw_host.assign(ref.host.p, ref.host.n);
-            this->m_headers.is_proxy = true;
+            this->m_headers.is_absolute = true;
             this->m_headers.host_set = true;
 
             if(ref.port.n != 0)
@@ -247,16 +247,18 @@ HTTP_Request_Parser::s_llhttp_settings =
         if(this->m_hreq >= hreq_headers_done)  // chunk trailer
           return 0;
 
-        if(!this->m_headers.is_proxy && (this->m_headers.headers.back().first == "Host")) {
+        if(!this->m_headers.is_absolute && (this->m_headers.headers.back().first == "Host")) {
+          // For an origin-form request, the host name is specified by a
+          // `Host:` header. Multiple `Host:` headers are not allowed.
           if(this->m_headers.host_set)
-            return -1;  // multiple `Host:` not allowed
+            return -1;
 
           Network_Reference ref;
           if(parse_network_reference(ref, this->m_stash) != this->m_stash.size())
-            return -1;  // malformed `Host:`
+            return -1;
 
           if((ref.path.n != 0) || (ref.query.n != 0) || (ref.fragment.n != 0))
-            return -1;  // not an authority
+            return -1;
 
           this->m_headers.raw_host.assign(ref.host.p, ref.host.n);
           this->m_headers.port = ref.port_num;

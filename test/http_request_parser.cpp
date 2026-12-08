@@ -21,7 +21,7 @@ main()
 
     HTTP_Request_Headers proxy_request;
     proxy_request.method = http_method_GET;
-    proxy_request.is_proxy = true;
+    proxy_request.is_absolute = true;
     proxy_request.raw_host = &"2001:db8::1";
     proxy_request.port = 8080;
     proxy_request.raw_path = &"/resource";
@@ -34,7 +34,7 @@ main()
     // The scheme of an absolute-form request target follows `is_ssl`.
     HTTP_Request_Headers proxy_ssl_request;
     proxy_ssl_request.method = http_method_GET;
-    proxy_ssl_request.is_proxy = true;
+    proxy_ssl_request.is_absolute = true;
     proxy_ssl_request.is_ssl = true;
     proxy_ssl_request.raw_host = &"example.com";
     proxy_ssl_request.port = 8443;
@@ -55,23 +55,23 @@ main()
               == "[2001:db8::1]:8080/resource");
 
     // Userinfo is part of an absolute-form request target only.
-    HTTP_Request_Headers userinfo_proxy_request;
-    userinfo_proxy_request.method = http_method_GET;
-    userinfo_proxy_request.is_proxy = true;
-    userinfo_proxy_request.raw_userinfo = &"user";
-    userinfo_proxy_request.raw_host = &"example.com";
-    userinfo_proxy_request.raw_path = &"/resource";
+    HTTP_Request_Headers userinfo_request;
+    userinfo_request.method = http_method_GET;
+    userinfo_request.is_absolute = true;
+    userinfo_request.raw_userinfo = &"user";
+    userinfo_request.raw_host = &"example.com";
+    userinfo_request.raw_path = &"/resource";
 
-    tinyfmt_str userinfo_proxy_fmt;
-    userinfo_proxy_request.encode(userinfo_proxy_fmt);
-    POSEIDON_TEST_CHECK(userinfo_proxy_fmt.extract_string()
+    tinyfmt_str userinfo_fmt;
+    userinfo_request.encode(userinfo_fmt);
+    POSEIDON_TEST_CHECK(userinfo_fmt.extract_string()
                         == "GET http://user@example.com/resource HTTP/1.1\r\n\r\n");
 
     // A CONNECT request target is in authority-form, which cannot contain
-    // userinfo, even if `is_proxy` has been set.
+    // userinfo, even if `is_absolute` has been set.
     HTTP_Request_Headers userinfo_connect_request;
     userinfo_connect_request.method = http_method_CONNECT;
-    userinfo_connect_request.is_proxy = true;
+    userinfo_connect_request.is_absolute = true;
     userinfo_connect_request.raw_userinfo = &"user";
     userinfo_connect_request.raw_host = &"example.com";
     userinfo_connect_request.port = 443;
@@ -134,7 +134,7 @@ main()
     POSEIDON_TEST_CHECK(parser.headers().method == http_method_CONNECT);
     POSEIDON_TEST_CHECK(parser.headers().raw_host == "2001:db8::1");
     POSEIDON_TEST_CHECK(parser.headers().port == 443);
-    POSEIDON_TEST_CHECK(parser.headers().is_proxy);
+    POSEIDON_TEST_CHECK(parser.headers().is_absolute);
 
     HTTP_Request_Parser invalid_parser;
     linear_buffer invalid_data;
@@ -183,7 +183,7 @@ main()
     origin_slashes_parser.parse_headers_from_stream(origin_slashes_data, false);
     POSEIDON_TEST_CHECK(!origin_slashes_parser.error());
     POSEIDON_TEST_CHECK(origin_slashes_parser.headers_complete());
-    POSEIDON_TEST_CHECK(!origin_slashes_parser.headers().is_proxy);
+    POSEIDON_TEST_CHECK(!origin_slashes_parser.headers().is_absolute);
     POSEIDON_TEST_CHECK(origin_slashes_parser.headers().raw_path == "/r");
     POSEIDON_TEST_CHECK(origin_slashes_parser.headers().raw_query
                         == "u=http://example.com");
@@ -196,7 +196,7 @@ main()
     absolute_parser.parse_headers_from_stream(absolute_data, false);
     POSEIDON_TEST_CHECK(!absolute_parser.error());
     POSEIDON_TEST_CHECK(absolute_parser.headers_complete());
-    POSEIDON_TEST_CHECK(absolute_parser.headers().is_proxy);
+    POSEIDON_TEST_CHECK(absolute_parser.headers().is_absolute);
     POSEIDON_TEST_CHECK(absolute_parser.headers().is_ssl);
     POSEIDON_TEST_CHECK(absolute_parser.headers().raw_userinfo == "user");
     POSEIDON_TEST_CHECK(absolute_parser.headers().raw_host == "example.com");
@@ -212,12 +212,12 @@ main()
     host_port_parser.parse_headers_from_stream(host_port_data, false);
     POSEIDON_TEST_CHECK(!host_port_parser.error());
     POSEIDON_TEST_CHECK(host_port_parser.headers_complete());
-    POSEIDON_TEST_CHECK(!host_port_parser.headers().is_proxy);
+    POSEIDON_TEST_CHECK(!host_port_parser.headers().is_absolute);
     POSEIDON_TEST_CHECK(host_port_parser.headers().raw_host == "example.com");
     POSEIDON_TEST_CHECK(host_port_parser.headers().port == 8080);
 
     HTTP_Request_Headers host_port_headers = host_port_parser.headers();
-    host_port_headers.is_proxy = true;
+    host_port_headers.is_absolute = true;
 
     tinyfmt_str host_port_fmt;
     host_port_headers.encode_uri(host_port_fmt, "scheme");
@@ -235,7 +235,7 @@ main()
     POSEIDON_TEST_CHECK(host_v6_parser.headers().port == 8443);
 
     HTTP_Request_Headers host_v6_headers = host_v6_parser.headers();
-    host_v6_headers.is_proxy = true;
+    host_v6_headers.is_absolute = true;
 
     tinyfmt_str host_v6_fmt;
     host_v6_headers.encode_uri(host_v6_fmt, "scheme2");

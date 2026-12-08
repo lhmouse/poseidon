@@ -159,7 +159,7 @@ struct Easy_WSS_Server_Session final : WSS_Server_Session
     do_on_wss_accepted(HTTP_Request_Headers&& req) override
       {
         tinyfmt_ln fmt;
-        req.is_proxy = true;  // ensure absolute form
+        req.is_absolute = true;
         req.encode_uri(fmt, nullptr);
 
         Event event;

@@ -257,7 +257,7 @@ void
 WS_Server_Session::
 do_ws_complete_handshake(HTTP_Request_Headers&& req)
   {
-    if(req.is_proxy) {
+    if(req.is_absolute) {
       // Reject proxy requests.
       this->do_on_http_request_error(req.method, http_status_forbidden);
       return;

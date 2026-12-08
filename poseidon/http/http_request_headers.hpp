@@ -19,7 +19,7 @@ struct HTTP_Request_Headers
       struct {
         uint16_t port;
         HTTP_Version http_version;
-        uint8_t is_proxy : 1;
+        uint8_t is_absolute : 1;
         uint8_t is_ssl : 1;
         uint8_t host_set : 1;
         uint8_t close_after_content : 1;
