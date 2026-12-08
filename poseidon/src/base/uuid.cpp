@@ -84,22 +84,33 @@ size_t
 UUID::
 print_partial(char* str) const noexcept
   {
-    //            0123456789012345678901234567890123456
-    // * str    : xxxxxxxx-xxxx-Myyy-Nzzz-zzzzzzzzzzzz.
-    // * hexstr : xxxxxxxxxxxxMyyyNzzzzzzzzzzzzzzz.
-    char hexstr[33];
-    hex_encode_16_partial(hexstr, this->m_bytes.data());
+    // Split the higher and lower halves into two SSE registers.
+    __m128i tv = _mm_loadu_si128(reinterpret_cast<const __m128i*>(&(this->m_bytes)));
+    __m128i digits_hi = _mm_and_si128(_mm_srli_epi64(tv, 4), _mm_set1_epi8(15));
+    __m128i digits_lo = _mm_and_si128(tv, _mm_set1_epi8(15));
 
+    // Convert digits into their string forms:
+    //   xdigit := val + '0' + (-(val > 9) & ('a' - 10 - '0'))
+    tv = _mm_and_si128(_mm_cmpgt_epi8(digits_hi, _mm_set1_epi8(9)), _mm_set1_epi8(39));
+    digits_hi = _mm_add_epi8(_mm_add_epi8(digits_hi, _mm_set1_epi8('0')), tv);
+    tv = _mm_and_si128(_mm_cmpgt_epi8(digits_lo, _mm_set1_epi8(9)), _mm_set1_epi8(39));
+    digits_lo = _mm_add_epi8(_mm_add_epi8(digits_lo, _mm_set1_epi8('0')), tv);
+
+    // Rearrange digits in the correct order.
+    __m128i str_lo = _mm_unpacklo_epi8(digits_hi, digits_lo);
+    __m128i str_hi = _mm_unpackhi_epi8(digits_hi, digits_lo);
+
+    // Write fields backwards.
     str[36] = 0;
-    ::memcpy(str + 20, hexstr + 16, 16);
+    _mm_storeu_si128(reinterpret_cast<__m128i*>(str + 20), str_hi);
     str[23] = '-';
-    ::memcpy(str + 19, hexstr + 16,  4);
+    _mm_storeu_si32(reinterpret_cast<int32_t*>(str + 19), str_hi);
     str[18] = '-';
-    ::memcpy(str + 14, hexstr + 12,  4);
+    _mm_storeu_si32(reinterpret_cast<int32_t*>(str + 14), _mm_bsrli_si128(str_lo, 12));
     str[13] = '-';
-    ::memcpy(str +  9, hexstr +  8,  4);
-    str[ 8] = '-';
-    ::memcpy(str +  0, hexstr +  0,  8);
+    _mm_storeu_si32(reinterpret_cast<int32_t*>(str + 9), _mm_bsrli_si128(str_lo, 8));
+    str[8] = '-';
+    _mm_storeu_si64(reinterpret_cast<int64_t*>(str), str_lo);
     return 36;
   }
 

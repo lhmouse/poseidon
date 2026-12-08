@@ -32,11 +32,6 @@ implode(const cow_vector<cow_string>& segments, char delim = ',');
 void
 quote_json_string(tinyfmt& buf, const cow_string& str);
 
-// Converts 16 bytes into a hexadecimal string. Exactly 33 characters will be
-// written, including a null terminator.
-void
-hex_encode_16_partial(char* str, const void* data) noexcept;
-
 // Generates a cryptographically-secure random byte sequence. Please be
 // advised that this function may be very slow.
 void

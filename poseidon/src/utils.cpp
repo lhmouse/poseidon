@@ -178,27 +178,6 @@ quote_json_string(tinyfmt& buf, const cow_string& str)
   }
 
 void
-hex_encode_16_partial(char* str, const void* data) noexcept
-  {
-    // Split the higher and lower halves into two SSE registers.
-    __m128i tval = _mm_loadu_si128(static_cast<const __m128i*>(data));
-    __m128i hi = _mm_and_si128(_mm_srli_epi64(tval, 4), _mm_set1_epi8(15));
-    __m128i lo = _mm_and_si128(tval, _mm_set1_epi8(15));
-
-    // Convert digits into their string forms:
-    //   xdigit := val + '0' + (-(val > 9) & ('a' - 10 - '0'))
-    tval = _mm_and_si128(_mm_cmpgt_epi8(hi, _mm_set1_epi8(9)), _mm_set1_epi8(39));
-    hi = _mm_add_epi8(_mm_add_epi8(hi, _mm_set1_epi8('0')), tval);
-    tval = _mm_and_si128(_mm_cmpgt_epi8(lo, _mm_set1_epi8(9)), _mm_set1_epi8(39));
-    lo = _mm_add_epi8(_mm_add_epi8(lo, _mm_set1_epi8('0')), tval);
-
-    // Rearrange digits in the correct order.
-    _mm_storeu_si128(reinterpret_cast<__m128i*>(str), _mm_unpacklo_epi8(hi, lo));
-    _mm_storeu_si128(reinterpret_cast<__m128i*>(str + 16), _mm_unpackhi_epi8(hi, lo));
-    str[32] = 0;
-  }
-
-void
 random_bytes(void* ptr, size_t size) noexcept
   {
     if(::RAND_bytes_ex(nullptr, static_cast<unsigned char*>(ptr), size, 64) != 1)
