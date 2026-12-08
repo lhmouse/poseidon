@@ -256,7 +256,7 @@ struct Easy_HWSS_Server_Session final : WSS_Server_Session
       {
         tinyfmt_ln fmt;
         req.is_proxy = true;  // ensure absolute form
-        req.encode_uri(fmt);
+        req.encode_uri(fmt, nullptr);
 
         Event event;
         event.type = Easy_HWSS_Server::event_open;

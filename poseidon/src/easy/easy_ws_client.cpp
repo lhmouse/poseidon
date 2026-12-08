@@ -161,7 +161,7 @@ struct Easy_WS_Client_Session final : WS_Client_Session
       {
         tinyfmt_ln fmt;
         req.is_proxy = true;  // ensure absolute form
-        req.encode_uri(fmt);
+        req.encode_uri(fmt, nullptr);
 
         Event event;
         event.type = Easy_WS_Client::event_open;

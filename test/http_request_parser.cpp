@@ -31,6 +31,29 @@ main()
     POSEIDON_TEST_CHECK(proxy_fmt.extract_string()
               == "GET http://[2001:db8::1]:8080/resource HTTP/1.1\r\n\r\n");
 
+    // The scheme of an absolute-form request target follows `is_ssl`.
+    HTTP_Request_Headers proxy_ssl_request;
+    proxy_ssl_request.method = http_method_GET;
+    proxy_ssl_request.is_proxy = true;
+    proxy_ssl_request.is_ssl = true;
+    proxy_ssl_request.raw_host = &"example.com";
+    proxy_ssl_request.port = 8443;
+    proxy_ssl_request.raw_path = &"/resource";
+
+    tinyfmt_str proxy_ssl_fmt;
+    proxy_ssl_request.encode(proxy_ssl_fmt);
+    POSEIDON_TEST_CHECK(proxy_ssl_fmt.extract_string()
+              == "GET https://example.com:8443/resource HTTP/1.1\r\n\r\n");
+
+    // `encode_uri()` does not invent a scheme when none is given. This is what
+    // the easy layer uses for `event_open`.
+    HTTP_Request_Headers no_scheme_headers = proxy_request;
+
+    tinyfmt_str no_scheme_fmt;
+    no_scheme_headers.encode_uri(no_scheme_fmt, nullptr);
+    POSEIDON_TEST_CHECK(no_scheme_fmt.extract_string()
+              == "[2001:db8::1]:8080/resource");
+
     HTTP_Request_Headers options_request;
     options_request.method = http_method_OPTIONS;
     options_request.raw_path = &"/resource";
@@ -160,9 +183,9 @@ main()
     host_port_headers.is_proxy = true;
 
     tinyfmt_str host_port_fmt;
-    host_port_headers.encode_uri(host_port_fmt);
+    host_port_headers.encode_uri(host_port_fmt, "scheme");
     POSEIDON_TEST_CHECK(host_port_fmt.extract_string()
-                        == "http://example.com:8080/resource");
+                        == "scheme://example.com:8080/resource");
 
     // Brackets around an IPv6 address in `Host:` are not part of `raw_host`.
     HTTP_Request_Parser host_v6_parser;
@@ -178,9 +201,9 @@ main()
     host_v6_headers.is_proxy = true;
 
     tinyfmt_str host_v6_fmt;
-    host_v6_headers.encode_uri(host_v6_fmt);
+    host_v6_headers.encode_uri(host_v6_fmt, "scheme2");
     POSEIDON_TEST_CHECK(host_v6_fmt.extract_string()
-                        == "http://[2001:db8::1]:8443/resource");
+                        == "scheme2://[2001:db8::1]:8443/resource");
 
     // An unsupported scheme is `Bad Request`.
     HTTP_Request_Parser ftp_parser;

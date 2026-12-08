@@ -123,18 +123,13 @@ encode_and_append_query(chars_view key, chars_view value)
 
 void
 HTTP_Request_Headers::
-encode_uri(tinyfmt& fmt) const
+encode_uri(tinyfmt& fmt, const char* scheme_opt) const
   {
-    if(this->is_proxy && (this->method != http_method_CONNECT)) {
-      // The URI shall be absolute.
-      if(this->is_ssl)
-        fmt << "https://";
-      else
-        fmt << "http://";
+    if(scheme_opt)
+      fmt << scheme_opt << "://";
 
-      if(this->raw_userinfo != "")
-        fmt << this->raw_userinfo << '@';
-    }
+    if(this->is_proxy && (this->raw_userinfo != ""))
+      fmt << this->raw_userinfo << '@';
 
     if(this->is_proxy || (this->method == http_method_CONNECT)) {
       // Write the host.
@@ -178,7 +173,11 @@ encode(tinyfmt& fmt) const
       fmt.putn(temp, len + 1);
     }
 
-    this->encode_uri(fmt);
+    const char* scheme = nullptr;
+    if(this->is_proxy && (this->method != http_method_CONNECT))
+      scheme = "http\0https" + 5U * this->is_ssl;
+
+    this->encode_uri(fmt, scheme);
     fmt << " HTTP/1.1";
 
     // Write request headers. Empty headers are ignored.
