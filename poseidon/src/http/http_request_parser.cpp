@@ -160,12 +160,6 @@ HTTP_Request_Parser::s_llhttp_settings =
             else
               return -1;  // fail
 
-            pos = this->m_stash.find_of("@/");
-            if((pos != this->m_stash.npos) && (this->m_stash[pos] == '@')) {
-              this->m_headers.raw_userinfo.assign(this->m_stash, 0, pos);
-              this->m_stash.erase(0, pos + 1);
-            }
-
             if(parse_network_reference(ref, this->m_stash) != this->m_stash.size())
               return -1;  // fail
 
@@ -353,7 +347,6 @@ HTTP_Request_Parser::
 deallocate() noexcept
   {
     ::asteria::exchange(this->m_headers.raw_host);
-    ::asteria::exchange(this->m_headers.raw_userinfo);
     ::asteria::exchange(this->m_headers.raw_path);
     ::asteria::exchange(this->m_headers.raw_query);
     ::asteria::exchange(this->m_headers.headers);

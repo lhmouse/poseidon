@@ -54,33 +54,6 @@ main()
     POSEIDON_TEST_CHECK(no_scheme_fmt.extract_string()
               == "[2001:db8::1]:8080/resource");
 
-    // Userinfo is part of an absolute-form request target only.
-    HTTP_Request_Headers userinfo_request;
-    userinfo_request.method = http_method_GET;
-    userinfo_request.is_absolute = true;
-    userinfo_request.raw_userinfo = &"user";
-    userinfo_request.raw_host = &"example.com";
-    userinfo_request.raw_path = &"/resource";
-
-    tinyfmt_str userinfo_fmt;
-    userinfo_request.encode(userinfo_fmt);
-    POSEIDON_TEST_CHECK(userinfo_fmt.extract_string()
-                        == "GET http://user@example.com/resource HTTP/1.1\r\n\r\n");
-
-    // A CONNECT request target is in authority-form, which cannot contain
-    // userinfo, even if `is_absolute` has been set.
-    HTTP_Request_Headers userinfo_connect_request;
-    userinfo_connect_request.method = http_method_CONNECT;
-    userinfo_connect_request.is_absolute = true;
-    userinfo_connect_request.raw_userinfo = &"user";
-    userinfo_connect_request.raw_host = &"example.com";
-    userinfo_connect_request.port = 443;
-
-    tinyfmt_str userinfo_connect_fmt;
-    userinfo_connect_request.encode(userinfo_connect_fmt);
-    POSEIDON_TEST_CHECK(userinfo_connect_fmt.extract_string()
-                        == "CONNECT example.com:443 HTTP/1.1\r\n\r\n");
-
     // A scheme is only meaningful for an absolute-form request target, and is
     // ignored otherwise.
     HTTP_Request_Headers origin_scheme_request;
@@ -188,21 +161,29 @@ main()
     POSEIDON_TEST_CHECK(origin_slashes_parser.headers().raw_query
                         == "u=http://example.com");
 
-    // An absolute URI indicates a proxy request, whose scheme is parsed apart.
+    // An absolute-form request target, whose scheme is parsed apart.
     HTTP_Request_Parser absolute_parser;
     linear_buffer absolute_data;
-    absolute_data.puts("GET HTTPS://user@example.com:8443/a/b?q=1 HTTP/1.1\r\n"
+    absolute_data.puts("GET HTTPS://example.com:8443/a/b?q=1 HTTP/1.1\r\n"
                        "Host: example.com\r\n\r\n");
     absolute_parser.parse_headers_from_stream(absolute_data, false);
     POSEIDON_TEST_CHECK(!absolute_parser.error());
     POSEIDON_TEST_CHECK(absolute_parser.headers_complete());
     POSEIDON_TEST_CHECK(absolute_parser.headers().is_absolute);
     POSEIDON_TEST_CHECK(absolute_parser.headers().is_ssl);
-    POSEIDON_TEST_CHECK(absolute_parser.headers().raw_userinfo == "user");
     POSEIDON_TEST_CHECK(absolute_parser.headers().raw_host == "example.com");
     POSEIDON_TEST_CHECK(absolute_parser.headers().port == 8443);
     POSEIDON_TEST_CHECK(absolute_parser.headers().raw_path == "/a/b");
     POSEIDON_TEST_CHECK(absolute_parser.headers().raw_query == "q=1");
+
+    // Userinfo is not accepted in a request target (RFC 9110).
+    HTTP_Request_Parser userinfo_parser;
+    linear_buffer userinfo_data;
+    userinfo_data.puts("GET http://user@example.com/a HTTP/1.1\r\n"
+                       "Host: example.com\r\n\r\n");
+    userinfo_parser.parse_headers_from_stream(userinfo_data, false);
+    POSEIDON_TEST_CHECK(userinfo_parser.error());
+    POSEIDON_TEST_CHECK(userinfo_parser.status_from_error() == http_status_bad_request);
 
     // An explicit port in `Host:` is parsed apart, so `raw_host` contains the
     // host only.

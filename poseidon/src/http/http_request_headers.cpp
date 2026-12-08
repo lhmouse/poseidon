@@ -125,15 +125,8 @@ void
 HTTP_Request_Headers::
 encode_uri(tinyfmt& fmt, const char* scheme_opt) const
   {
-    if(this->is_absolute && (this->method != http_method_CONNECT)) {
-      // An explicit scheme indicates a request to a proxy; otherwise it
-      // indicates a request to an origin server.
-      if(scheme_opt)
-        fmt << scheme_opt << "://";
-
-      if(this->raw_userinfo != "")
-        fmt << this->raw_userinfo << '@';
-    }
+    if(this->is_absolute && (this->method != http_method_CONNECT) && scheme_opt)
+      fmt << scheme_opt << "://";
 
     if(this->is_absolute || (this->method == http_method_CONNECT)) {
       // Write the host; if it is an IPv6 address, write it in brackets.

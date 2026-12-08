@@ -26,7 +26,6 @@ struct HTTP_Request_Headers
       };
     };
     cow_string raw_host;
-    cow_string raw_userinfo;
     cow_string raw_path;
     cow_string raw_query;
     cow_bivector<HTTP_Field_Name, HTTP_Value> headers;
@@ -44,7 +43,6 @@ struct HTTP_Request_Headers
         ::std::swap(this->method, other.method);
         ::std::swap(this->packed_fields_1, other.packed_fields_1);
         this->raw_host.swap(other.raw_host);
-        this->raw_userinfo.swap(other.raw_userinfo);
         this->raw_path.swap(other.raw_path);
         this->raw_query.swap(other.raw_query);
         this->headers.swap(other.headers);
@@ -58,7 +56,6 @@ struct HTTP_Request_Headers
         this->method = http_method_null;
         this->packed_fields_1 = 0;
         this->raw_host.clear();
-        this->raw_userinfo.clear();
         this->raw_path.clear();
         this->raw_query.clear();
         this->headers.clear();
