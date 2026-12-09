@@ -25,14 +25,8 @@ bool
 Redis_Connection::
 reset() noexcept
   {
-    // Discard all pending commands.
-    if(!this->m_reply.reset(static_cast<::redisReply*>(::redisCommand(
-                                this->m_redis, "DISCARD"))))
-      POSEIDON_THROW((
-          "Could not execute Redis command: ERROR $1: $2",
-          "[`redisCommand()` failed]"),
-          this->m_redis->err, this->m_redis->errstr);
-
+    // Discard all pending commands. The reply is discarded.
+    this->m_reply.reset(static_cast<::redisReply*>(::redisCommand(this->m_redis, "DISCARD")));
     this->m_reply.reset();
 
     // Check whether an error has occurred.
