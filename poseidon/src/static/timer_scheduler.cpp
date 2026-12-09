@@ -127,7 +127,7 @@ insert_weak(const shptr<Abstract_Timer>& timer, milliseconds delay, milliseconds
     lock.unlock();
 
     if(wait_ms != 0)
-      ::syscall(SYS_futex, &(this->m_pq_wait_ms), FUTEX_WAKE | FUTEX_PRIVATE_FLAG, 1);
+      ::syscall(SYS_futex, &(this->m_pq_wait_ms), FUTEX_WAKE | FUTEX_PRIVATE_FLAG, INT_MAX);
   }
 
 }  // namespace poseidon

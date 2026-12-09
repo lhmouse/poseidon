@@ -437,7 +437,7 @@ launch(const shptr<Abstract_Fiber>& fiber)
     lock.unlock();
 
     if(wait_ns != 0)
-      ::syscall(SYS_futex, &(this->m_pq_wait_ns), FUTEX_WAKE | FUTEX_PRIVATE_FLAG, 1);
+      ::syscall(SYS_futex, &(this->m_pq_wait_ns), FUTEX_WAKE | FUTEX_PRIVATE_FLAG, INT_MAX);
   }
 
 }  // namespace poseidon

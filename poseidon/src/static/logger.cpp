@@ -328,7 +328,7 @@ enqueue(uint8_t level, const char* func, const char* file, uint32_t line, const 
     lock.unlock();
 
     if(waiting != 0)
-      ::syscall(SYS_futex, &(this->m_queue_waiting), FUTEX_WAKE | FUTEX_PRIVATE_FLAG, 1);
+      ::syscall(SYS_futex, &(this->m_queue_waiting), FUTEX_WAKE | FUTEX_PRIVATE_FLAG, INT_MAX);
   }
 
 void
