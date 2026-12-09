@@ -5,7 +5,43 @@
 #include "../../static/task_scheduler.hpp"
 #include "../../base/abstract_task.hpp"
 #include "../../utils.hpp"
+#include <algorithm>
+#include <sys/syscall.h>
+#include <linux/futex.h>
 namespace poseidon {
+namespace {
+
+struct Queued_Task
+  {
+    shptr<Abstract_Task> task;
+    int nice;
+  };
+
+struct Task_Comparator
+  {
+    bool
+    operator()(const Queued_Task& lhs, const Queued_Task& rhs) noexcept
+      {
+        return lhs.nice > rhs.nice;
+      }
+
+    bool
+    operator()(const Queued_Task& lhs, int nice) noexcept
+      {
+        return lhs.nice > nice;
+      }
+
+    bool
+    operator()(int nice, const Queued_Task& rhs) noexcept
+      {
+        return nice > rhs.nice;
+      }
+  };
+
+}  // namespace
+
+POSEIDON_HIDDEN_X_STRUCT(Task_Scheduler,
+    Queued_Task);
 
 Task_Scheduler::
 Task_Scheduler() noexcept
@@ -21,15 +57,20 @@ void
 Task_Scheduler::
 thread_loop()
   {
-    plain_mutex::unique_lock lock(this->m_queue_mutex);
-    while(this->m_queue_front.empty() && this->m_queue_back.empty())
-      this->m_queue_avail.wait(lock);
+    plain_mutex::unique_lock lock(this->m_pq_mutex);
+    if(this->m_pq.empty()) {
+      this->m_pq_waiting = 1;
+      lock.unlock();
 
-    if(this->m_queue_front.empty())
-      this->m_queue_front.swap(this->m_queue_back);
+      ::syscall(SYS_futex, &(this->m_pq_waiting), FUTEX_WAIT | FUTEX_PRIVATE_FLAG, 1, nullptr);
+      return;
+    }
 
-    auto task = move(this->m_queue_front.back());
-    this->m_queue_front.pop_back();
+    this->m_pq_waiting = 0;
+    ::std::pop_heap(this->m_pq.mut_begin(), this->m_pq.mut_end(), Task_Comparator());
+    auto task = move(this->m_pq.back().task);
+    this->m_pq.pop_back();
+
     if(!task || task->m_abandoned.load())
       return;
 
@@ -45,17 +86,25 @@ thread_loop()
 
 void
 Task_Scheduler::
-launch(const shptr<Abstract_Task>& task)
+launch(const shptr<Abstract_Task>& task, int nice)
   {
     if(!task)
       POSEIDON_THROW(("Null task pointer not valid"));
 
+    // Create an element for the priority queue.
+    X_Queued_Task elem;
+    elem.task = task;
+    elem.nice = nice;
+
     // Insert the task.
-    plain_mutex::unique_lock lock(this->m_queue_mutex);
-    this->m_queue_back.emplace_back(task);
+    plain_mutex::unique_lock lock(this->m_pq_mutex);
+    this->m_pq.emplace_back(move(elem));
+    ::std::push_heap(this->m_pq.mut_begin(), this->m_pq.mut_end(), Task_Comparator());
+    uint32_t pq_waiting = ::asteria::exchange(this->m_pq_waiting);
     lock.unlock();
 
-    this->m_queue_avail.notify_one();
+    if(pq_waiting != 0)
+      ::syscall(SYS_futex, &(this->m_pq_waiting), FUTEX_WAKE | FUTEX_PRIVATE_FLAG, INT_MAX);
   }
 
 }  // namespace poseidon

@@ -10,10 +10,10 @@ namespace poseidon {
 class Task_Scheduler
   {
   private:
-    mutable plain_mutex m_queue_mutex;
-    condition_variable m_queue_avail;
-    cow_vector<shptr<Abstract_Task>> m_queue_front;
-    cow_vector<shptr<Abstract_Task>> m_queue_back;
+    mutable plain_mutex m_pq_mutex;
+    uint32_t m_pq_waiting = 0;
+    struct X_Queued_Task;
+    cow_vector<X_Queued_Task> m_pq;
 
   public:
     // Creates an empty task scheduler.
@@ -29,11 +29,12 @@ class Task_Scheduler
     void
     thread_loop();
 
-    // Takes ownership of a task, and schedules it for execution. The task
-    // will be deleted after it finishes execution.
+    // Takes ownership of a task, and schedules it for execution. A lower
+    // `nice` value indicates a higher priority. The task will be deleted
+    // after it finishes execution.
     // This function is thread-safe.
     void
-    launch(const shptr<Abstract_Task>& task);
+    launch(const shptr<Abstract_Task>& task, int nice = 0);
   };
 
 }  // namespace poseidon
