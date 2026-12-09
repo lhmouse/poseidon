@@ -23,8 +23,10 @@
 #include <cxxabi.h>
 #include <x86intrin.h>
 #include <emmintrin.h>
-
 extern "C++" void poseidon_module_main();  // see below
+namespace poseidon {
+namespace noadl = poseidon;
+namespace fwd {
 
 #define POSEIDON_HIDDEN_X_STRUCT(C, S)  \
   struct __attribute__((__visibility__("hidden"))) C::X_##S  \
@@ -36,11 +38,6 @@ extern "C++" void poseidon_module_main();  // see below
 #define POSEIDON_USING(Ts)  \
   template<typename... Ts> using
 
-namespace poseidon {
-namespace noadl = poseidon;
-namespace fwd {
-
-// Aliases
 using ::std::initializer_list;
 using ::std::nullptr_t;
 using ::std::max_align_t;
