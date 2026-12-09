@@ -80,18 +80,15 @@ thread_loop()
     ::std::pop_heap(this->m_pq.mut_begin(), this->m_pq.mut_end(), Timer_Comparator());
     steady_time next_time = this->m_pq.back().next_time;
     auto timer = this->m_pq.back().wtimer.lock();
-    if(!timer || timer->m_abandoned.load()) {
-      // If the timer has expired, delete it.
+    if(!timer || timer->m_abandoned.load() || (this->m_pq.back().period == 0ms))
       this->m_pq.pop_back();
-      return;
-    }
-    else if(this->m_pq.back().period != 0s) {
-      // Update the next time point and insert the timer back.
+    else {
       this->m_pq.mut_back().next_time += this->m_pq.back().period;
       ::std::push_heap(this->m_pq.mut_begin(), this->m_pq.mut_end(), Timer_Comparator());
     }
-    else
-      this->m_pq.pop_back();
+
+    if(!timer || timer->m_abandoned.load())
+      return;
 
     recursive_mutex::unique_lock sched_lock(timer->m_sched_mutex);
     timer->m_scheduler = this;
