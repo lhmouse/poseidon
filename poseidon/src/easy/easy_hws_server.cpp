@@ -259,7 +259,7 @@ struct Easy_HWS_Server_Session final : WS_Server_Session
         req.encode_uri(fmt, nullptr);
 
         Event event;
-        event.type = Easy_HWS_Server::event_open;
+        event.type = Easy_HWS_Server::event_ws_open;
         event.data = fmt.extract_buffer();
         event.http_req = move(req);
         this->do_push_event_common(move(event));
@@ -271,11 +271,11 @@ struct Easy_HWS_Server_Session final : WS_Server_Session
       {
         Easy_HWS_Server::Event_Type event_type;
         if(opcode == ws_opcode_TEXT)
-          event_type = Easy_HWS_Server::event_text;
+          event_type = Easy_HWS_Server::event_ws_text;
         else if(opcode == ws_opcode_BINARY)
-          event_type = Easy_HWS_Server::event_binary;
+          event_type = Easy_HWS_Server::event_ws_binary;
         else if(opcode == ws_opcode_PONG)
-          event_type = Easy_HWS_Server::event_pong;
+          event_type = Easy_HWS_Server::event_ws_pong;
         else
           return;
 
@@ -290,7 +290,10 @@ struct Easy_HWS_Server_Session final : WS_Server_Session
     do_on_ws_close(WS_Status status, chars_view reason) override
       {
         tinyfmt_ln fmt;
-        fmt << status << ": " << reason;
+        if(!this->do_has_upgraded())
+          fmt << "http";
+        else
+          fmt << status << ": " << reason;
 
         Event event;
         event.type = Easy_HWS_Server::event_close;

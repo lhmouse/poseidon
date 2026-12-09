@@ -14,32 +14,32 @@ class Easy_HWSS_Server
     // Note event values are globally unique.
     enum Event_Type : uint8_t
       {
-        event_open    =  1,  // connection established
-        event_http    = 11,  // HTTP GET/HEAD/POST/PUT/PATCH/DELETE received
-        event_text    = 13,  // text message received
-        event_binary  = 14,  // binary message received
-        event_pong    = 15,  // pong notification received
-        event_close   =  2,  // closure notification received
+        event_http       = 11,  // HTTP GET/HEAD/POST/PUT/PATCH/DELETE received
+        event_ws_open    =  1,  // WebSocket connection established
+        event_ws_text    = 13,  // WebSocket text message received
+        event_ws_binary  = 14,  // WebSocket binary message received
+        event_ws_pong    = 15,  // WebSocket pong notification received
+        event_close      =  2,  // HTTP/WebSocket connection closed
       };
 
     // This is the user-defined callback, where `session` points to an internal
     // client session object, and if `event` is
-    // 1) `event_open`, then the WebSocket handshake has been accepted;
+    // 1) `event_http`, then `http_req` contains the headers of a complete
+    //    HTTP request message and `data` is its body, after which a response
+    //    can be sent by calling `session->http_response()`; or
+    // 2) `event_ws_open`, then the WebSocket handshake has been accepted;
     //    `http_req` contains the request headers while `data` is the request
     //    URI, so the request URI is available from both of them, which is
     //    compatible with `Easy_WS_Server` and `Easy_HTTP_Server`; or
-    // 2) `event_http`, then `http_req` contains the headers of a complete
-    //    HTTP request message and `data` is its body, after which a response
-    //    can be sent by calling `session->https_response()`; or
-    // 3) `event_text`, then `http_req` is empty and `data` is a complete
+    // 3) `event_ws_text`, then `http_req` is empty and `data` is a complete
     //    text message that has been received; or
-    // 4) `event_binary`, then `http_req` is empty and `data` is a complete
+    // 4) `event_ws_binary`, then `http_req` is empty and `data` is a complete
     //    binary message that has been received; or
-    // 5) `event_pong`, then `http_req` is empty and `data` is a PONG
+    // 5) `event_ws_pong`, then `http_req` is empty and `data` is a PONG
     //    notification that has been received, usually a copy of a previous
     //    PING notification; or
     // 6) `event_close`, then `http_req` is empty and `data` is a string
-    //    about the reason, such as `"1002: invalid opcode"`.
+    //    about the reason, such as `"http"` or `"1002: invalid opcode"`.
     //
     // The server object owns all client socket objects. As a recommendation,
     // applications should store only `weak`s to client sockets, and call
