@@ -16,8 +16,8 @@ my_server_callback(const shptr<WSS_Server_Session>& session,
   {
     switch(event) {
       case Easy_HWSS_Server::event_http: {
-        POSEIDON_LOG_ERROR(("example HTTPS/WSS server received HTTP: $1 $2?$3"),
-                           session->remote_address(), req.method, req.raw_path, req.raw_query);
+        POSEIDON_LOG_INFO(("example HTTPS/WSS server received HTTP: $1 $2?$3"),
+                          session->remote_address(), req.method, req.raw_path, req.raw_query);
 
         HTTP_Response_Headers resp;
         resp.status = http_status_ok;
@@ -27,26 +27,26 @@ my_server_callback(const shptr<WSS_Server_Session>& session,
       }
 
       case Easy_HWSS_Server::event_ws_open:
-        POSEIDON_LOG_ERROR(("example HTTPS/WSS server accepted connection from `$1`: $2?$3"),
-                           session->remote_address(), req.raw_path, req.raw_query);
+        POSEIDON_LOG_INFO(("example HTTPS/WSS server accepted connection from `$1`: $2?$3"),
+                          session->remote_address(), req.raw_path, req.raw_query);
         break;
 
       case Easy_HWSS_Server::event_ws_text:
-        POSEIDON_LOG_ERROR(("example HTTPS/WSS server received TEXT data: $1"), data);
+        POSEIDON_LOG_INFO(("example HTTPS/WSS server received TEXT data: $1"), data);
         session->wss_send(ws_opcode_TEXT, data);
         break;
 
       case Easy_HWSS_Server::event_ws_binary:
-        POSEIDON_LOG_ERROR(("example HTTPS/WSS server received BINARY data: $1"), data);
+        POSEIDON_LOG_INFO(("example HTTPS/WSS server received BINARY data: $1"), data);
         session->wss_send(ws_opcode_BINARY, data);
         break;
 
       case Easy_HWSS_Server::event_ws_pong:
-        POSEIDON_LOG_ERROR(("example HTTPS/WSS server received PONG data: $1"), data);
+        POSEIDON_LOG_INFO(("example HTTPS/WSS server received PONG data: $1"), data);
         break;
 
       case Easy_HWSS_Server::event_close:
-        POSEIDON_LOG_ERROR(("example HTTPS/WSS server closed connection: $1"), data);
+        POSEIDON_LOG_INFO(("example HTTPS/WSS server closed connection: $1"), data);
         break;
 
       default:
@@ -60,5 +60,5 @@ void
 poseidon_module_main()
   {
     my_server.start(&bind_addr, my_server_callback);
-    POSEIDON_LOG_ERROR(("example HTTPS/WSS server started: $1"), bind_addr);
+    POSEIDON_LOG_INFO(("example HTTPS/WSS server started: $1"), bind_addr);
   }
