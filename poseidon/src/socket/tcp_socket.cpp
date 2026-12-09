@@ -31,7 +31,7 @@ void
 TCP_Socket::
 do_abstract_socket_on_closed()
   {
-    POSEIDON_LOG_INFO((
+    POSEIDON_LOG_DEBUG((
         "TCP connection to `$3` closed: ${errno:full}",
         "[TCP socket `$1` (class `$2`)]"),
         this, typeid(*this), this->remote_address());
@@ -151,7 +151,7 @@ void
 TCP_Socket::
 do_on_tcp_connected()
   {
-    POSEIDON_LOG_INFO((
+    POSEIDON_LOG_DEBUG((
         "TCP connection to `$3` established",
         "[TCP socket `$1` (class `$2`)]"),
         this, typeid(*this), this->remote_address());

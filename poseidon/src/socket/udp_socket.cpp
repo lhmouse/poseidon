@@ -50,7 +50,7 @@ UDP_Socket::
 do_abstract_socket_on_closed()
   {
     POSEIDON_LOG_INFO((
-        "UDP socket closed on `$3`: ${errno:full}",
+        "UDP socket stopped listening on `$3`: ${errno:full}",
         "[UDP socket `$1` (class `$2`)]"),
         this, typeid(*this), this->local_address());
   }

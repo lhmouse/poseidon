@@ -85,7 +85,7 @@ void
 SSL_Socket::
 do_abstract_socket_on_closed()
   {
-    POSEIDON_LOG_INFO((
+    POSEIDON_LOG_DEBUG((
         "SSL connection to `$3` closed: ${errno:full}",
         "[SSL socket `$1` (class `$2`)]"),
         this, typeid(*this), this->remote_address());
@@ -249,7 +249,7 @@ void
 SSL_Socket::
 do_on_ssl_connected()
   {
-    POSEIDON_LOG_INFO((
+    POSEIDON_LOG_DEBUG((
         "SSL connection to `$3` established",
         "[SSL socket `$1` (class `$2`)]"),
         this, typeid(*this), this->remote_address());
