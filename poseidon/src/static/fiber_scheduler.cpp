@@ -128,15 +128,15 @@ struct Fiber_Comparator
       }
 
     bool
-    operator()(const shptr<Queued_Fiber>& lhs, steady_time rhs) noexcept
+    operator()(const shptr<Queued_Fiber>& lhs, steady_time check_time) noexcept
       {
-        return lhs->check_time > rhs;
+        return lhs->check_time > check_time;
       }
 
     bool
-    operator()(steady_time lhs, const shptr<Queued_Fiber>& rhs) noexcept
+    operator()(steady_time check_time, const shptr<Queued_Fiber>& rhs) noexcept
       {
-        return lhs > rhs->check_time;
+        return check_time > rhs->check_time;
       }
   };
 
