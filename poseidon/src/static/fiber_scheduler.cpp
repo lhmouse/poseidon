@@ -303,10 +303,7 @@ thread_loop()
 
     lock.lock(this->m_pq_mutex);
     const steady_time now = steady_clock::now();
-    nanoseconds ns_to_wait = 1min;
-    if(!this->m_pq.empty())
-      ns_to_wait = this->m_pq.front()->check_time - now;
-
+    nanoseconds ns_to_wait = this->m_pq.empty() ? 1min : (this->m_pq.front()->check_time - now);
     if(ns_to_wait > 0ns) {
       // Rebuild the heap when there is nothing to do. `async_time` can be
       // modified by other threads arbitrarily, so it has to be copied to
@@ -336,11 +333,12 @@ thread_loop()
         struct timespec ts;
         ts.tv_sec = 0;
         ts.tv_nsec = static_cast<long>(wait_ns);
-        ::syscall(SYS_futex, &(this->m_pq_wait_ns), FUTEX_WAIT, wait_ns, &ts);
+        ::syscall(SYS_futex, &(this->m_pq_wait_ns), FUTEX_WAIT | FUTEX_PRIVATE_FLAG, wait_ns, &ts);
         return;
       }
     }
 
+    this->m_pq_wait_ns = 0;
     ::std::pop_heap(this->m_pq.mut_begin(), this->m_pq.mut_end(), Fiber_Comparator());
     auto ep = this->m_pq.back();
     if(((ep->state == st_pending) && ep->fiber->m_abandoned.load()) || (ep->state == st_terminated)) {
@@ -439,7 +437,7 @@ launch(const shptr<Abstract_Fiber>& fiber)
     lock.unlock();
 
     if(wait_ns != 0)
-      ::syscall(SYS_futex, &(this->m_pq_wait_ns), FUTEX_WAKE, 1);
+      ::syscall(SYS_futex, &(this->m_pq_wait_ns), FUTEX_WAKE | FUTEX_PRIVATE_FLAG, 1);
   }
 
 }  // namespace poseidon
