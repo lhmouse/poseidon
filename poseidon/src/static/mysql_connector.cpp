@@ -19,7 +19,7 @@ struct Pooled_Connection
 }  // namespace
 
 POSEIDON_HIDDEN_X_STRUCT(MySQL_Connector,
-  Pooled_Connection);
+    Pooled_Connection);
 
 MySQL_Connector::
 MySQL_Connector() noexcept

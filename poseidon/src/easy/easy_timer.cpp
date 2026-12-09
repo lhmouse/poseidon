@@ -121,7 +121,7 @@ struct Easy_Timer_Timer final : Abstract_Timer
 }  // namespace
 
 POSEIDON_HIDDEN_X_STRUCT(Easy_Timer,
-  Event_Queue);
+    Event_Queue);
 
 Easy_Timer::
 ~Easy_Timer()

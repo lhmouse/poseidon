@@ -204,7 +204,7 @@ struct Easy_TCP_Client_Socket final : TCP_Socket
 }  // namespace
 
 POSEIDON_HIDDEN_X_STRUCT(Easy_TCP_Client,
-  Session_Table);
+    Session_Table);
 
 Easy_TCP_Client::
 ~Easy_TCP_Client()

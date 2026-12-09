@@ -19,7 +19,7 @@ struct Pooled_Connection
 }  // namespace
 
 POSEIDON_HIDDEN_X_STRUCT(Mongo_Connector,
-  Pooled_Connection);
+    Pooled_Connection);
 
 Mongo_Connector::
 Mongo_Connector() noexcept

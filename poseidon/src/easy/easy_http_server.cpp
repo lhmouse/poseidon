@@ -285,7 +285,7 @@ struct Easy_HTTP_Server_Acceptor final : TCP_Acceptor
 }  // namespace
 
 POSEIDON_HIDDEN_X_STRUCT(Easy_HTTP_Server,
-  Session_Table);
+    Session_Table);
 
 Easy_HTTP_Server::
 ~Easy_HTTP_Server()

@@ -241,7 +241,7 @@ struct Easy_TCP_Server_Acceptor final : TCP_Acceptor
 }  // namespace
 
 POSEIDON_HIDDEN_X_STRUCT(Easy_TCP_Server,
-  Session_Table);
+    Session_Table);
 
 Easy_TCP_Server::
 ~Easy_TCP_Server()

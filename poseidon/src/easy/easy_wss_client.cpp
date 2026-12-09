@@ -207,7 +207,7 @@ struct Easy_WSS_Client_Session final : WSS_Client_Session
 }  // namespace
 
 POSEIDON_HIDDEN_X_STRUCT(Easy_WSS_Client,
-  Session_Table);
+    Session_Table);
 
 Easy_WSS_Client::
 ~Easy_WSS_Client()

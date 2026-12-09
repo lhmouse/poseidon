@@ -173,7 +173,7 @@ do_sanitizer_finish_switch_fiber()
 }  // namespace
 
 POSEIDON_HIDDEN_X_STRUCT(Fiber_Scheduler,
-  Queued_Fiber);
+    Queued_Fiber);
 
 Fiber_Scheduler::
 Fiber_Scheduler() noexcept

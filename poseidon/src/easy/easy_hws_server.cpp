@@ -336,7 +336,7 @@ struct Easy_HWS_Server_Acceptor final : TCP_Acceptor
 }  // namespace
 
 POSEIDON_HIDDEN_X_STRUCT(Easy_HWS_Server,
-  Session_Table);
+    Session_Table);
 
 Easy_HWS_Server::
 ~Easy_HWS_Server()

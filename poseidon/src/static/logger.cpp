@@ -202,10 +202,10 @@ do_write_nothrow(xFiles& io_files, const Level_Config& lconf, const Message& msg
 }  // namespace
 
 POSEIDON_HIDDEN_X_STRUCT(Logger,
-  Level_Config);
+    Level_Config);
 
 POSEIDON_HIDDEN_X_STRUCT(Logger,
-  Message);
+    Message);
 
 Logger::
 Logger() noexcept

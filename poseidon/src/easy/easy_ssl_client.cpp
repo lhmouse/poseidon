@@ -205,7 +205,7 @@ struct Easy_SSL_Client_Socket final : SSL_Socket
 }  // namespace
 
 POSEIDON_HIDDEN_X_STRUCT(Easy_SSL_Client,
-  Session_Table);
+    Session_Table);
 
 Easy_SSL_Client::
 ~Easy_SSL_Client()

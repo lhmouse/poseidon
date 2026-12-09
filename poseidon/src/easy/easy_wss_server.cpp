@@ -239,7 +239,7 @@ struct Easy_WSS_Server_Acceptor final : TCP_Acceptor
 }  // namespace
 
 POSEIDON_HIDDEN_X_STRUCT(Easy_WSS_Server,
-  Session_Table);
+    Session_Table);
 
 Easy_WSS_Server::
 ~Easy_WSS_Server()

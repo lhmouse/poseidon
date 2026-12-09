@@ -40,7 +40,7 @@ struct Timer_Comparator
 }  // namespace
 
 POSEIDON_HIDDEN_X_STRUCT(Timer_Scheduler,
-  Queued_Timer);
+    Queued_Timer);
 
 Timer_Scheduler::
 Timer_Scheduler() noexcept
