@@ -52,7 +52,6 @@ struct PerMessage_Deflate
     bool server_no_context_takeover = false;
     uint8_t server_max_window_bits = 0;
     bool client_no_context_takeover = false;
-    bool client_max_window_bits_supported = false;
     uint8_t client_max_window_bits = 0;
 
     bool
@@ -68,7 +67,6 @@ struct PerMessage_Deflate
         this->server_no_context_takeover = false;
         this->server_max_window_bits = 0;
         this->client_no_context_takeover = false;
-        this->client_max_window_bits_supported = false;
         this->client_max_window_bits = 0;
 
         if(req_compression_level == 0)
@@ -76,53 +74,60 @@ struct PerMessage_Deflate
 
         while(hparser.next_attribute())
           if(hparser.current_name() == "server_no_context_takeover") {
-            // `server_no_context_takeover`:
-            // States that the server will not reuse a previous LZ77 sliding
-            // window when compressing a message. Ignored by clients.
+            // This attribute states that the server will not reuse a previous
+            // LZ77 sliding window when compressing a message. Our server
+            // honors it and echoes it back; our client ignores it, as keeping
+            // the decompression context is always safe.
             if(!hparser.current_value().is_null())
               return false;
 
             this->server_no_context_takeover = true;
           }
-          else if(hparser.current_name() == "server_max_window_bits") {
-            // `server_max_window_bits`:
-            // States the maximum size of the LZ77 sliding window that the
-            // server will use, in number of bits. zlib doesn't support 8 so
-            // it's not accepted.
-            if(!hparser.current_value().is_integer())
-              return false;
-
-            int64_t value = hparser.current_value().as_integer();
-            if((value < 9) || (value > 15))
-              return false;
-
-            this->server_max_window_bits = static_cast<uint8_t>(value);
-          }
           else if(hparser.current_name() == "client_no_context_takeover") {
-            // `client_no_context_takeover`:
-            // States that the client will not reuse a previous LZ77 sliding
-            // window when compressing a message. Ignored by servers.
+            // This attribute states that the client will not reuse a previous
+            // LZ77 sliding window when compressing a message. Our server
+            // echoes it back; our client honors it by resetting its deflator.
             if(!hparser.current_value().is_null())
               return false;
 
             this->client_no_context_takeover = true;
           }
-          else if(hparser.current_name() == "client_max_window_bits") {
-            // `client_max_window_bits`:
-            // States the maximum size of the LZ77 sliding window that the
-            // client will use, in number of bits. zlib doesn't support 8 so
-            // it's not accepted. A client offer may leave the value out to
-            // tell the server that it supports this parameter.
-            if(is_from_client && hparser.current_value().is_null()) {
-              this->client_max_window_bits_supported = true;
-              continue;
-            }
-
+          else if(hparser.current_name() == "server_max_window_bits") {
+            // This attribute specifies the maximum size of the LZ77 sliding
+            // window that the server will use, in number of bits.
             if(!hparser.current_value().is_integer())
               return false;
 
+            // zlib's compressor doesn't support a window of 8 bits, so an
+            // offer that requires it cannot be satisfied and is declined as a
+            // whole. If a server announces a window of 8 bits, however, the
+            // client may decompress with 9 bits, which is always sufficient.
             int64_t value = hparser.current_value().as_integer();
-            if((value < 9) || (value > 15))
+            if((value == 8) && !is_from_client)
+              value = 9;
+            else if((value < 9) || (value > 15))
+              return false;
+
+            this->server_max_window_bits = static_cast<uint8_t>(value);
+          }
+          else if(hparser.current_name() == "client_max_window_bits") {
+            // This attribute specifies the maximum size of the LZ77 sliding
+            // window that the client will use, in number of bits. A client
+            // offer may leave the value out to inform the server that it
+            // supports this parameter.
+            if(is_from_client && hparser.current_value().is_null())
+              continue;
+            else if(!hparser.current_value().is_integer())
+              return false;
+
+            // zlib's compressor doesn't support a window of 8 bits, so a
+            // response that requires it cannot be satisfied. If a client
+            // announces a window of 8 bits, however, the server may respond
+            // with 9 bits, which the client may then use to compress.
+            int64_t value = hparser.current_value().as_integer();
+            if((value == 8) && is_from_client)
+              value = 9;
+            else if((value < 9) || (value > 15))
               return false;
 
             this->client_max_window_bits = static_cast<uint8_t>(value);

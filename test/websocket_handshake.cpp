@@ -222,6 +222,8 @@ main()
     const Offer_Case offer_cases[] = {
       { "permessage-deflate; client_max_window_bits",
         "permessage-deflate", 15, 15 },
+      { "permessage-deflate; client_max_window_bits=8",
+        "permessage-deflate; client_max_window_bits=9", 15, 9 },
       { "permessage-deflate; server_max_window_bits=10; client_max_window_bits",
         "permessage-deflate; server_max_window_bits=10", 10, 15 },
       { "permessage-deflate; client_max_window_bits; client_no_context_takeover",
@@ -311,6 +313,7 @@ main()
     const Response_Case response_cases[] = {
       { "permessage-deflate", 15, 15, false },
       { "permessage-deflate; client_no_context_takeover", 15, 15, true },
+      { "permessage-deflate; server_max_window_bits=8", 15, 9, false },
       { "permessage-deflate; server_no_context_takeover; server_max_window_bits=10; "
         "client_max_window_bits=11", 11, 10, false },
     };
