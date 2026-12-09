@@ -6,6 +6,8 @@
 #include "../../base/abstract_timer.hpp"
 #include "../../utils.hpp"
 #include <algorithm>
+#include <sys/syscall.h>
+#include <linux/futex.h>
 namespace poseidon {
 namespace {
 
@@ -57,15 +59,24 @@ Timer_Scheduler::
 thread_loop()
   {
     plain_mutex::unique_lock lock(this->m_pq_mutex);
-    while(this->m_pq.empty())
-      this->m_pq_avail.wait(lock);
-
     const steady_time now = steady_clock::now();
-    if(now < this->m_pq.front().next) {
-      this->m_pq_avail.wait_for(lock, this->m_pq.front().next - now);
-      return;
+    nanoseconds ns_to_wait = this->m_pq.empty() ? 1min : (this->m_pq.front().next - now);
+    if(ns_to_wait > 0ns) {
+      uint32_t wait_ms = ::asteria::clamp_cast<uint32_t>((ns_to_wait.count() + 999999) / 1000000, 0, INT_MAX);
+      this->m_pq_wait_ms = wait_ms;
+      if(wait_ms != 0) {
+        lock.unlock();
+
+        POSEIDON_LOG_TRACE(("Going to sleep for $1 ms"), wait_ms);
+        struct timespec ts;
+        ts.tv_sec = static_cast<time_t>(wait_ms / 1000);
+        ts.tv_nsec = static_cast<long>(wait_ms % 1000) * 1000000;
+        ::syscall(SYS_futex, &(this->m_pq_wait_ms), FUTEX_WAIT | FUTEX_PRIVATE_FLAG, wait_ms, &ts);
+        return;
+      }
     }
 
+    this->m_pq_wait_ms = 0;
     ::std::pop_heap(this->m_pq.mut_begin(), this->m_pq.mut_end(), Timer_Comparator());
     steady_time next = this->m_pq.back().next;
     auto timer = this->m_pq.back().wtimer.lock();
@@ -115,9 +126,11 @@ insert_weak(const shptr<Abstract_Timer>& timer, milliseconds delay, milliseconds
     plain_mutex::unique_lock lock(this->m_pq_mutex);
     this->m_pq.emplace_back(move(elem));
     ::std::push_heap(this->m_pq.mut_begin(), this->m_pq.mut_end(), Timer_Comparator());
+    uint32_t wait_ms = ::asteria::exchange(this->m_pq_wait_ms);
     lock.unlock();
 
-    this->m_pq_avail.notify_one();
+    if(wait_ms != 0)
+      ::syscall(SYS_futex, &(this->m_pq_wait_ms), FUTEX_WAKE | FUTEX_PRIVATE_FLAG, 1);
   }
 
 }  // namespace poseidon

@@ -11,7 +11,7 @@ class Timer_Scheduler
   {
   private:
     mutable plain_mutex m_pq_mutex;
-    condition_variable m_pq_avail;
+    uint32_t m_pq_wait_ms = 0;
     struct X_Queued_Timer;
     cow_vector<X_Queued_Timer> m_pq;
 
