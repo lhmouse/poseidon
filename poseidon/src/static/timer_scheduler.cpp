@@ -14,7 +14,7 @@ namespace {
 struct Queued_Timer
   {
     wkptr<Abstract_Timer> wtimer;
-    steady_time next;
+    steady_time next_time;
     milliseconds period;
   };
 
@@ -23,19 +23,19 @@ struct Timer_Comparator
     bool
     operator()(const Queued_Timer& lhs, const Queued_Timer& rhs) noexcept
       {
-        return lhs.next > rhs.next;
+        return lhs.next_time > rhs.next_time;
       }
 
     bool
-    operator()(const Queued_Timer& lhs, steady_time rhs) noexcept
+    operator()(const Queued_Timer& lhs, steady_time next_time) noexcept
       {
-        return lhs.next > rhs;
+        return lhs.next_time > next_time;
       }
 
     bool
-    operator()(steady_time lhs, const Queued_Timer& rhs) noexcept
+    operator()(steady_time next_time, const Queued_Timer& rhs) noexcept
       {
-        return lhs > rhs.next;
+        return next_time > rhs.next_time;
       }
   };
 
@@ -60,7 +60,7 @@ thread_loop()
   {
     plain_mutex::unique_lock lock(this->m_pq_mutex);
     const steady_time now = steady_clock::now();
-    nanoseconds ns_to_wait = this->m_pq.empty() ? 1min : (this->m_pq.front().next - now);
+    nanoseconds ns_to_wait = this->m_pq.empty() ? 1min : (this->m_pq.front().next_time - now);
     if(ns_to_wait > 0ns) {
       uint32_t wait_ms = ::asteria::clamp_cast<uint32_t>((ns_to_wait.count() + 999999) / 1000000, 0, INT_MAX);
       this->m_pq_wait_ms = wait_ms;
@@ -78,7 +78,7 @@ thread_loop()
 
     this->m_pq_wait_ms = 0;
     ::std::pop_heap(this->m_pq.mut_begin(), this->m_pq.mut_end(), Timer_Comparator());
-    steady_time next = this->m_pq.back().next;
+    steady_time next_time = this->m_pq.back().next_time;
     auto timer = this->m_pq.back().wtimer.lock();
     if(!timer || timer->m_abandoned.load()) {
       // If the timer has expired, delete it.
@@ -87,7 +87,7 @@ thread_loop()
     }
     else if(this->m_pq.back().period != 0s) {
       // Update the next time point and insert the timer back.
-      this->m_pq.mut_back().next += this->m_pq.back().period;
+      this->m_pq.mut_back().next_time += this->m_pq.back().period;
       ::std::push_heap(this->m_pq.mut_begin(), this->m_pq.mut_end(), Timer_Comparator());
     }
     else
@@ -99,7 +99,7 @@ thread_loop()
 
     // Execute it. Exceptions are ignored.
     POSEIDON_LOG_TRACE(("Executing timer `$1` (class `$2`)"), timer, typeid(*timer));
-    POSEIDON_CATCH_EVERYTHING(timer->do_abstract_timer_on_tick(next));
+    POSEIDON_CATCH_EVERYTHING(timer->do_abstract_timer_on_tick(next_time));
     timer->m_scheduler = reinterpret_cast<Timer_Scheduler*>(-5);
   }
 
@@ -119,7 +119,7 @@ insert_weak(const shptr<Abstract_Timer>& timer, milliseconds delay, milliseconds
     // Calculate the end time point.
     X_Queued_Timer elem;
     elem.wtimer = timer;
-    elem.next = steady_clock::now() + delay;
+    elem.next_time = steady_clock::now() + delay;
     elem.period = period;
 
     // Insert the timer.
