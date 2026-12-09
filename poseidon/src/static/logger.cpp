@@ -8,6 +8,7 @@
 #include <time.h>
 #include <fcntl.h>
 #include <sys/syscall.h>
+#include <linux/futex.h>
 namespace poseidon {
 namespace {
 
@@ -268,13 +269,19 @@ Logger::
 thread_loop()
   {
     plain_mutex::unique_lock lock(this->m_queue_mutex);
-    while(this->m_queue.empty())
-      this->m_queue_avail.wait(lock);
+    if(this->m_queue.empty()) {
+      this->m_queue_waiting = 1;
+      lock.unlock();
+
+      ::syscall(SYS_futex, &(this->m_queue_waiting), FUTEX_WAIT | FUTEX_PRIVATE_FLAG, 1, nullptr);
+      return;
+    }
 
     recursive_mutex::unique_lock io_sync_lock(this->m_sched_mutex);
+    this->m_queue_waiting = 0;
     this->m_sched_queue.clear();
     this->m_sched_queue.swap(this->m_queue);
-    size_t queue_size = this->m_sched_queue.size();
+    bool too_much = this->m_sched_queue.size() > 1000;
     lock.unlock();
 
     // Get configuration of all levels.
@@ -286,7 +293,7 @@ thread_loop()
     for(const auto& msg : this->m_sched_queue)
       if(msg.level >= levels.size())
         continue;
-      else if((queue_size > 1000) && levels[msg.level].expendable)
+      else if(too_much && levels[msg.level].expendable)
         continue;
       else
         do_write_nothrow(this->m_sched_files, levels[msg.level], msg);
@@ -317,9 +324,11 @@ enqueue(uint8_t level, const char* func, const char* file, uint32_t line, const 
     // Enqueue the element.
     plain_mutex::unique_lock lock(this->m_queue_mutex);
     this->m_queue.emplace_back(move(msg));
+    uint32_t waiting = ::asteria::exchange(this->m_queue_waiting);
     lock.unlock();
 
-    this->m_queue_avail.notify_one();
+    if(waiting != 0)
+      ::syscall(SYS_futex, &(this->m_queue_waiting), FUTEX_WAKE | FUTEX_PRIVATE_FLAG, 1);
   }
 
 void
@@ -332,6 +341,7 @@ synchronize() noexcept
     if(this->m_queue.empty())
       return;
 
+    this->m_queue_waiting = 0;
     this->m_sched_queue.clear();
     this->m_sched_queue.swap(this->m_queue);
     lock.unlock();

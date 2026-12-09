@@ -16,7 +16,7 @@ class Logger
     atomic_relaxed<uint32_t> m_conf_level_bits;
 
     mutable plain_mutex m_queue_mutex;
-    condition_variable m_queue_avail;
+    uint32_t m_queue_waiting = 0;
     struct X_Message;
     cow_vector<X_Message> m_queue;
 
