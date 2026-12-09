@@ -159,15 +159,6 @@ struct Easy_HTTP_Client_Session final : HTTP_Client_Session
 
     virtual
     void
-    do_on_tcp_connected() override
-      {
-        Event event;
-        event.type = Easy_HTTP_Client::event_open;
-        this->do_push_event_common(move(event));
-      }
-
-    virtual
-    void
     do_on_http_response_finish(HTTP_Response_Headers&& resp, linear_buffer&& data) override
       {
         Event event;

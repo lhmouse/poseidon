@@ -14,7 +14,6 @@ class Easy_HTTPS_Client
     // Note event values are globally unique.
     enum Event_Type : uint8_t
       {
-        event_open      =  1,  // connection established
         event_response  = 12,  // response message received
         event_close     =  2,  // connection closed
       };

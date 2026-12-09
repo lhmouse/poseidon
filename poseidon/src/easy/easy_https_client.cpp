@@ -159,15 +159,6 @@ struct Easy_HTTPS_Client_Session final : HTTPS_Client_Session
 
     virtual
     void
-    do_on_ssl_connected() override
-      {
-        Event event;
-        event.type = Easy_HTTPS_Client::event_open;
-        this->do_push_event_common(move(event));
-      }
-
-    virtual
-    void
     do_on_https_response_finish(HTTP_Response_Headers&& resp, linear_buffer&& data) override
       {
         Event event;

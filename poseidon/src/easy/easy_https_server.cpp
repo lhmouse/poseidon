@@ -171,15 +171,6 @@ struct Easy_HTTPS_Server_Session final : HTTPS_Server_Session
 
     virtual
     void
-    do_on_ssl_connected() override
-      {
-        Event event;
-        event.type = Easy_HTTPS_Server::event_open;
-        this->do_push_event_common(move(event));
-      }
-
-    virtual
-    void
     do_on_https_request_headers(HTTP_Request_Headers& req) override
       {
         HTTP_Header_Parser hparser;

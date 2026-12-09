@@ -12,16 +12,11 @@ Easy_HTTP_Client my_client;
 Easy_Timer my_timer;
 
 void
-my_client_callback(const shptr<HTTP_Client_Session>& session,
+my_client_callback(const shptr<HTTP_Client_Session>& /*session*/,
       Abstract_Fiber& /*fiber*/, Easy_HTTP_Client::Event_Type event,
       HTTP_Response_Headers&& resp, linear_buffer&& data)
   {
     switch(event) {
-      case Easy_HTTP_Client::event_open:
-        POSEIDON_LOG_ERROR(("example HTTP client connected to server: $1"),
-                           session->remote_address());
-        break;
-
       case Easy_HTTP_Client::event_response: {
         POSEIDON_LOG_ERROR(("example HTTP client received response: $1 $2"),
                            resp.status, resp.reason);

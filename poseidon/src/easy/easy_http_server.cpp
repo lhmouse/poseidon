@@ -171,15 +171,6 @@ struct Easy_HTTP_Server_Session final : HTTP_Server_Session
 
     virtual
     void
-    do_on_tcp_connected() override
-      {
-        Event event;
-        event.type = Easy_HTTP_Server::event_open;
-        this->do_push_event_common(move(event));
-      }
-
-    virtual
-    void
     do_on_http_request_headers(HTTP_Request_Headers& req) override
       {
         HTTP_Header_Parser hparser;
