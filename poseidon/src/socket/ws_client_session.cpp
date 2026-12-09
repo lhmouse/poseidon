@@ -50,8 +50,9 @@ void
 WS_Client_Session::
 do_abstract_socket_on_closed()
   {
-    POSEIDON_LOG_INFO(("Closing WebSocket to `$1`: ${errno:full}"), this->remote_address());
-    this->do_call_on_ws_close_once(ws_status_no_close_frame, "no CLOSE frame received");
+    char sbuf[1024];
+    const char* str = ::strerror_r(errno, sbuf, sizeof(sbuf));
+    this->do_call_on_ws_close_once(ws_status_no_close_frame, str);
   }
 
 void
