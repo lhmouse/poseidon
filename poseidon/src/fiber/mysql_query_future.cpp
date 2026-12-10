@@ -53,6 +53,13 @@ do_on_abstract_future_initialize()
 
 void
 MySQL_Query_Future::
+do_on_abstract_task_execute()
+  {
+    this->do_abstract_future_initialize_once();
+  }
+
+void
+MySQL_Query_Future::
 do_on_abstract_future_finalize()
   {
     if(!this->m_conn)
@@ -60,13 +67,6 @@ do_on_abstract_future_finalize()
 
     if(this->m_conn->reset())
       this->m_ctr->pool_connection(move(this->m_conn));
-  }
-
-void
-MySQL_Query_Future::
-do_on_abstract_task_execute()
-  {
-    this->do_abstract_future_initialize_once();
   }
 
 }  // namespace poseidon

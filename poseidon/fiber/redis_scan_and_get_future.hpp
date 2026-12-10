@@ -37,11 +37,11 @@ class Redis_Scan_and_Get_Future
 
     virtual
     void
-    do_on_abstract_future_finalize() override;
+    do_on_abstract_task_execute() override;
 
     virtual
     void
-    do_on_abstract_task_execute() override;
+    do_on_abstract_future_finalize() override;
 
   public:
     Redis_Scan_and_Get_Future(const Redis_Scan_and_Get_Future&) = delete;
