@@ -55,7 +55,7 @@ struct PerMessage_Deflate
     uint8_t client_max_window_bits = 0;
 
     bool
-    use_hparser(HTTP_Header_Parser& hparser, int req_compression_level, bool is_from_client)
+    use_hparser(HTTP_Header_Parser& hparser, uint8_t req_compression_level, bool is_from_client)
       {
         if(this->compression_level != 0)
           return false;
@@ -139,7 +139,7 @@ struct PerMessage_Deflate
           return false;
 
         // Accept PMCE now.
-        this->compression_level = static_cast<uint8_t>(req_compression_level);
+        this->compression_level = req_compression_level;
         return true;
       }
   };
@@ -150,7 +150,7 @@ WebSocket_Frame_Parser::
 WebSocket_Frame_Parser()
   {
     auto conf_file = main_config.copy();
-    this->m_default_compression_level = static_cast<int>(conf_file.get_integer_opt(
+    this->m_default_compression_level = static_cast<uint8_t>(conf_file.get_integer_opt(
         &"network.http.default_compression_level", 0, 9).value_or(6));
     this->m_max_message_length = static_cast<uint32_t>(conf_file.get_integer_opt(
         &"network.http.max_websocket_message_length", 256, 16777216).value_or(1048576));

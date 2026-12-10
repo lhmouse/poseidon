@@ -7,7 +7,7 @@
 namespace poseidon {
 
 Abstract_Deflator::
-Abstract_Deflator(details_zlib::Format format, int level)
+Abstract_Deflator(details_zlib::Format format, uint8_t level)
   :
     m_strm(format, 15, level)
   {

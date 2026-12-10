@@ -189,7 +189,7 @@ HTTP_Response_Parser()
     this->m_llhttp_parser.data = this;
 
     auto conf_file = main_config.copy();
-    this->m_default_compression_level = static_cast<int>(conf_file.get_integer_opt(
+    this->m_default_compression_level = static_cast<uint8_t>(conf_file.get_integer_opt(
         &"network.http.default_compression_level", 0, 9).value_or(6));
     this->m_max_header_length = static_cast<uint32_t>(conf_file.get_integer_opt(
         &"network.http.max_header_length", 256, 16777216).value_or(262144));

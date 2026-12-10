@@ -12,7 +12,7 @@ namespace poseidon {
 class HTTP_Request_Parser
   {
   private:
-    int m_default_compression_level;
+    uint8_t m_default_compression_level;
     uint32_t m_max_header_length;
     uint32_t m_max_content_length;
 
@@ -42,7 +42,7 @@ class HTTP_Request_Parser
     ~HTTP_Request_Parser();
 
     // Get configuration values.
-    int
+    uint8_t
     default_compression_level() const noexcept
       {
         return this->m_default_compression_level;

@@ -11,7 +11,7 @@ namespace poseidon {
 class WebSocket_Frame_Parser
   {
   private:
-    int m_default_compression_level;
+    uint8_t m_default_compression_level;
     uint32_t m_max_message_length;
 
     WebSocket_Frame_Header m_header;
@@ -55,7 +55,7 @@ class WebSocket_Frame_Parser
     ~WebSocket_Frame_Parser();
 
     // Get configuration values.
-    int
+    uint8_t
     default_compression_level() const noexcept
       {
         return this->m_default_compression_level;
@@ -95,7 +95,7 @@ class WebSocket_Frame_Parser
 
     // Get parameters of the per-message compression extension (PMCE). If PMCE
     // is not active, these functions return zero.
-    int
+    uint8_t
     pmce_compression_level() const noexcept
       {
         return this->m_pmce_compression_level;

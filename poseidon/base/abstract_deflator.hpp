@@ -15,7 +15,7 @@ class Abstract_Deflator
 
   public:
     // Constructs a data compressor.
-    explicit Abstract_Deflator(details_zlib::Format format, int level = -1);
+    explicit Abstract_Deflator(details_zlib::Format format, uint8_t level = 6);
 
   protected:
     // This callback is invoked to request an output buffer if none has been

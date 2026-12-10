@@ -23,7 +23,7 @@ class scoped_Deflate
     mutable ::z_stream m_strm[1];
 
   public:
-    scoped_Deflate(Format fmt, uint8_t wbits, int level = -1)
+    scoped_Deflate(Format fmt, uint8_t wbits, uint8_t level = 6)
       {
         if((fmt != format_deflate) && (fmt != format_raw) && (fmt != format_gzip))
           ::asteria::sprintf_and_throw<::std::invalid_argument>(
@@ -33,7 +33,7 @@ class scoped_Deflate
           ::asteria::sprintf_and_throw<::std::invalid_argument>(
                 "scoped_deflate_stream: window bits `%d` not valid", wbits);
 
-        if((level < -1) || (level > 9))
+        if(level > 9)
           ::asteria::sprintf_and_throw<::std::invalid_argument>(
                 "scoped_deflate_stream: compression level `%d` not valid", level);
 
@@ -104,7 +104,7 @@ class scoped_Inflate
           ::asteria::sprintf_and_throw<::std::invalid_argument>(
                 "scoped_inflate_stream: format `%d` not valid", fmt);
 
-        if((wbits < 9) || (wbits > 15))
+        if((wbits < 8) || (wbits > 15))
           ::asteria::sprintf_and_throw<::std::invalid_argument>(
                 "scoped_inflate_stream: window bits `%d` not valid", wbits);
 
