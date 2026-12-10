@@ -43,7 +43,9 @@ template<typename xSession>
 void
 do_complete_websocket_handshake(xSession& session, HTTP_Request_Headers&& req);
 
-struct Easy_HWSS_Server_Fiber final : Abstract_Fiber
+struct Easy_HWSS_Server_Fiber final
+  :
+    Abstract_Fiber
   {
     Easy_HWSS_Server::callback_type m_callback;
     wkptr<Session_Table> m_wtable;
@@ -129,7 +131,9 @@ struct Easy_HWSS_Server_Fiber final : Abstract_Fiber
       }
   };
 
-struct Easy_HWSS_Server_Session final : WSS_Server_Session
+struct Easy_HWSS_Server_Session final
+  :
+    WSS_Server_Session
   {
     Easy_HWSS_Server::callback_type m_callback;
     wkptr<Session_Table> m_wtable;
@@ -302,7 +306,9 @@ struct Easy_HWSS_Server_Session final : WSS_Server_Session
       }
   };
 
-struct Easy_HWSS_Server_Acceptor final : TCP_Acceptor
+struct Easy_HWSS_Server_Acceptor final
+  :
+    TCP_Acceptor
   {
     Easy_HWSS_Server::callback_type m_callback;
     wkptr<Session_Table> m_wtable;

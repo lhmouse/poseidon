@@ -38,7 +38,9 @@ struct Session_Table
     ::std::unordered_map<uint64_t, Event_Queue> session_map;
   };
 
-struct Easy_SSL_Server_Fiber final : Abstract_Fiber
+struct Easy_SSL_Server_Fiber final
+  :
+    Abstract_Fiber
   {
     Easy_SSL_Server::callback_type m_callback;
     wkptr<Session_Table> m_wtable;
@@ -119,7 +121,9 @@ struct Easy_SSL_Server_Fiber final : Abstract_Fiber
       }
   };
 
-struct Easy_SSL_Server_Socket final : SSL_Socket
+struct Easy_SSL_Server_Socket final
+  :
+    SSL_Socket
   {
     Easy_SSL_Server::callback_type m_callback;
     wkptr<Session_Table> m_wtable;
@@ -202,7 +206,9 @@ struct Easy_SSL_Server_Socket final : SSL_Socket
       }
   };
 
-struct Easy_SSL_Server_Acceptor final : TCP_Acceptor
+struct Easy_SSL_Server_Acceptor final
+  :
+    TCP_Acceptor
   {
     Easy_SSL_Server::callback_type m_callback;
     wkptr<Session_Table> m_wtable;

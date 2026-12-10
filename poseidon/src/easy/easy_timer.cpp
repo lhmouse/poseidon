@@ -28,7 +28,9 @@ struct Event_Queue
     bool fiber_active = false;
   };
 
-struct Easy_Timer_Fiber final : Abstract_Fiber
+struct Easy_Timer_Fiber final
+  :
+    Abstract_Fiber
   {
     Easy_Timer::callback_type m_callback;
     wkptr<Event_Queue> m_wqueue;
@@ -82,7 +84,9 @@ struct Easy_Timer_Fiber final : Abstract_Fiber
       }
   };
 
-struct Easy_Timer_Timer final : Abstract_Timer
+struct Easy_Timer_Timer final
+  :
+    Abstract_Timer
   {
     Easy_Timer::callback_type m_callback;
     wkptr<Event_Queue> m_wqueue;

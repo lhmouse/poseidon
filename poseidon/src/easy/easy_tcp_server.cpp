@@ -38,7 +38,9 @@ struct Session_Table
     ::std::unordered_map<uint64_t, Event_Queue> session_map;
   };
 
-struct Easy_TCP_Server_Fiber final : Abstract_Fiber
+struct Easy_TCP_Server_Fiber final
+  :
+    Abstract_Fiber
   {
     Easy_TCP_Server::callback_type m_callback;
     wkptr<Session_Table> m_wtable;
@@ -119,7 +121,9 @@ struct Easy_TCP_Server_Fiber final : Abstract_Fiber
       }
   };
 
-struct Easy_TCP_Server_Socket final : TCP_Socket
+struct Easy_TCP_Server_Socket final
+  :
+    TCP_Socket
   {
     Easy_TCP_Server::callback_type m_callback;
     wkptr<Session_Table> m_wtable;
@@ -201,7 +205,9 @@ struct Easy_TCP_Server_Socket final : TCP_Socket
       }
   };
 
-struct Easy_TCP_Server_Acceptor final : TCP_Acceptor
+struct Easy_TCP_Server_Acceptor final
+  :
+    TCP_Acceptor
   {
     Easy_TCP_Server::callback_type m_callback;
     wkptr<Session_Table> m_wtable;

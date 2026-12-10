@@ -28,7 +28,9 @@ struct Packet_Queue
     bool fiber_active = false;
   };
 
-struct Easy_UDP_Client_Fiber final : Abstract_Fiber
+struct Easy_UDP_Client_Fiber final
+  :
+    Abstract_Fiber
   {
     Easy_UDP_Client::callback_type m_callback;
     wkptr<Packet_Queue> m_wqueue;
@@ -80,7 +82,9 @@ struct Easy_UDP_Client_Fiber final : Abstract_Fiber
       }
   };
 
-struct Easy_UDP_Client_Socket final : UDP_Socket
+struct Easy_UDP_Client_Socket final
+  :
+    UDP_Socket
   {
     Easy_UDP_Client::callback_type m_callback;
     wkptr<Packet_Queue> m_wqueue;
