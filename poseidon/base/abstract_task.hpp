@@ -14,7 +14,7 @@ class Abstract_Task
 
     atomic_relaxed<bool> m_abandoned;
     mutable recursive_mutex m_sched_mutex;
-    Task_Scheduler* m_scheduler;
+    Task_Scheduler* m_scheduler = reinterpret_cast<Task_Scheduler*>(-1);
 
   protected:
     // Constructs an asynchronous task.

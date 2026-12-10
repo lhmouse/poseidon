@@ -8,7 +8,6 @@ namespace poseidon {
 Abstract_Task::
 Abstract_Task() noexcept
   {
-    this->m_scheduler = reinterpret_cast<Task_Scheduler*>(-1);
   }
 
 Abstract_Task::

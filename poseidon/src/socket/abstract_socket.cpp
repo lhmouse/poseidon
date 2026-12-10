@@ -25,8 +25,6 @@ Abstract_Socket(unique_posix_fd&& fd)
     int fl_new = fl_old | O_NONBLOCK;
     if((fl_new != fl_old) && (::fcntl(this->m_fd, F_SETFL, fl_new) != 0))
       POSEIDON_THROW(("Could not set socket flags: ${errno:full}"));
-
-    this->m_scheduler = reinterpret_cast<Network_Scheduler*>(-1);
   }
 
 Abstract_Socket::
@@ -45,8 +43,6 @@ Abstract_Socket(int type, int protocol)
       static constexpr int one = 1;
       ::setsockopt(this->m_fd, IPPROTO_TCP, TCP_NODELAY, &one, sizeof(one));
     }
-
-    this->m_scheduler = reinterpret_cast<Network_Scheduler*>(-3);
   }
 
 Abstract_Socket::

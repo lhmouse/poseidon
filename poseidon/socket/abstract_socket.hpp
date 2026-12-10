@@ -18,9 +18,6 @@ class Abstract_Socket
 
     unique_posix_fd m_fd;
     atomic_relaxed<Socket_State> m_state;
-    char m_padding_1;
-    char m_padding_2;
-    char m_padding_3;
     mutable atomic_acq_rel<bool> m_sockname_ready;
     mutable atomic_acq_rel<bool> m_peername_ready;
 
@@ -28,7 +25,7 @@ class Abstract_Socket
     mutable IPv6_Address m_peername;
 
     mutable recursive_mutex m_sched_mutex;
-    Network_Scheduler* m_scheduler;
+    Network_Scheduler* m_scheduler = reinterpret_cast<Network_Scheduler*>(-1);
     linear_buffer m_sched_read_queue;
     linear_buffer m_sched_write_queue;
     bool m_sched_throttled = false;

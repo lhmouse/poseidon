@@ -8,7 +8,6 @@ namespace poseidon {
 Abstract_Timer::
 Abstract_Timer() noexcept
   {
-    this->m_scheduler = reinterpret_cast<Timer_Scheduler*>(-1);
   }
 
 Abstract_Timer::

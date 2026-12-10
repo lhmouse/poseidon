@@ -14,7 +14,7 @@ class Abstract_Timer
 
     atomic_relaxed<bool> m_abandoned;
     mutable recursive_mutex m_sched_mutex;
-    Timer_Scheduler* m_scheduler;
+    Timer_Scheduler* m_scheduler = reinterpret_cast<Timer_Scheduler*>(-1);
 
   protected:
     // Constructs an inactive timer.

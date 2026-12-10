@@ -9,8 +9,6 @@ namespace poseidon {
 Abstract_Fiber::
 Abstract_Fiber() noexcept
   {
-    this->m_scheduler = reinterpret_cast<Fiber_Scheduler*>(-1);
-    this->m_sched_yield_fn = nullptr;
   }
 
 Abstract_Fiber::

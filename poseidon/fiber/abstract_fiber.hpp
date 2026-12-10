@@ -14,8 +14,8 @@ class Abstract_Fiber
 
     atomic_relaxed<bool> m_abandoned;
     mutable recursive_mutex m_sched_mutex;
-    Fiber_Scheduler* m_scheduler;
-    vfn<const shptr<Abstract_Future>&>* m_sched_yield_fn;
+    Fiber_Scheduler* m_scheduler = reinterpret_cast<Fiber_Scheduler*>(-1);
+    vfn<const shptr<Abstract_Future>&>* m_sched_yield_fn = nullptr;
 
   protected:
     // Constructs an inactive fiber.
