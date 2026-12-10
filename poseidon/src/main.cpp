@@ -136,7 +136,7 @@ do_exit_printf(int code, const char* fmt = nullptr, ...) noexcept
     }
 
     // Perform fast exit.
-    ::fputc('\n', stderr);
+    ::fprintf(stderr, "\n");
     ::quick_exit(code);
   }
 
