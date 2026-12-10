@@ -449,18 +449,6 @@ do_write_pid_file()
 
 ASTERIA_NEVER_INLINE
 void
-do_seed_random()
-  {
-    long seed[4];
-    random_bytes(seed, sizeof(seed));
-
-    ::srand48(seed[0]);
-    ::srandom(static_cast<unsigned>(seed[1]));
-    ::srand(static_cast<unsigned>(seed[2]));
-  }
-
-ASTERIA_NEVER_INLINE
-void
 do_check_ulimits()
   {
     ::rlimit rlim;
@@ -537,7 +525,6 @@ main(int argc, char** argv)
     do_check_ulimits();
     do_init_signal_handlers();
     do_write_pid_file();
-    do_seed_random();
 
     mysql_connector.reload(main_config.copy());
     mongo_connector.reload(main_config.copy());
