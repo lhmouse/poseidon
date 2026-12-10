@@ -1,7 +1,7 @@
 #!/bin/bash -e
 
-_version=2.5.10
-_sha256='4ffc91ffc7f9811446bbfa467ca3f89d4372f72c8a2c6a0830631a6da09d14d6'
+_version=2.6.1
+_sha256='3bf874a0c3070c5fb2790182cf556404244f51f77290f936618ac18cd99383b0'
 _arch=$(dpkg --print-architecture)
 
 # https://github.com/mongodb/mongo-c-driver/releases/
