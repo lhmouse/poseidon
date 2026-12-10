@@ -158,9 +158,9 @@ add_project_arguments(
     cxx.get_supported_arguments(
       '-masm=intel', '-msse4.2', '-msahf', '-mcx16', '-fno-ident',
       '-fno-devirtualize-speculatively', '-fimplicit-constexpr',
-      '-Wsuggest-attribute=noreturn', '-Wno-option-ignored',
+      '-Wsuggest-attribute=noreturn', '-Wno-option-ignored', '-Wno-string-plus-int',
       '-Wno-unused-command-line-argument', '-Wno-unqualified-std-cast-call',
-      '-Wno-string-plus-int', '-Wno-bitwise-instead-of-logical'),
+      '-Wno-bitwise-instead-of-logical', '-Wno-potentially-evaluated-expression'),
     language: 'cpp')
 
 if get_option('enable-avx2') and (cxx_is_i386 or cxx_is_amd64)
