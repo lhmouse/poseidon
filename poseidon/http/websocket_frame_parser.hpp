@@ -43,7 +43,6 @@ class WebSocket_Frame_Parser
     uint8_t m_pmce_sender_window_bits = 0;
     uint8_t m_pmce_receiver_window_bits = 0;
     WSF_State m_wsf = wsf_p_opcode;
-    char m_reserved[2];
 
   public:
     // Constructs a parser for incoming frames.
