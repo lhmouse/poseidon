@@ -146,6 +146,9 @@ struct Network_Reference
 // optional fragment. If any optional part is absent, the corresponding field in
 // `caddr` is left unmodified. They may be initialized with default values before
 // calling this function.
+// A port may be empty (i.e. `str` ends with a colon), as RFC 3986 defines it as
+// `*DIGIT`. In this case, `port` is an empty view and `port_num` is zero, so a
+// default port may be applied by the caller.
 // Returns the number of character that have been parsed. Zero is returned if the
 // address string is malformed.
 size_t

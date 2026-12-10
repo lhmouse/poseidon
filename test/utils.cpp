@@ -194,6 +194,24 @@ main()
       POSEIDON_TEST_CHECK(ref.port_num == 80);
     }
 
+    // pchar = unreserved / pct-encoded / sub-delims / ":" / "@"
+    {
+      auto ref = full_parse("example.com/a:b@c!$&'()*+,;=/d");
+      POSEIDON_TEST_CHECK(view_equals(ref.path, "/a:b@c!$&'()*+,;=/d"));
+    }
+
+    // query = *( pchar / "/" / "?" )
+    {
+      auto ref = full_parse("example.com/?a:b@c!$&'()*+,;=/d?e");
+      POSEIDON_TEST_CHECK(view_equals(ref.query, "a:b@c!$&'()*+,;=/d?e"));
+    }
+
+    // fragment = *( pchar / "/" / "?" )
+    {
+      auto ref = full_parse("example.com#a:b@c!$&'()*+,;=/d?e");
+      POSEIDON_TEST_CHECK(view_equals(ref.fragment, "a:b@c!$&'()*+,;=/d?e"));
+    }
+
     // absent optional parts are left unmodified
     {
       Network_Reference ref;
@@ -207,7 +225,7 @@ main()
       POSEIDON_TEST_CHECK(ref.port_num == 0);
     }
 
-    // RFC 6874 IP-literal with a zone ID
+    // RFC 4007 zone ID in an IP-literal (RFC 6874 is obsoleted by RFC 9844)
     {
       auto ref = full_parse("[fe80::1%25eth0]:80");
       POSEIDON_TEST_CHECK(ref.is_ipv6 == true);
@@ -228,6 +246,12 @@ main()
       auto ref = full_parse("[v1.fe80]:80");
       POSEIDON_TEST_CHECK(ref.is_ipv6 == true);
       POSEIDON_TEST_CHECK(view_equals(ref.host, "v1.fe80"));
+    }
+    {
+      // IPvFuture = "v" 1*HEXDIG "." 1*( unreserved / sub-delims / ":" )
+      auto ref = full_parse("[vF.a:b!~]");
+      POSEIDON_TEST_CHECK(ref.is_ipv6 == true);
+      POSEIDON_TEST_CHECK(view_equals(ref.host, "vF.a:b!~"));
     }
     {
       auto ref = full_parse("[::ffff:1.2.3.4]:443");
@@ -256,6 +280,24 @@ main()
       POSEIDON_TEST_CHECK(ref.port_num == 65535);
     }
     {
+      auto ref = full_parse("example.com:0080");
+      POSEIDON_TEST_CHECK(view_equals(ref.port, "0080"));
+      POSEIDON_TEST_CHECK(ref.port_num == 80);
+    }
+    {
+      // port = *DIGIT, so an empty port denotes the default one
+      auto ref = full_parse("example.com:");
+      POSEIDON_TEST_CHECK(view_equals(ref.host, "example.com"));
+      POSEIDON_TEST_CHECK(ref.port.n == 0);
+      POSEIDON_TEST_CHECK(ref.port_num == 0);
+    }
+    {
+      auto ref = full_parse("[::1]:");
+      POSEIDON_TEST_CHECK(ref.is_ipv6 == true);
+      POSEIDON_TEST_CHECK(ref.port.n == 0);
+      POSEIDON_TEST_CHECK(ref.port_num == 0);
+    }
+    {
       Network_Reference ref;
       POSEIDON_TEST_CHECK(parse_network_reference(ref, "example.com:65536") == 0);
     }
@@ -265,8 +307,12 @@ main()
       Network_Reference ref;
       POSEIDON_TEST_CHECK(parse_network_reference(ref, "") == 0);
       POSEIDON_TEST_CHECK(parse_network_reference(ref, ":80") == 0);
+      POSEIDON_TEST_CHECK(parse_network_reference(ref, "[]") == 0);
       POSEIDON_TEST_CHECK(parse_network_reference(ref, "[::1:80") == 0);
       POSEIDON_TEST_CHECK(parse_network_reference(ref, "[::1 ]:80") == 0);
       POSEIDON_TEST_CHECK(parse_network_reference(ref, "foo^bar:80") != 10);
+      POSEIDON_TEST_CHECK(parse_network_reference(ref, "[::1]]") != 6);
+      POSEIDON_TEST_CHECK(parse_network_reference(ref, "example.com^") != 12);
+      POSEIDON_TEST_CHECK(parse_network_reference(ref, "example.com/[x]") != 15);
     }
   }

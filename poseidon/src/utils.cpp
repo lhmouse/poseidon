@@ -323,8 +323,8 @@ parse_network_reference(Network_Reference& caddr, chars_view str) noexcept
     if(*mptr == '[') {
       // Get an IPv6 address (or an IPvFuture literal) in brackets. An
       // IPv4-mapped address may contain both colons and dots, and a zone ID
-      // may follow the address after `%` or `%25` (RFC 6874). The address is
-      // not otherwise verified.
+      // may follow the address after `%` or `%25` (RFC 4007; RFC 6874 has
+      // been obsoleted by RFC 9844). The address is not otherwise verified.
       bptr = mptr + 1;
       mptr = ::std::find_if_not(bptr, str.p + str.n,
         [](char c) {
@@ -380,15 +380,13 @@ parse_network_reference(Network_Reference& caddr, chars_view str) noexcept
     }
 
     if(*mptr == ':') {
-      // Get a port number.
+      // Get a port number. RFC 3986 defines `port` as `*DIGIT`, so it may be
+      // empty, in which case the default port of the scheme is implied.
       bptr = mptr + 1;
       mptr = ::std::find_if_not(bptr, str.p + str.n,
         [](char c) {
           return ((c >= '0') && (c <= '9'));
         });
-
-      if(bptr == mptr)
-        return 0;
 
       if(!::std::all_of(bptr, mptr,
            [&](char c) {
