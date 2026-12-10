@@ -6,5 +6,5 @@ meson setup  \
   build_debug
 
 meson setup  \
-  -Ddebug=true -Doptimization=3  \
+  -Ddebug=true -Doptimization=2  \
   build_release
