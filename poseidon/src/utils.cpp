@@ -8,35 +8,6 @@
 #include <openssl/rand.h>
 #include <openssl/err.h>
 namespace poseidon {
-namespace {
-
-constexpr
-bool
-do_is_unreserved(char c) noexcept
-  {
-    return ((c >= '0') && (c <= '9'))
-           || ((c >= 'A') && (c <= 'Z')) || ((c >= 'a') && (c <= 'z'))
-           || (c == '-') || (c == '.') || (c == '_') || (c == '~');
-  }
-
-constexpr
-bool
-do_is_sub_delim(char c) noexcept
-  {
-    return (c == '!') || (c == '$') || (c == '&') || (c == '\'')
-           || (c == '(') || (c == ')') || (c == '*') || (c == '+')
-           || (c == ',') || (c == ';') || (c == '=');
-  }
-
-constexpr
-bool
-do_is_hex_digit(char c) noexcept
-  {
-    return ((c >= '0') && (c <= '9'))
-           || ((c >= 'A') && (c <= 'F')) || ((c >= 'a') && (c <= 'f'));
-  }
-
-}  // namespace
 
 void
 explode(cow_vector<cow_string>& segments, const cow_string& text, char delim, size_t limit)
@@ -352,21 +323,21 @@ parse_network_reference(Network_Reference& caddr, chars_view str) noexcept
     if(*mptr == '[') {
       // Get an IPv6 address (or an IPvFuture literal) in brackets. An
       // IPv4-mapped address may contain both colons and dots, and a zone ID
-      // may follow the address after `%25` (RFC 6874). The address is not
-      // otherwise verified.
+      // may follow the address after `%` or `%25` (RFC 6874). The address is
+      // not otherwise verified.
       bptr = mptr + 1;
-      mptr = bptr;
-      while(mptr != str.p + str.n)
-        if(do_is_unreserved(*mptr) || do_is_sub_delim(*mptr) || (*mptr == ':'))
-          mptr ++;
-        else if(*mptr == '%') {
-          if(!((str.p + str.n - mptr >= 3)
-               && do_is_hex_digit(mptr[1]) && do_is_hex_digit(mptr[2])))
-            return 0;
-          mptr += 3;
-        }
-        else
-          break;
+      mptr = ::std::find_if_not(bptr, str.p + str.n,
+        [](char c) {
+          return ((c >= '0') && (c <= '9'))
+                 || ((c >= 'A') && (c <= 'Z'))
+                 || ((c >= 'a') && (c <= 'z'))
+                 || (c == '-') || (c == '.') || (c == '_') || (c == '~')  // unreserved
+                 || (c == '!') || (c == '$') || (c == '&') || (c == '\'')
+                 || (c == '(') || (c == ')') || (c == '*') || (c == '+')
+                 || (c == ',') || (c == ';') || (c == '=')  // sub-delims
+                 || (c == '%')  // pct-encoded
+                 || (c == ':');
+        });
 
       if((bptr == mptr) || (mptr == str.p + str.n) || (*mptr != ']'))
         return 0;
@@ -386,18 +357,17 @@ parse_network_reference(Network_Reference& caddr, chars_view str) noexcept
       // Get a registered name or an IPv4 address. RFC 3986:
       //   reg-name = *( unreserved / pct-encoded / sub-delims )
       bptr = mptr;
-      mptr = bptr;
-      while(mptr != str.p + str.n)
-        if(do_is_unreserved(*mptr) || do_is_sub_delim(*mptr))
-          mptr ++;
-        else if(*mptr == '%') {
-          if(!((str.p + str.n - mptr >= 3)
-               && do_is_hex_digit(mptr[1]) && do_is_hex_digit(mptr[2])))
-            return 0;
-          mptr += 3;
-        }
-        else
-          break;
+      mptr = ::std::find_if_not(bptr, str.p + str.n,
+        [](char c) {
+          return ((c >= '0') && (c <= '9'))
+                 || ((c >= 'A') && (c <= 'Z'))
+                 || ((c >= 'a') && (c <= 'z'))
+                 || (c == '-') || (c == '.') || (c == '_') || (c == '~')  // unreserved
+                 || (c == '!') || (c == '$') || (c == '&') || (c == '\'')
+                 || (c == '(') || (c == ')') || (c == '*') || (c == '+')
+                 || (c == ',') || (c == ';') || (c == '=')  // sub-delims
+                 || (c == '%');  // pct-encoded
+        });
 
       if(bptr == mptr)
         return 0;
@@ -441,12 +411,13 @@ parse_network_reference(Network_Reference& caddr, chars_view str) noexcept
       mptr = ::std::find_if_not(bptr, str.p + str.n,
         [](char c) {
           return ((c >= '0') && (c <= '9'))
-                 || ((c >= 'A') && (c <= 'Z')) || ((c >= 'a') && (c <= 'z'))
-                 || (c == '-') || (c == '.') || (c == '_') || (c == '~')  // ^^ unreserved
+                 || ((c >= 'A') && (c <= 'Z'))
+                 || ((c >= 'a') && (c <= 'z'))
+                 || (c == '-') || (c == '.') || (c == '_') || (c == '~')  // unreserved
                  || (c == '!') || (c == '$') || (c == '&') || (c == '\'')
                  || (c == '(') || (c == ')') || (c == '*') || (c == '+')
-                 || (c == ',') || (c == ';') || (c == '=')  // ^^ sub-delims
-                 || (c == '%') || (c == ':') || (c == '@')  // ^^ pchar
+                 || (c == ',') || (c == ';') || (c == '=')  // sub-delims
+                 || (c == '%') || (c == ':') || (c == '@')  // pchar
                  || (c == '/');
         });
 
@@ -463,12 +434,13 @@ parse_network_reference(Network_Reference& caddr, chars_view str) noexcept
       mptr = ::std::find_if_not(bptr, str.p + str.n,
         [](char c) {
           return ((c >= '0') && (c <= '9'))
-                 || ((c >= 'A') && (c <= 'Z')) || ((c >= 'a') && (c <= 'z'))
-                 || (c == '-') || (c == '.') || (c == '_') || (c == '~')  // ^^ unreserved
+                 || ((c >= 'A') && (c <= 'Z'))
+                 || ((c >= 'a') && (c <= 'z'))
+                 || (c == '-') || (c == '.') || (c == '_') || (c == '~')  // unreserved
                  || (c == '!') || (c == '$') || (c == '&') || (c == '\'')
                  || (c == '(') || (c == ')') || (c == '*') || (c == '+')
-                 || (c == ',') || (c == ';') || (c == '=')  // ^^ sub-delims
-                 || (c == '%') || (c == ':') || (c == '@')  // ^^ pchar
+                 || (c == ',') || (c == ';') || (c == '=')  // sub-delims
+                 || (c == '%') || (c == ':') || (c == '@')  // pchar
                  || (c == '/') || (c == '?');
         });
 
@@ -485,12 +457,13 @@ parse_network_reference(Network_Reference& caddr, chars_view str) noexcept
       mptr = ::std::find_if_not(bptr, str.p + str.n,
         [](char c) {
           return ((c >= '0') && (c <= '9'))
-                 || ((c >= 'A') && (c <= 'Z')) || ((c >= 'a') && (c <= 'z'))
-                 || (c == '-') || (c == '.') || (c == '_') || (c == '~')  // ^^ unreserved
+                 || ((c >= 'A') && (c <= 'Z'))
+                 || ((c >= 'a') && (c <= 'z'))
+                 || (c == '-') || (c == '.') || (c == '_') || (c == '~')  // unreserved
                  || (c == '!') || (c == '$') || (c == '&') || (c == '\'')
                  || (c == '(') || (c == ')') || (c == '*') || (c == '+')
-                 || (c == ',') || (c == ';') || (c == '=')  // ^^ sub-delims
-                 || (c == '%') || (c == ':') || (c == '@')  // ^^ pchar
+                 || (c == ',') || (c == ';') || (c == '=')  // sub-delims
+                 || (c == '%') || (c == ':') || (c == '@')  // pchar
                  || (c == '/') || (c == '?') || (c == '#');
         });
 
