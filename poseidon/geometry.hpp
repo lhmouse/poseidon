@@ -237,7 +237,7 @@ struct vector2
         if(ASTERIA_CONSTANT_P(::std::hypot(x, y)))
           return ::std::hypot(x, y);
         else {
-          __m128 ps = _mm_castpd_ps(_mm_load_sd(reinterpret_cast<const double*>(this)));
+          __m128 ps = _mm_castsi128_ps(_mm_loadu_si64(this));
           __m128 r2 = _mm_hadd_ps(_mm_mul_ps(ps, ps), _mm_setzero_ps());
           return _mm_cvtss_f32(_mm_sqrt_ss(r2));
         }
@@ -265,7 +265,7 @@ struct vector2
         if(ASTERIA_CONSTANT_P(::std::hypot(x, y)))
           return vector2(x / ::std::hypot(x, y), y / ::std::hypot(x, y));
         else {
-          __m128 ps = _mm_castpd_ps(_mm_load_sd(reinterpret_cast<const double*>(this)));
+          __m128 ps = _mm_castsi128_ps(_mm_loadu_si64(this));
           __m128 r2 = _mm_hadd_ps(_mm_mul_ps(ps, ps), _mm_setzero_ps());
           ps = _mm_mul_ps(ps, _mm_rsqrt_ps(_mm_unpacklo_ps(r2, r2)));
           alignas(16) vector2 rv[2];
