@@ -156,8 +156,9 @@ add_project_arguments(
     '-Wunused-but-set-parameter',
     '-Wno-redundant-move', '-Wno-missing-braces',
     cxx.get_supported_arguments(
-      '-masm=intel', '-msse4.2', '-fno-ident', '-fno-devirtualize-speculatively',
-      '-fimplicit-constexpr', '-Wsuggest-attribute=noreturn', '-Wno-option-ignored',
+      '-masm=intel', '-msse4.2', '-msahf', '-mcx16', '-fno-ident',
+      '-fno-devirtualize-speculatively', '-fimplicit-constexpr',
+      '-Wsuggest-attribute=noreturn', '-Wno-option-ignored',
       '-Wno-unused-command-line-argument', '-Wno-unqualified-std-cast-call',
       '-Wno-string-plus-int', '-Wno-bitwise-instead-of-logical'),
     language: 'cpp')

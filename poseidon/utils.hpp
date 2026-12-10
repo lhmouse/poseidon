@@ -64,6 +64,11 @@ random_uuid_v4() noexcept;
 UUID
 random_uuid_v7() noexcept;
 
+// Generates a 64-bit random number without locking, using a fast but
+// non-cryptographically-secure random number generator.
+uint64_t
+random_uint64_fast() noexcept;
+
 // Splices two buffers. After this function returns, `in` will be empty.
 inline
 linear_buffer&

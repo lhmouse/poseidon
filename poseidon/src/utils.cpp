@@ -252,6 +252,39 @@ random_uuid_v7() noexcept
     return UUID(bytes);
   }
 
+uint64_t
+random_uint64_fast() noexcept
+  {
+    static volatile unsigned __int128 s_seed;
+    static volatile uint64_t s_seed_exp;
+
+    unsigned __int128 current, next, cmp;
+    current = s_seed;
+    do {
+      uint64_t tsc = __rdtsc();
+      next = current;
+      if((next == 0) || (s_seed_exp <= tsc)) {
+        // Reseed with current timestamp.
+        next ^= tsc;
+        s_seed_exp = tsc + 100000000;
+      }
+
+      // https://arxiv.org/pdf/2001.05304
+      next = (next * 0xDB36357734E34ABB << 64) + next * 0x0050D0761FCDFC15 + 17;
+
+      // Update seed with atomic compare and swap. We can't use `__atomic_*`
+      // since it would result in a call into libatomic.
+      cmp = current;
+      current = __sync_val_compare_and_swap(&s_seed, cmp, next);
+    }
+    while(cmp != current);
+
+    // Swap the endian so the least significant part is the most random one.
+    // Users may do `static_cast<uint32_t>(random_uint64_fast())` if they
+    // need only 32 bits.
+    return __builtin_bswap64(static_cast<uint64_t>(next >> 64));
+  }
+
 size_t
 parse_network_reference(Network_Reference& caddr, chars_view str) noexcept
   {
