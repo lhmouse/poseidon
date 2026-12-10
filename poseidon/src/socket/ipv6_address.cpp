@@ -154,7 +154,7 @@ do_classify_ipv6_generic(const char* addr) noexcept
 
 constexpr IPv6_Address ipv6_unspecified = POSEIDON_IPV6(0,0,0,0,0,0,0,0000, 0);
 constexpr IPv6_Address ipv6_loopback = POSEIDON_IPV6(0,0,0,0,0,0,0,0001, 0);
-constexpr IPv6_Address ipv6_invalid = POSEIDON_IPV6(2001,db8,0,0,0,0,e5ac,171d, 0);
+constexpr IPv6_Address ipv6_invalid = POSEIDON_IPV6(2001,db8,0,0,0,0,dead,beef, 0);
 
 constexpr IPv6_Address ipv4_unspecified = POSEIDON_IPV4(0,0,0,0, 0);
 constexpr IPv6_Address ipv4_loopback = POSEIDON_IPV4(127,0,0,1, 0);
