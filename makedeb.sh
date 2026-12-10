@@ -4,7 +4,7 @@ _version=$(git describe --tags | sed 's/^[^0-9]*//')
 _arch=$(dpkg --print-architecture)
 
 meson setup  \
-  -Ddebug=true -Doptimization=3  \
+  -Ddebug=true -Doptimization=2  \
   --prefix="/usr/local"  \
   "build_makedeb/build"
 
