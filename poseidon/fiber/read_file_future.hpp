@@ -11,8 +11,8 @@ namespace poseidon {
 
 class Read_File_Future
   :
-    public Abstract_Future,
-    public Abstract_Task
+    public Abstract_Task,
+    public Abstract_Future
   {
   private:
     cow_string m_path;
@@ -36,11 +36,11 @@ class Read_File_Future
   private:
     virtual
     void
-    do_on_abstract_future_initialize() override;
+    do_on_abstract_task_execute() override;
 
     virtual
     void
-    do_on_abstract_task_execute() override;
+    do_on_abstract_future_initialize() override;
 
   public:
     Read_File_Future(const Read_File_Future&) = delete;

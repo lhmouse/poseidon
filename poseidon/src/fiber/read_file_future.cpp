@@ -23,6 +23,13 @@ Read_File_Future::
 
 void
 Read_File_Future::
+do_on_abstract_task_execute()
+  {
+    this->do_abstract_future_initialize_once();
+  }
+
+void
+Read_File_Future::
 do_on_abstract_future_initialize()
   {
     unique_posix_fd fd(::open(this->m_path.safe_c_str(), O_RDONLY | O_NOCTTY, 0));
@@ -84,13 +91,6 @@ do_on_abstract_future_initialize()
       if(ior == 0)
         break;
     }
-  }
-
-void
-Read_File_Future::
-do_on_abstract_task_execute()
-  {
-    this->do_abstract_future_initialize_once();
   }
 
 }  // namespace poseidon

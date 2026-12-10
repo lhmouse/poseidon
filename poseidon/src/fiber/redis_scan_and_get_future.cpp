@@ -31,6 +31,13 @@ Redis_Scan_and_Get_Future::
 
 void
 Redis_Scan_and_Get_Future::
+do_on_abstract_task_execute()
+  {
+    this->do_abstract_future_initialize_once();
+  }
+
+void
+Redis_Scan_and_Get_Future::
 do_on_abstract_future_initialize()
   {
     if(!this->m_conn)
@@ -98,13 +105,6 @@ do_on_abstract_future_initialize()
       }
       ++ reply_it;
     }
-  }
-
-void
-Redis_Scan_and_Get_Future::
-do_on_abstract_task_execute()
-  {
-    this->do_abstract_future_initialize_once();
   }
 
 void

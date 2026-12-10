@@ -12,8 +12,8 @@ namespace poseidon {
 
 class Redis_Scan_and_Get_Future
   :
-    public Abstract_Future,
-    public Abstract_Task
+    public Abstract_Task,
+    public Abstract_Future
   {
   private:
     Redis_Connector* m_ctr;
@@ -33,11 +33,11 @@ class Redis_Scan_and_Get_Future
   private:
     virtual
     void
-    do_on_abstract_future_initialize() override;
+    do_on_abstract_task_execute() override;
 
     virtual
     void
-    do_on_abstract_task_execute() override;
+    do_on_abstract_future_initialize() override;
 
     virtual
     void

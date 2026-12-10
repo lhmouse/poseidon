@@ -22,6 +22,13 @@ DNS_Query_Future::
 
 void
 DNS_Query_Future::
+do_on_abstract_task_execute()
+  {
+    this->do_abstract_future_initialize_once();
+  }
+
+void
+DNS_Query_Future::
 do_on_abstract_future_initialize()
   {
     // Perform DNS query. This will block the worker thread.
@@ -63,13 +70,6 @@ do_on_abstract_future_initialize()
       POSEIDON_LOG_DEBUG(("Received DNS record: `$1` => `$2`"), this->m_host, addr);
       this->m_res.push_back(addr);
     }
-  }
-
-void
-DNS_Query_Future::
-do_on_abstract_task_execute()
-  {
-    this->do_abstract_future_initialize_once();
   }
 
 }  // namespace poseidon

@@ -31,6 +31,13 @@ Mongo_Query_Future::
 
 void
 Mongo_Query_Future::
+do_on_abstract_task_execute()
+  {
+    this->do_abstract_future_initialize_once();
+  }
+
+void
+Mongo_Query_Future::
 do_on_abstract_future_initialize()
   {
     if(!this->m_conn)
@@ -41,13 +48,6 @@ do_on_abstract_future_initialize()
     Mongo_Document doc;
     while(this->m_conn->fetch_reply(doc))
       this->m_res.push_back(move(doc));
-  }
-
-void
-Mongo_Query_Future::
-do_on_abstract_task_execute()
-  {
-    this->do_abstract_future_initialize_once();
   }
 
 void

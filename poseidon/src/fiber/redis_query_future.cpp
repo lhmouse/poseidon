@@ -31,6 +31,13 @@ Redis_Query_Future::
 
 void
 Redis_Query_Future::
+do_on_abstract_task_execute()
+  {
+    this->do_abstract_future_initialize_once();
+  }
+
+void
+Redis_Query_Future::
 do_on_abstract_future_initialize()
   {
     if(!this->m_conn)
@@ -41,13 +48,6 @@ do_on_abstract_future_initialize()
     // We don't do pipelining, so it's assumed that there is exactly one
     // reply for this command.
     this->m_conn->fetch_reply(this->m_status, this->m_res);
-  }
-
-void
-Redis_Query_Future::
-do_on_abstract_task_execute()
-  {
-    this->do_abstract_future_initialize_once();
   }
 
 void

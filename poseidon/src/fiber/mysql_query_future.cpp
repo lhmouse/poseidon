@@ -34,6 +34,13 @@ MySQL_Query_Future::
 
 void
 MySQL_Query_Future::
+do_on_abstract_task_execute()
+  {
+    this->do_abstract_future_initialize_once();
+  }
+
+void
+MySQL_Query_Future::
 do_on_abstract_future_initialize()
   {
     if(!this->m_conn)
@@ -49,13 +56,6 @@ do_on_abstract_future_initialize()
     cow_vector<MySQL_Value> row;
     while(this->m_conn->fetch_row(row))
       this->m_result_rows.push_back(move(row));
-  }
-
-void
-MySQL_Query_Future::
-do_on_abstract_task_execute()
-  {
-    this->do_abstract_future_initialize_once();
   }
 
 void

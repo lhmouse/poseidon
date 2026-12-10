@@ -12,8 +12,8 @@ namespace poseidon {
 
 class MySQL_Query_Future
   :
-    public Abstract_Future,
-    public Abstract_Task
+    public Abstract_Task,
+    public Abstract_Future
   {
   private:
     MySQL_Connector* m_ctr;
@@ -39,11 +39,11 @@ class MySQL_Query_Future
   private:
     virtual
     void
-    do_on_abstract_future_initialize() override;
+    do_on_abstract_task_execute() override;
 
     virtual
     void
-    do_on_abstract_task_execute() override;
+    do_on_abstract_future_initialize() override;
 
     virtual
     void

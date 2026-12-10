@@ -169,6 +169,13 @@ MySQL_Check_Table_Future::
 
 void
 MySQL_Check_Table_Future::
+do_on_abstract_task_execute()
+  {
+    this->do_abstract_future_initialize_once();
+  }
+
+void
+MySQL_Check_Table_Future::
 do_on_abstract_future_initialize()
   {
     if(!this->m_conn)
@@ -572,13 +579,6 @@ do_on_abstract_future_initialize()
     POSEIDON_LOG_WARN(("Updating MySQL table structure:", "$1"), sql.get_string());
     this->m_conn->execute(sql.get_string(), no_args);
     this->m_altered = true;
-  }
-
-void
-MySQL_Check_Table_Future::
-do_on_abstract_task_execute()
-  {
-    this->do_abstract_future_initialize_once();
   }
 
 void
