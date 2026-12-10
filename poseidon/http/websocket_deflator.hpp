@@ -31,7 +31,11 @@ class WebSocket_Deflator
     WebSocket_Deflator& operator=(const WebSocket_Deflator&) & = delete;
     ~WebSocket_Deflator();
 
-    // Get the deflator output buffer.
+    // Returns the buffer where compressed output is accumulated. Data are
+    // appended to this buffer, which may be used while a message is being
+    // compressed. This function locks the internal deflating mutex with `lock`
+    // and leaves it held after the call, so subsequent calls with the same
+    // `lock` object are serialized with all other users of this function.
     linear_buffer&
     deflate_output_buffer(plain_mutex::unique_lock& lock) noexcept
       {
@@ -53,7 +57,11 @@ class WebSocket_Deflator
     void
     deflate_message_finish(plain_mutex::unique_lock& lock);
 
-    // Get the inflator output buffer.
+    // Returns the buffer where decompressed output is accumulated. Data are
+    // appended to this buffer, which may be used while a message is being
+    // decompressed. This function locks the internal inflating mutex with
+    // `lock` and leaves it held after the call, so subsequent calls with the
+    // same `lock` object are serialized with all other users of this function.
     linear_buffer&
     inflate_output_buffer(plain_mutex::unique_lock& lock) noexcept
       {

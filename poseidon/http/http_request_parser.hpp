@@ -71,7 +71,7 @@ class HTTP_Request_Parser
         return this->m_max_content_length;
       }
 
-    // Has an error occurred?
+    // Returns `true` if an error has occurred.
     bool
     error() const noexcept
       {
@@ -100,7 +100,7 @@ class HTTP_Request_Parser
     void
     clear() noexcept;
 
-    // Deallocate dynamic memory, if any.
+    // Deallocates dynamic memory, if any.
     void
     deallocate() noexcept;
 
@@ -111,19 +111,24 @@ class HTTP_Request_Parser
     void
     parse_headers_from_stream(linear_buffer& data, bool eof);
 
-    // Get the parsed headers.
+    // Returns `true` if the request line and all headers have been parsed
+    // completely.
     bool
     headers_complete() const noexcept
       {
         return this->m_hreq >= hreq_headers_done;
       }
 
+    // Returns the headers parsed so far. Header fields are appended as more data
+    // arrive, so this object may be used before `headers_complete()` returns
+    // `true`.
     const HTTP_Request_Headers&
     headers() const noexcept
       {
         return this->m_headers;
       }
 
+    // Returns a mutable reference to the parsed headers.
     HTTP_Request_Headers&
     mut_headers() noexcept
       {
@@ -136,19 +141,22 @@ class HTTP_Request_Parser
     void
     parse_content_from_stream(linear_buffer& data, bool eof);
 
-    // Get the parsed content.
+    // Returns `true` if the content has been parsed completely.
     bool
     content_complete() const noexcept
       {
         return this->m_hreq >= hreq_content_done;
       }
 
+    // Returns the content parsed so far. Data are appended to this buffer as they
+    // arrive, so it may be used before `content_complete()` returns `true`.
     const linear_buffer&
     content() const noexcept
       {
         return this->m_content;
       }
 
+    // Returns a mutable reference to the parsed content.
     linear_buffer&
     mut_content() noexcept
       {

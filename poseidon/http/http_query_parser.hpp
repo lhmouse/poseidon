@@ -31,7 +31,7 @@ class HTTP_Query_Parser
     HTTP_Query_Parser& operator=(const HTTP_Query_Parser&) & = delete;
     ~HTTP_Query_Parser();
 
-    // Has an error occurred?
+    // Returns `true` if an error has occurred.
     bool
     error() const noexcept
       {
@@ -51,26 +51,28 @@ class HTTP_Query_Parser
     bool
     next_element();
 
-    // Get the name of the current element.
+    // Returns the name of the current element.
     const cow_string&
     current_name() const noexcept
       {
         return this->m_name;
       }
 
+    // Returns a mutable reference to the name of the current element.
     cow_string&
     mut_current_name() noexcept
       {
         return this->m_name;
       }
 
-    // Get the value of the current element.
+    // Returns the value of the current element.
     const HTTP_Value&
     current_value() const noexcept
       {
         return this->m_value;
       }
 
+    // Returns a mutable reference to the value of the current element.
     HTTP_Value&
     mut_current_value() noexcept
       {

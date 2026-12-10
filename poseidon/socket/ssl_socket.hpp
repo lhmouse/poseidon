@@ -66,13 +66,15 @@ class SSL_Socket
     SSL_Socket& operator=(const SSL_Socket&) & = delete;
     virtual ~SSL_Socket();
 
-    // Get user-defined private data. This value is not used by the framework.
+    // Returns user-defined private data. This value is not used by the framework.
     const ::asteria::Value&
     socket_user_data() const noexcept
       {
         return this->m_user_data;
       }
 
+    // Returns a mutable reference to user-defined private data. This value is not
+    // used by the framework.
     ::asteria::Value&
     mut_socket_user_data() noexcept
       {

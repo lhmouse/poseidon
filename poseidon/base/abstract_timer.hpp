@@ -21,8 +21,9 @@ class Abstract_Timer
     Abstract_Timer() noexcept;
 
   protected:
-    // Get the timer scheduler instance inside the callbacks hereafter. If this
-    // function is called elsewhere, the behavior is undefined.
+    // Returns the timer scheduler instance. This function shall be called only
+    // inside the callbacks hereafter; if it is called elsewhere, the behavior is
+    // undefined.
     Timer_Scheduler&
     do_abstract_timer_lock_scheduler(recursive_mutex::unique_lock& lock) const noexcept;
 
@@ -35,7 +36,7 @@ class Abstract_Timer
   public:
     virtual ~Abstract_Timer();
 
-    // Mark this timer as abandoned so it will cease to be scheduled. This
+    // Marks this timer as abandoned so that it will cease to be scheduled. This
     // operation cannot be undone.
     void
     abandon() noexcept

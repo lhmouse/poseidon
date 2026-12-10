@@ -22,8 +22,9 @@ class Abstract_Fiber
     Abstract_Fiber() noexcept;
 
   protected:
-    // Get the fiber scheduler instance inside the callbacks hereafter. If
-    // this function is called elsewhere, the behavior is undefined.
+    // Returns the fiber scheduler instance. This function shall be called only
+    // inside the callbacks hereafter; if it is called elsewhere, the behavior is
+    // undefined.
     Fiber_Scheduler&
     do_abstract_fiber_lock_scheduler(recursive_mutex::unique_lock& lock) const noexcept;
 
@@ -38,7 +39,7 @@ class Abstract_Fiber
     Abstract_Fiber& operator=(const Abstract_Fiber&) & = delete;
     virtual ~Abstract_Fiber();
 
-    // Mark this fiber as abandoned to prevent it from being scheduled. This
+    // Marks this fiber as abandoned so that it will not be scheduled. This
     // operation cannot be undone.
     void
     abandon() noexcept

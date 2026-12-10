@@ -147,37 +147,43 @@ class MySQL_Value
     MySQL_Value& operator=(MySQL_Value&&) & = default;
     ~MySQL_Value();
 
+    // Returns the type of this value.
     MySQL_Value_Type
     type() const noexcept
       {
         return static_cast<MySQL_Value_Type>(this->m_stor.index());
       }
 
+    // Resets this value to null.
     void
     clear() noexcept
       {
         this->m_stor.emplace<nullptr_t>();
       }
 
-    // Access raw data.
+    // Returns `true` if this value is null.
     bool
     is_null() const noexcept
       {
         return this->m_stor.index() == mysql_value_null;
       }
 
+    // Returns `true` if this value is an integer.
     bool
     is_integer() const noexcept
       {
         return this->m_stor.index() == mysql_value_integer;
       }
 
+    // Returns the integer contained in this value.
     const int64_t&
     as_integer() const
       {
         return this->m_stor.as<int64_t>();
       }
 
+    // Returns a mutable reference to the integer contained in this value,
+    // converting this value to an integer if it is not one.
     int64_t&
     open_integer() noexcept
       {
@@ -187,18 +193,22 @@ class MySQL_Value
           return this->m_stor.emplace<int64_t>();
       }
 
+    // Returns `true` if this value is a floating-point number.
     bool
     is_double() const noexcept
       {
         return this->m_stor.index() == mysql_value_double;
       }
 
+    // Returns the floating-point number contained in this value.
     const double&
     as_double() const
       {
         return this->m_stor.as<double>();
       }
 
+    // Returns a mutable reference to the floating-point number contained in this
+    // value, converting this value to a floating-point number if it is not one.
     double&
     open_double() noexcept
       {
@@ -208,30 +218,37 @@ class MySQL_Value
           return this->m_stor.emplace<double>();
       }
 
+    // Returns `true` if this value is a binary string.
     bool
     is_blob() const noexcept
       {
         return this->m_stor.index() == mysql_value_blob;
       }
 
+    // Returns the binary string contained in this value.
     const cow_string&
     as_blob() const
       {
         return this->m_stor.as<cow_string>();
       }
 
+    // Returns a pointer to the first byte of the binary string contained in this
+    // value.
     const char*
     as_blob_data() const
       {
         return this->m_stor.as<cow_string>().data();
       }
 
+    // Returns the number of bytes in the binary string contained in this value.
     size_t
     as_blob_size() const
       {
         return this->m_stor.as<cow_string>().size();
       }
 
+    // Returns a mutable reference to the binary string contained in this value,
+    // converting this value to a binary string if it is not one.
     cow_string&
     open_blob() noexcept
       {
@@ -241,24 +258,29 @@ class MySQL_Value
           return this->m_stor.emplace<cow_string>();
       }
 
+    // Returns `true` if this value is a date/time.
     bool
     is_datetime() const noexcept
       {
         return this->m_stor.index() == mysql_value_datetime;
       }
 
+    // Returns the date/time contained in this value.
     const DateTime&
     as_datetime() const
       {
         return this->m_stor.as<DateTime>();
       }
 
+    // Returns the date/time contained in this value as a `system_time`.
     system_time
     as_system_time() const
       {
         return this->m_stor.as<DateTime>().as_system_time();
       }
 
+    // Returns a mutable reference to the date/time contained in this value,
+    // converting this value to a date/time if it is not one.
     DateTime&
     open_datetime() noexcept
       {
@@ -273,6 +295,7 @@ class MySQL_Value
     tinyfmt&
     print_to(tinyfmt& fmt) const;
 
+    // Returns the string form of this value.
     cow_string
     to_string() const;
   };

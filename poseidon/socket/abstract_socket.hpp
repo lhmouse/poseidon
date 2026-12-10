@@ -31,14 +31,14 @@ class Abstract_Socket
     bool m_sched_throttled = false;
 
   protected:
-    // Take ownership of an existent IPv6 socket. [server-side constructor]
+    // Takes ownership of an existent IPv6 socket. [server-side constructor]
     explicit Abstract_Socket(unique_posix_fd&& fd);
 
-    // Create a new non-blocking IPv6 socket. [client-side constructor]
+    // Creates a new non-blocking IPv6 socket. [client-side constructor]
     Abstract_Socket(int type, int protocol);
 
   protected:
-    // Get the file descriptor. Generally speaking, native handle getters
+    // Returns the file descriptor. Generally speaking, native handle getters
     // should not be `const`. This function exists for convenience for derived
     // classes.
     int
@@ -47,6 +47,8 @@ class Abstract_Socket
         return this->m_fd.get();
       }
 
+    // Transitions the connection state from `from` to `to` if it currently
+    // equals `from`, and returns `true` on success.
     bool
     do_socket_test_change(Socket_State from, Socket_State to) noexcept
       {
@@ -54,14 +56,19 @@ class Abstract_Socket
         return (old == from) && this->m_state.cmpxchg(old, to);
       }
 
-    // Get the network scheduler instance inside the callbacks hereafter. If this
-    // function is called elsewhere, the behavior is undefined.
+    // Returns the network scheduler instance. This function shall be called only
+    // inside the callbacks hereafter; if it is called elsewhere, the behavior is
+    // undefined.
     Network_Scheduler&
     do_abstract_socket_lock_scheduler(recursive_mutex::unique_lock& lock) const noexcept;
 
+    // Locks the scheduler mutex and returns the queue of data received from the
+    // socket.
     linear_buffer&
     do_abstract_socket_lock_read_queue(recursive_mutex::unique_lock& lock) noexcept;
 
+    // Locks the scheduler mutex and returns the queue of data to be sent to the
+    // socket.
     linear_buffer&
     do_abstract_socket_lock_write_queue(recursive_mutex::unique_lock& lock) noexcept;
 
@@ -90,28 +97,28 @@ class Abstract_Socket
     Abstract_Socket& operator=(const Abstract_Socket&) & = delete;
     virtual ~Abstract_Socket();
 
-    // Get the file descriptor.
+    // Returns the file descriptor.
     int
     fd() noexcept
       {
         return this->m_fd.get();
       }
 
-    // Get the connection state.
+    // Returns the connection state.
     Socket_State
     socket_state() const noexcept
       {
         return this->m_state.load();
       }
 
-    // Get the local or bound address of this socket. In case of errors,
+    // Returns the local or bound address of this socket. In case of errors,
     // `ipv6_invalid` is returned. The result is cached and will not reflect
     // changes that other APIs may have made.
     ASTERIA_PURE
     const IPv6_Address&
     local_address() const noexcept;
 
-    // Get the remote or connected address of this socket. In case of errors,
+    // Returns the remote or connected address of this socket. In case of errors,
     // `ipv6_invalid` is returned. The result is cached and will not reflect
     // changes that other APIs may have made.
     ASTERIA_PURE

@@ -54,13 +54,14 @@ class UDP_Socket
     UDP_Socket& operator=(const UDP_Socket&) & = delete;
     virtual ~UDP_Socket();
 
-    // Get user-defined private data. This value is not used by the framework.
+    // Gets user-defined private data. This value is not used by the framework.
     const ::asteria::Value&
     socket_user_data() const noexcept
       {
         return this->m_user_data;
       }
 
+    // Gets user-defined private data. This value is not used by the framework.
     ::asteria::Value&
     mut_socket_user_data() noexcept
       {

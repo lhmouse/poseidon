@@ -101,22 +101,31 @@ class HTTPS_Client_Session
     bool
     https_request(HTTP_Request_Headers& req, chars_view data);
 
-    // Send a request with chunked content, which may contain multiple chunks.
-    // Callers should not supply `Transfer-Encoding` headers, as they will be
-    // rewritten. The HTTP/1.1 specification says that a chunk of length zero
-    // terminates the chunked content; therefore, empty chunks are ignored by
-    // `https_chunked_request_send()`. These functions do little error checking.
-    // Calling `https_chunked_request_send()` or `https_chunked_request_finish()`
-    // when no chunked request is active will corrupt the connection. These
-    // functions may rewrite `req.headers` as necessary.
-    // If these function throw an exception, there is no effect.
-    // These functions are thread-safe.
+    // Starts a request whose content is sent in multiple chunks. Callers should
+    // not supply `Transfer-Encoding` headers, as they will be rewritten. This
+    // function does little error checking, and may rewrite `req.headers` as
+    // necessary.
+    // If this function throws an exception, there is no effect.
+    // This function is thread-safe.
     bool
     https_chunked_request_start(HTTP_Request_Headers& req);
 
+    // Appends a chunk of content to the chunked request that has been started by
+    // `https_chunked_request_start()`. The HTTP/1.1 specification says that a
+    // chunk of length zero terminates the chunked content; therefore, empty
+    // chunks are ignored. Calling this function when no chunked request is active
+    // will corrupt the connection.
+    // If this function throws an exception, there is no effect.
+    // This function is thread-safe.
     bool
     https_chunked_request_send(chars_view data);
 
+    // Completes the chunked request that has been started by
+    // `https_chunked_request_start()`, and may rewrite `req.headers` as
+    // necessary. Calling this function when no chunked request is active will
+    // corrupt the connection.
+    // If this function throws an exception, there is no effect.
+    // This function is thread-safe.
     bool
     https_chunked_request_finish(HTTP_Request_Headers& req);
   };

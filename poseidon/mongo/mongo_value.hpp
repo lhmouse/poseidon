@@ -189,37 +189,43 @@ class Mongo_Value
     Mongo_Value& operator=(Mongo_Value&&) & = default;
     ~Mongo_Value();
 
+    // Returns the type of this value.
     Mongo_Value_Type
     type() const noexcept
       {
         return static_cast<Mongo_Value_Type>(this->m_stor.index());
       }
 
+    // Resets this value to null.
     void
     clear() noexcept
       {
         this->m_stor.emplace<nullptr_t>();
       }
 
-    // Access raw data.
+    // Returns `true` if this value is null.
     bool
     is_null() const noexcept
       {
         return this->m_stor.index() == mongo_value_null;
       }
 
+    // Returns `true` if this value is a boolean.
     bool
     is_boolean() const noexcept
       {
         return this->m_stor.index() == mongo_value_boolean;
       }
 
+    // Returns the boolean contained in this value.
     const bool&
     as_boolean() const
       {
         return this->m_stor.as<bool>();
       }
 
+    // Returns a mutable reference to the boolean contained in this value,
+    // converting this value to a boolean if it is not one.
     bool&
     open_boolean() noexcept
       {
@@ -229,18 +235,22 @@ class Mongo_Value
           return this->m_stor.emplace<bool>();
       }
 
+    // Returns `true` if this value is an integer.
     bool
     is_integer() const noexcept
       {
         return this->m_stor.index() == mongo_value_integer;
       }
 
+    // Returns the integer contained in this value.
     const int64_t&
     as_integer() const
       {
         return this->m_stor.as<int64_t>();
       }
 
+    // Returns a mutable reference to the integer contained in this value,
+    // converting this value to an integer if it is not one.
     int64_t&
     open_integer() noexcept
       {
@@ -250,18 +260,22 @@ class Mongo_Value
           return this->m_stor.emplace<int64_t>();
       }
 
+    // Returns `true` if this value is a floating-point number.
     bool
     is_double() const noexcept
       {
         return this->m_stor.index() == mongo_value_double;
       }
 
+    // Returns the floating-point number contained in this value.
     const double&
     as_double() const
       {
         return this->m_stor.as<double>();
       }
 
+    // Returns a mutable reference to the floating-point number contained in this
+    // value, converting this value to a floating-point number if it is not one.
     double&
     open_double() noexcept
       {
@@ -271,30 +285,37 @@ class Mongo_Value
           return this->m_stor.emplace<double>();
       }
 
+    // Returns `true` if this value is a UTF-8 string.
     bool
     is_utf8() const noexcept
       {
         return this->m_stor.index() == mongo_value_utf8;
       }
 
+    // Returns the UTF-8 string contained in this value.
     const cow_string&
     as_utf8() const
       {
         return this->m_stor.as<cow_string>();
       }
 
+    // Returns a pointer to the null-terminated UTF-8 string contained in this
+    // value.
     const char*
     as_utf8_c_str() const
       {
         return this->m_stor.as<cow_string>().c_str();
       }
 
+    // Returns the number of bytes in the UTF-8 string contained in this value.
     size_t
     as_utf8_length() const
       {
         return this->m_stor.as<cow_string>().length();
       }
 
+    // Returns a mutable reference to the UTF-8 string contained in this value,
+    // converting this value to a UTF-8 string if it is not one.
     cow_string&
     open_utf8() noexcept
       {
@@ -304,30 +325,37 @@ class Mongo_Value
           return this->m_stor.emplace<cow_string>();
       }
 
+    // Returns `true` if this value is a binary string.
     bool
     is_binary() const noexcept
       {
         return this->m_stor.index() == mongo_value_binary;
       }
 
+    // Returns the binary string contained in this value.
     const cow_bstring&
     as_binary() const
       {
         return this->m_stor.as<cow_bstring>();
       }
 
+    // Returns a pointer to the first byte of the binary string contained in this
+    // value.
     const uint8_t*
     as_binary_data() const
       {
         return this->m_stor.as<cow_bstring>().data();
       }
 
+    // Returns the number of bytes in the binary string contained in this value.
     size_t
     as_binary_size() const
       {
         return this->m_stor.as<cow_bstring>().size();
       }
 
+    // Returns a mutable reference to the binary string contained in this value,
+    // converting this value to a binary string if it is not one.
     cow_bstring&
     open_binary() noexcept
       {
@@ -337,18 +365,22 @@ class Mongo_Value
           return this->m_stor.emplace<cow_bstring>();
       }
 
+    // Returns `true` if this value is an array.
     bool
     is_array() const noexcept
       {
         return this->m_stor.index() == mongo_value_array;
       }
 
+    // Returns the array contained in this value.
     const Mongo_Array&
     as_array() const
       {
         return this->m_stor.as<Mongo_Array>();
       }
 
+    // Returns a mutable reference to the array contained in this value,
+    // converting this value to an array if it is not one.
     Mongo_Array&
     open_array() noexcept
       {
@@ -358,18 +390,22 @@ class Mongo_Value
           return this->m_stor.emplace<Mongo_Array>();
       }
 
+    // Returns `true` if this value is a document.
     bool
     is_document() const noexcept
       {
         return this->m_stor.index() == mongo_value_document;
       }
 
+    // Returns the document contained in this value.
     const Mongo_Document&
     as_document() const
       {
         return this->m_stor.as<Mongo_Document>();
       }
 
+    // Returns a mutable reference to the document contained in this value,
+    // converting this value to a document if it is not one.
     Mongo_Document&
     open_document() noexcept
       {
@@ -379,18 +415,22 @@ class Mongo_Value
           return this->m_stor.emplace<Mongo_Document>();
       }
 
+    // Returns `true` if this value is an object ID.
     bool
     is_oid() const noexcept
       {
         return this->m_stor.index() == mongo_value_oid;
       }
 
+    // Returns the object ID contained in this value.
     const ::bson_oid_t&
     as_oid() const
       {
         return this->m_stor.as<::bson_oid_t>();
       }
 
+    // Returns a mutable reference to the object ID contained in this value,
+    // converting this value to an object ID if it is not one.
     ::bson_oid_t&
     open_oid() noexcept
       {
@@ -400,24 +440,29 @@ class Mongo_Value
           return this->m_stor.emplace<::bson_oid_t>();
       }
 
+    // Returns `true` if this value is a date/time.
     bool
     is_datetime() const noexcept
       {
         return this->m_stor.index() == mongo_value_datetime;
       }
 
+    // Returns the date/time contained in this value.
     const DateTime&
     as_datetime() const
       {
         return this->m_stor.as<DateTime>();
       }
 
+    // Returns the date/time contained in this value as a `system_time`.
     system_time
     as_system_time() const
       {
         return this->m_stor.as<DateTime>().as_system_time();
       }
 
+    // Returns a mutable reference to the date/time contained in this value,
+    // converting this value to a date/time if it is not one.
     DateTime&
     open_datetime() noexcept
       {
@@ -432,6 +477,7 @@ class Mongo_Value
     tinyfmt&
     print_to(tinyfmt& fmt) const;
 
+    // Returns the string form of this value.
     cow_string
     to_string() const;
   };

@@ -36,7 +36,7 @@ class HTTP_Header_Parser
     HTTP_Header_Parser& operator=(const HTTP_Header_Parser&) & = delete;
     ~HTTP_Header_Parser();
 
-    // Has an error occurred?
+    // Returns `true` if an error has occurred.
     bool
     error() const noexcept
       {
@@ -63,26 +63,28 @@ class HTTP_Header_Parser
     bool
     next_element();
 
-    // Get the name of the current attribute.
+    // Returns the name of the current attribute.
     const HTTP_Field_Name&
     current_name() const noexcept
       {
         return this->m_name;
       }
 
+    // Returns a mutable reference to the name of the current attribute.
     HTTP_Field_Name&
     mut_current_name() noexcept
       {
         return this->m_name;
       }
 
-    // Get the value of the current attribute.
+    // Returns the value of the current attribute.
     const HTTP_Value&
     current_value() const noexcept
       {
         return this->m_value;
       }
 
+    // Returns a mutable reference to the value of the current attribute.
     HTTP_Value&
     mut_current_value() noexcept
       {

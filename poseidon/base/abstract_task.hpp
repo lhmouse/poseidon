@@ -21,8 +21,9 @@ class Abstract_Task
     Abstract_Task() noexcept;
 
   protected:
-    // Get the task scheduler instance inside the callbacks hereafter. If this
-    // function is called elsewhere, the behavior is undefined.
+    // Returns the task scheduler instance. This function shall be called only
+    // inside the callbacks hereafter; if it is called elsewhere, the behavior is
+    // undefined.
     Task_Scheduler&
     do_abstract_task_lock_scheduler(recursive_mutex::unique_lock& lock) const noexcept;
 
@@ -35,7 +36,7 @@ class Abstract_Task
   public:
     virtual ~Abstract_Task();
 
-    // Mark this task as abandoned to prevent it from being scheduled. This
+    // Marks this task as abandoned so that it will not be scheduled. This
     // operation cannot be undone.
     void
     abandon() noexcept

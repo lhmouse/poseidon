@@ -30,7 +30,7 @@ class HTTP_Value
     do_update_variants();
 
   public:
-    // Initialize a value from the given argument. It's important that all fields
+    // Initializes a value from the given argument. It's important that all fields
     // are updated accordingly, so users may read this value in any format.
     HTTP_Value() noexcept = default;
 
@@ -210,65 +210,77 @@ class HTTP_Value
         this->m_vm = 0;
       }
 
-    // Access individual fields. These are always synchronized.
+    // Returns `true` if this value does not contain a string, i.e. it is null.
     bool
     is_null() const noexcept
       {
         return !(this->m_vm & vm_str_valid);
       }
 
+    // Returns the string contained in this value.
     const cow_string&
     as_string() const noexcept
-      { return this->m_str;  };
+      {
+        return this->m_str;
+      }
 
+    // Returns a pointer to the null-terminated string contained in this value.
     const char*
     as_string_c_str() const noexcept
       {
         return this->m_str.c_str();
       }
 
+    // Returns the length of the string contained in this value.
     size_t
     as_string_length() const noexcept
       {
         return this->m_str.length();
       }
 
+    // Returns `true` if this value has an integer representation.
     bool
     is_integer() const noexcept
       {
         return this->m_vm & vm_int_valid;
       }
 
+    // Returns the integer representation of this value.
     int64_t
     as_integer() const noexcept
       {
         return this->m_int;
       }
 
+    // Returns `true` if this value has a floating-point representation.
     bool
     is_double() const noexcept
       {
         return this->m_vm & vm_dbl_valid;
       }
 
+    // Returns the floating-point representation of this value.
     double
     as_double() const noexcept
       {
         return this->m_dbl;
       }
 
+    // Returns `true` if this value has a date/time representation.
     bool
     is_datetime() const noexcept
       {
         return this->m_vm & vm_dt_valid;
       }
 
+    // Returns the date/time representation of this value.
     const DateTime&
     as_datetime() const noexcept
       {
         return this->m_dt;
       }
 
+    // Returns the date/time representation of this value as a `system_time`.
     system_time
     as_system_time() const noexcept
       {

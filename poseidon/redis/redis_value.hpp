@@ -102,37 +102,43 @@ class Redis_Value
     Redis_Value& operator=(Redis_Value&&) & = default;
     ~Redis_Value();
 
+    // Returns the type of this value.
     Redis_Value_Type
     type() const noexcept
       {
         return static_cast<Redis_Value_Type>(this->m_stor.index());
       }
 
+    // Resets this value to nil.
     void
     clear() noexcept
       {
         this->m_stor.emplace<nullptr_t>();
       }
 
-    // Access raw data.
+    // Returns `true` if this value is nil.
     bool
     is_nil() const noexcept
       {
         return this->m_stor.index() == redis_value_nil;
       }
 
+    // Returns `true` if this value is an integer.
     bool
     is_integer() const noexcept
       {
         return this->m_stor.index() == redis_value_integer;
       }
 
+    // Returns the integer contained in this value.
     const int64_t&
     as_integer() const
       {
         return this->m_stor.as<int64_t>();
       }
 
+    // Returns a mutable reference to the integer contained in this value,
+    // converting this value to an integer if it is not one.
     int64_t&
     open_integer() noexcept
       {
@@ -142,30 +148,36 @@ class Redis_Value
           return this->m_stor.emplace<int64_t>();
       }
 
+    // Returns `true` if this value is a string.
     bool
     is_string() const noexcept
       {
         return this->m_stor.index() == redis_value_string;
       }
 
+    // Returns the string contained in this value.
     const cow_string&
     as_string() const
       {
         return this->m_stor.as<cow_string>();
       }
 
+    // Returns a pointer to the null-terminated string contained in this value.
     const char*
     as_string_c_str() const
       {
         return this->m_stor.as<cow_string>().c_str();
       }
 
+    // Returns the length of the string contained in this value.
     size_t
     as_string_length() const
       {
         return this->m_stor.as<cow_string>().length();
       }
 
+    // Returns a mutable reference to the string contained in this value,
+    // converting this value to a string if it is not one.
     cow_string&
     open_string() noexcept
       {
@@ -175,18 +187,22 @@ class Redis_Value
           return this->m_stor.emplace<cow_string>();
       }
 
+    // Returns `true` if this value is an array.
     bool
     is_array() const noexcept
       {
         return this->m_stor.index() == redis_value_array;
       }
 
+    // Returns the array contained in this value.
     const Redis_Array&
     as_array() const
       {
         return this->m_stor.as<Redis_Array>();
       }
 
+    // Returns a mutable reference to the array contained in this value,
+    // converting this value to an array if it is not one.
     Redis_Array&
     open_array() noexcept
       {
@@ -201,6 +217,7 @@ class Redis_Value
     tinyfmt&
     print_to(tinyfmt& fmt) const;
 
+    // Returns the string form of this value.
     cow_string
     to_string() const;
   };

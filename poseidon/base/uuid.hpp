@@ -67,6 +67,7 @@ class UUID
     // An exception is thrown if the UUID string is not valid.
     UUID(chars_view str);
 
+    // Swaps the contents of this UUID with `other`.
     UUID&
     swap(UUID& other) noexcept
       {
@@ -75,7 +76,7 @@ class UUID
       }
 
   public:
-    // Get raw bytes.
+    // Returns the raw bytes of this UUID as an array.
     constexpr
     const ::std::array<uint8_t, 16>&
     as_array() const noexcept
@@ -83,6 +84,7 @@ class UUID
         return this->m_bytes;
       }
 
+    // Returns a pointer to the internal storage of this UUID.
     constexpr
     const uint8_t*
     data() const noexcept
@@ -90,6 +92,7 @@ class UUID
         return this->m_bytes.data();
       }
 
+    // Returns the number of bytes in this UUID, which is always `16`.
     constexpr
     size_t
     size() const noexcept
@@ -97,6 +100,7 @@ class UUID
         return 16;
       }
 
+    // Returns an iterator to the first byte of this UUID.
     constexpr
     const uint8_t*
     begin() const noexcept
@@ -104,6 +108,7 @@ class UUID
         return this->m_bytes.begin();
       }
 
+    // Returns an iterator one past the last byte of this UUID.
     constexpr
     const uint8_t*
     end() const noexcept
@@ -111,6 +116,7 @@ class UUID
         return this->m_bytes.end();
       }
 
+    // Returns `true` if all bytes of this UUID are zero.
     ASTERIA_PURE
     bool
     is_nil() const noexcept
@@ -120,6 +126,7 @@ class UUID
         return _mm_movemask_epi8(_mm_cmpeq_epi8(tv, ov)) == 0xFFFF;
       }
 
+    // Returns `true` if this UUID has the same bytes as `other`.
     ASTERIA_PURE
     bool
     equals(const UUID& other) const noexcept
@@ -129,6 +136,8 @@ class UUID
         return _mm_movemask_epi8(_mm_cmpeq_epi8(tv, ov)) == 0xFFFF;
       }
 
+    // Compares this UUID with `other`. The return value is negative, zero, or
+    // positive as this UUID is less than, equal to, or greater than `other`.
     ASTERIA_PURE
     int
     compare(const UUID& other) const noexcept;
@@ -152,9 +161,11 @@ class UUID
     size_t
     print_partial(char* str) const noexcept;
 
+    // Writes the RFC 4122 representation of this UUID to `fmt`.
     tinyfmt&
     print_to(tinyfmt& fmt) const;
 
+    // Returns the RFC 4122 representation of this UUID as a string.
     cow_string
     to_string() const;
   };

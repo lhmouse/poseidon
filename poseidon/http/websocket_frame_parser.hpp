@@ -75,52 +75,64 @@ class WebSocket_Frame_Parser
         return this->m_max_message_length;
       }
 
-    // Has an error occurred?
+    // Returns `true` if an error has occurred.
     bool
     error() const noexcept
       {
         return this->m_wsf == wsf_error;
       }
 
+    // Returns a human-readable description of the error, or `"success"` if no
+    // error has occurred.
     const char*
     description() const noexcept
       {
         return this->m_error_desc ? this->m_error_desc : "success";
       }
 
-    // Get the operating mode.
+    // Returns `true` if the handshake has completed and this parser operates as
+    // a client.
     bool
     is_client_mode() const noexcept
       {
         return this->m_wshs == wshs_c_accepted;
       }
 
+    // Returns `true` if the handshake has completed and this parser operates as
+    // a server.
     bool
     is_server_mode() const noexcept
       {
         return this->m_wshs == wshs_s_accepted;
       }
 
-    // Get parameters of the per-message compression extension (PMCE). If PMCE
-    // is not active, these functions return zero.
+    // Returns the compression level agreed upon in the permessage-deflate
+    // extension, or zero if PMCE is not active.
     uint8_t
     pmce_compression_level() const noexcept
       {
         return this->m_pmce_compression_level;
       }
 
+    // Returns `true` if this endpoint's deflator shall not reuse its LZ77
+    // sliding window across messages, as negotiated by the permessage-deflate
+    // extension.
     bool
     pmce_sender_no_context_takeover() const noexcept
       {
         return this->m_pmce_sender_no_context_takeover;
       }
 
+    // Returns the LZ77 sliding window size of this endpoint's deflator in bits,
+    // or zero if PMCE is not active.
     uint8_t
     pmce_sender_window_bits() const noexcept
       {
         return this->m_pmce_sender_window_bits;
       }
 
+    // Returns the LZ77 sliding window size of this endpoint's inflator in bits,
+    // or zero if PMCE is not active.
     uint8_t
     pmce_receiver_window_bits() const noexcept
       {
@@ -136,7 +148,7 @@ class WebSocket_Frame_Parser
     void
     clear() noexcept;
 
-    // Deallocate dynamic memory, if any.
+    // Deallocates dynamic memory, if any.
     void
     deallocate() noexcept;
 
@@ -170,19 +182,23 @@ class WebSocket_Frame_Parser
     void
     parse_frame_header_from_stream(linear_buffer& data);
 
-    // Get the parsed frame header.
+    // Returns `true` if the frame header has been parsed completely.
     bool
     frame_header_complete() const noexcept
       {
         return this->m_wsf >= wsf_header_done;
       }
 
+    // Returns the frame header parsed so far. Its fields are filled in as more
+    // data arrive, so it may be used before `frame_header_complete()` returns
+    // `true`.
     const WebSocket_Frame_Header&
     frame_header() const noexcept
       {
         return this->m_header;
       }
 
+    // Returns a mutable reference to the parsed frame header.
     WebSocket_Frame_Header&
     mut_frame_header() noexcept
       {
@@ -195,20 +211,23 @@ class WebSocket_Frame_Parser
     void
     parse_frame_payload_from_stream(linear_buffer& data);
 
-    // Get the parsed frame payload. If the frame has been masked, this buffer
-    // contains unmasked data.
+    // Returns `true` if the frame payload has been parsed completely.
     bool
     frame_payload_complete() const noexcept
       {
         return this->m_wsf >= wsf_payload_done;
       }
 
+    // Returns the frame payload parsed so far. Data are appended to this buffer
+    // as they arrive, so it may be used before `frame_payload_complete()` returns
+    // `true`. If the frame has been masked, this buffer contains unmasked data.
     const linear_buffer&
     frame_payload() const noexcept
       {
         return this->m_payload;
       }
 
+    // Returns a mutable reference to the parsed frame payload.
     linear_buffer&
     mut_frame_payload() noexcept
       {

@@ -60,13 +60,15 @@ class TCP_Socket
     TCP_Socket& operator=(const TCP_Socket&) & = delete;
     virtual ~TCP_Socket();
 
-    // Get user-defined private data. This value is not used by the framework.
+    // Returns user-defined private data. This value is not used by the framework.
     const ::asteria::Value&
     socket_user_data() const noexcept
       {
         return this->m_user_data;
       }
 
+    // Returns a mutable reference to user-defined private data. This value is not
+    // used by the framework.
     ::asteria::Value&
     mut_socket_user_data() noexcept
       {

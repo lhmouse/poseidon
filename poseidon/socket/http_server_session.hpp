@@ -108,23 +108,31 @@ class HTTP_Server_Session
     bool
     http_response(HTTP_Method method, HTTP_Response_Headers& resp, chars_view data);
 
-    // Send a response with chunked content, which may contain multiple chunks.
-    // Callers should not supply `Transfer-Encoding` headers, as they will be
-    // rewritten. The HTTP/1.1 specification says that a chunk of length zero
-    // terminates the chunked content; therefore, empty chunks are ignored by
-    // `http_chunked_response_send()`. These functions do very little error
-    // checking. Calling `http_chunked_response_send()` or
-    // `http_chunked_response_finish()` when no chunked response is active is
-    // likely to corrupt the connection. These functions may rewrite
-    // `resp.headers` as necessary.
-    // If these function throw an exception, there is no effect.
-    // These functions are thread-safe.
+    // Starts a response whose content is sent in multiple chunks. Callers should
+    // not supply `Transfer-Encoding` headers, as they will be rewritten. This
+    // function does very little error checking, and may rewrite `resp.headers` as
+    // necessary.
+    // If this function throws an exception, there is no effect.
+    // This function is thread-safe.
     bool
     http_chunked_response_start(HTTP_Method method, HTTP_Response_Headers& resp);
 
+    // Appends a chunk of content to the chunked response that has been started by
+    // `http_chunked_response_start()`. The HTTP/1.1 specification says that a
+    // chunk of length zero terminates the chunked content; therefore, empty
+    // chunks are ignored. Calling this function when no chunked response is
+    // active is likely to corrupt the connection.
+    // If this function throws an exception, there is no effect.
+    // This function is thread-safe.
     bool
     http_chunked_response_send(chars_view data);
 
+    // Completes the chunked response that has been started by
+    // `http_chunked_response_start()`, and may rewrite `resp.headers` as
+    // necessary. Calling this function when no chunked response is active is
+    // likely to corrupt the connection.
+    // If this function throws an exception, there is no effect.
+    // This function is thread-safe.
     bool
     http_chunked_response_finish(HTTP_Response_Headers& resp);
 
