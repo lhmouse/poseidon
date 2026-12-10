@@ -37,17 +37,18 @@ do_print_help_and_exit(const char* self)
 //        1         2         3         4         5         6         7     |
 // 3456789012345678901234567890123456789012345678901234567890123456789012345|
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""" R"'''''''''''''''(
-Usage: %s [OPTIONS] [[--] DIRECTORY [MODULE]...]
+Usage: %s [OPTIONS] [[--] [DIRECTORY] [MODULE]...]
 
   -d      daemonize; detach from terminal and run in background
   -h      show help message then exit
+  -N      do not read configuration; arguments are modules
   -V      show version information then exit
   -v      enable verbose mode
 
-If DIRECTORY is specified, it specifies where 'main.conf' is to be located.
-The working directory is switched there before configuration is loaded.
-Therefore, relative paths in 'main.conf' are relative to 'main.conf' itself,
-as one may expect.
+If `-N` is not specified, the first non-option argument is assumed to be a
+DIRECTORY where 'main.conf' is to be located. The working directory is
+switched there before configuration is loaded, and therefore, relative paths
+in 'main.conf' are relative to 'main.conf' itself, as one may expect.
 
 If at least one MODULE is specified, the `modules` that are specified in
 'main.conf' are ignored, and only those from the command line are loaded. In
@@ -96,6 +97,7 @@ struct Command_Line_Options
   {
     // options
     bool daemonize = false;
+    bool has_config = true;
     bool verbose = false;
 
     // non-options
@@ -157,7 +159,7 @@ do_parse_command_line(int argc, char** argv)
 
     // Parse command-line options.
     int ch;
-    while((ch = ::getopt(argc, argv, "dhVv")) != -1)
+    while((ch = ::getopt(argc, argv, "dhNVv")) != -1)
       switch(ch) {
         case 'd':
           cmdline.daemonize = true;
@@ -165,6 +167,10 @@ do_parse_command_line(int argc, char** argv)
 
         case 'h':
           help = true;
+          break;
+
+        case 'N':
+          cmdline.has_config = false;
           break;
 
         case 'V':
@@ -194,7 +200,7 @@ do_parse_command_line(int argc, char** argv)
         do_exit_printf(exit_system_error,
               "%s: invalid path -- '%s': %m", argv[0], argv[k]);
 
-      if(k == ::optind)
+      if(cmdline.has_config && (k == ::optind))
         cmdline.cd_here.assign(abs_path.get());
       else
         cmdline.modules.emplace_back(abs_path.get());
@@ -516,9 +522,13 @@ main(int argc, char** argv)
 
     // Note that this function shall not return in case of errors.
     do_parse_command_line(argc, argv);
-    do_set_working_directory();
-    main_config.reload();
-    logger.reload(main_config.copy(), cmdline.verbose);
+    if(cmdline.has_config) {
+      do_set_working_directory();
+      main_config.reload();
+    }
+
+    // Do global initialization.
+    logger.reload(main_config.copy(), !cmdline.has_config || cmdline.verbose);
     do_daemonize_start();
     POSEIDON_LOG_INFO(("Starting up: $1"), PACKAGE_STRING);
 
