@@ -69,6 +69,26 @@ random_uuid_v7() noexcept;
 uint64_t
 random_uint64_fast() noexcept;
 
+// Generates a random floating-point number within [0,1) without locking,
+// using a fast but non-cryptographically-secure random number generator.
+float
+random_float_fast() noexcept;
+
+// Generates a random floating-point number within [0,1) without locking,
+// using a fast but non-cryptographically-secure random number generator.
+double
+random_double_fast() noexcept;
+
+// Generates a random floating-point number within (-1,+1) without locking,
+// using a fast but non-cryptographically-secure random number generator.
+float
+random_float_pn_fast() noexcept;
+
+// Generates a random floating-point number within (-1,+1) without locking,
+// using a fast but non-cryptographically-secure random number generator.
+double
+random_double_pn_fast() noexcept;
+
 // Splices two buffers. After this function returns, `in` will be empty.
 inline
 linear_buffer&

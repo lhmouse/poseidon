@@ -285,6 +285,58 @@ random_uint64_fast() noexcept
     return __builtin_bswap64(static_cast<uint64_t>(next >> 64));
   }
 
+float
+random_float_fast() noexcept
+  {
+    uint32_t bits = static_cast<uint32_t>(random_uint64_fast());
+    bits &= 0x7FFFFF;
+    bits |= 0x3F800000;
+    float value;
+    ::asteria::bcopy(value, bits);
+    return value - 1;
+  }
+
+double
+random_double_fast() noexcept
+  {
+    uint64_t bits = random_uint64_fast();
+    bits &= 0xFFFFFFFFFFFFF;
+    bits |= 0x3FF0000000000000;
+    double value;
+    ::asteria::bcopy(value, bits);
+    return value - 1;
+  }
+
+float
+random_float_pn_fast() noexcept
+  {
+    uint32_t bits = static_cast<uint32_t>(random_uint64_fast());
+    bits &= 0x7FFFFF;
+    if(bits == 0)
+      return -0.0f;
+    else {
+      bits |= 0x40000000;
+      float value;
+      ::asteria::bcopy(value, bits);
+      return value - 3;
+    }
+  }
+
+double
+random_double_pn_fast() noexcept
+  {
+    uint64_t bits = random_uint64_fast();
+    bits &= 0xFFFFFFFFFFFFF;
+    if(bits == 0)
+      return -0.0;
+    else {
+      bits |= 0x4000000000000000;
+      double value;
+      ::asteria::bcopy(value, bits);
+      return value - 3;
+    }
+  }
+
 size_t
 parse_network_reference(Network_Reference& caddr, chars_view str) noexcept
   {
