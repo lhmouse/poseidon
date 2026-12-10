@@ -477,7 +477,7 @@ void
 do_load_modules()
   {
     cow_vector<cow_string> modules;
-    if(!cmdline.modules.empty()) {
+    if(!cmdline.has_config || !cmdline.modules.empty()) {
       // Load only modules from the command line.
       modules = cmdline.modules;
     }
