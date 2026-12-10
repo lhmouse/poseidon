@@ -21,7 +21,7 @@ encode(tinyfmt& fmt) const
 
     if(this->payload_len <= 125) {
       // one-byte length
-      bytes[1] = static_cast<char>(this->masked << 7 | this->payload_len);
+      bytes[1] = static_cast<char>(this->masked << 7 | static_cast<int>(this->payload_len));
     }
     else if(this->payload_len <= 65535) {
       // two-byte length
