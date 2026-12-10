@@ -256,7 +256,7 @@ reload(const Config_File& conf_file, bool verbose)
         level_bits |= 1U << k;
 
     if(level_bits == 0)
-      ::fputs("WARNING: Logger is disabled.\n", stderr);
+      ::fprintf(stderr, "WARNING: Logger is disabled.\n");
 
     // Set up new data.
     plain_mutex::unique_lock lock(this->m_conf_mutex);
