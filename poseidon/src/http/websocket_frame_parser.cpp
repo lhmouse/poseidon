@@ -522,9 +522,6 @@ parse_frame_header_from_stream(linear_buffer& data)
 
         data.discard(2);
         uint32_t mask_len_rsv_opcode = ::asteria::load_le<uint16_t>(bytes);
-
-        // Unpack fields. This has to be done in an awkward way to prevent
-        // compilers from doing nonsense. Sorry.
         this->m_header.masked = mask_len_rsv_opcode >> 15 & 1;
         this->m_header.padding_1 = mask_len_rsv_opcode >> 8 & 127;
         this->m_header.fin = mask_len_rsv_opcode >> 7 & 1;
@@ -532,6 +529,7 @@ parse_frame_header_from_stream(linear_buffer& data)
         this->m_header.rsv2 = mask_len_rsv_opcode >> 5 & 1;
         this->m_header.rsv3 = mask_len_rsv_opcode >> 4 & 1;
         this->m_header.opcode = static_cast<WS_Opcode>(mask_len_rsv_opcode & 15);
+        ::std::atomic_signal_fence(::std::memory_order_acq_rel);  // workaround for optimizer bug
 
         if((this->m_wshs == wshs_s_accepted) && (this->m_header.masked == 0)) {
           // RFC 6455 states that clients must masked all frames. It also
