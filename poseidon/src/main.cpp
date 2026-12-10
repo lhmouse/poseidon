@@ -249,21 +249,21 @@ do_daemonize_start()
     if(!cmdline.daemonize)
       return 0;
 
-    //  PARENT            CHILD             GRANDCHILD
-    // --------------------------------------------------
+    //  PARENT               CHILD                GRANDCHILD
+    // ---------------------------------------------------------
     //  fork()
-    //    |   \---------> setsid()
-    //    |               pipe()
-    //    |               fork()
-    //    |                 |   \---------> initialize ...
-    //    |                 |                 |
-    //    |                 |                 v
-    //    |                 v               write(pipe)
-    //    |               read(pipe) <-----/  |
-    //    v               _Exit()             |
-    //  waitpid() <------/                    v
-    //  _Exit()                             loop ...
-    // --------------------------------------------------
+    //    |   \------------> setsid()
+    //    |                  pipe()
+    //    |                  fork()
+    //    |                    |   \------------> initialize ...
+    //    |                    |                    |
+    //    |                    |                    v
+    //    |                    v                  write(pipe)
+    //    |                  read(pipe) <--------/  |
+    //    v                  quick_exit()           |
+    //  waitpid() <---------/                       v
+    //  quick_exit()                              loop ...
+    // ---------------------------------------------------------
     //
     // First fork: Spawn the CHILD process.
     ::pid_t cpid = ::fork();
