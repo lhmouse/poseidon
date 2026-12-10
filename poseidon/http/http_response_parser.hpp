@@ -41,19 +41,30 @@ class HTTP_Response_Parser
     HTTP_Response_Parser& operator=(const HTTP_Response_Parser&) & = delete;
     ~HTTP_Response_Parser();
 
-    // Get configuration values.
+    // Returns the compression level to be applied to content, which is read from
+    // `network.http.default_compression_level` when the parser is constructed.
+    // This value is in the range `[0,9]`, where zero means that compression is
+    // disabled.
     uint8_t
     default_compression_level() const noexcept
       {
         return this->m_default_compression_level;
       }
 
+    // Returns the maximum number of bytes that the status line and all header
+    // fields are allowed to occupy, which is read from
+    // `network.http.max_header_length` when the parser is constructed. Responses
+    // with longer headers are rejected.
     uint32_t
     max_header_length() const noexcept
       {
         return this->m_max_header_length;
       }
 
+    // Returns the maximum number of bytes that the content of a response is
+    // allowed to contain, which is read from
+    // `network.http.max_response_content_length` when the parser is constructed.
+    // Responses with longer contents are rejected.
     uint32_t
     max_content_length() const noexcept
       {

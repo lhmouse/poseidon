@@ -54,13 +54,21 @@ class WebSocket_Frame_Parser
     WebSocket_Frame_Parser& operator=(const WebSocket_Frame_Parser&) & = delete;
     ~WebSocket_Frame_Parser();
 
-    // Get configuration values.
+    // Returns the compression level to be applied to messages, which is read from
+    // `network.http.default_compression_level` when the parser is constructed.
+    // This value is in the range `[0,9]`, where zero means that the
+    // permessage-deflate extension is turned off and shall not be negotiated in
+    // a handshake.
     uint8_t
     default_compression_level() const noexcept
       {
         return this->m_default_compression_level;
       }
 
+    // Returns the maximum number of bytes that the total (unfragmented) payload
+    // of an incoming message is allowed to contain, which is read from
+    // `network.http.max_websocket_message_length` when the parser is
+    // constructed. Larger messages are rejected.
     uint32_t
     max_message_length() const noexcept
       {
