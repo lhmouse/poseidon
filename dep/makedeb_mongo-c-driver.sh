@@ -1,11 +1,11 @@
 #!/bin/bash -e
 
 _version=2.6.1
-_sha256='3bf874a0c3070c5fb2790182cf556404244f51f77290f936618ac18cd99383b0'
+_sha256='d92d89cd602d3cc1450a9a62c00f4018566c56505d0095974c1a9a81c832a2bf'
 _arch=$(dpkg --print-architecture)
 
 # https://github.com/mongodb/mongo-c-driver/releases/
-wget -c "https://github.com/mongodb/mongo-c-driver/releases/download/${_version}/mongo-c-driver-${_version}.tar.gz"  \
+wget -c "https://github.com/mongodb/mongo-c-driver/archive/refs/tags/${_version}.tar.gz"  \
   -O "mongo-c-driver-${_version}.tar.gz"
 echo "${_sha256}" "mongo-c-driver-${_version}.tar.gz" | sha256sum -c
 
