@@ -124,6 +124,14 @@ main()
     POSEIDON_CHECK(decode_and_canonicalize_uri_path("/aa/bb/../../") == "/");
     POSEIDON_CHECK(decode_and_canonicalize_uri_path("/aa/bb/../../..") == "/");
     POSEIDON_CHECK(decode_and_canonicalize_uri_path("/aa/bb/../../../") == "/");
+
+    // A `..` that would escape the root is discarded.
+    POSEIDON_CHECK(decode_and_canonicalize_uri_path("..") == "/");
+    POSEIDON_CHECK(decode_and_canonicalize_uri_path("/..") == "/");
+    POSEIDON_CHECK(decode_and_canonicalize_uri_path("/../") == "/");
+    POSEIDON_CHECK(decode_and_canonicalize_uri_path("/../aa") == "/aa");
+    POSEIDON_CHECK(decode_and_canonicalize_uri_path("/aa/..") == "/");
+
     POSEIDON_CHECK(decode_and_canonicalize_uri_path("/aa/%41") == "/aa/A");
     POSEIDON_CHECK(decode_and_canonicalize_uri_path("/aa/%41%2E%2E") == "/aa/A..");
     POSEIDON_CHECK(decode_and_canonicalize_uri_path("/aa/%7E%41") == "/aa/~A");
