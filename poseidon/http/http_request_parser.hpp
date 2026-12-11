@@ -12,10 +12,6 @@ namespace poseidon {
 class HTTP_Request_Parser
   {
   private:
-    uint8_t m_default_compression_level;
-    uint32_t m_max_header_length;
-    uint32_t m_max_content_length;
-
     static const ::llhttp_settings_t s_llhttp_settings;
     ::llhttp_t m_llhttp_parser;
     HTTP_Request_Headers m_headers;
@@ -31,6 +27,9 @@ class HTTP_Request_Parser
     cow_string m_stash;
     uint32_t m_header_size = 0;
     HREQ_State m_hreq = hreq_new;
+    uint8_t m_default_compression_level;
+    uint32_t m_max_header_length;
+    uint32_t m_max_content_length;
 
   public:
     // Constructs a parser for incoming requests.
