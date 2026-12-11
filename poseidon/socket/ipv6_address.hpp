@@ -66,6 +66,7 @@ class IPv6_Address
       {
       }
 
+    // Rebinds an address to a different port.
     constexpr IPv6_Address(const IPv6_Address& other, uint16_t port) noexcept
       :
         m_addr(other.m_addr), m_port(port)
@@ -76,6 +77,7 @@ class IPv6_Address
     // An exception is thrown if the address string is not valid.
     explicit IPv6_Address(chars_view str);
 
+    // Swaps two addresses. This makes the type nothrow-swappable.
     IPv6_Address&
     swap(IPv6_Address& other) noexcept
       {
