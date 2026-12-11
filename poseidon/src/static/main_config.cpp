@@ -24,7 +24,7 @@ reload()
     file.reload(&"main.conf");
 
     // Set up new data.
-    plain_mutex::unique_lock lock(this->m_mutex);
+    Mutex::unique_lock lock(this->m_mutex);
     this->m_file.swap(file);
   }
 
@@ -32,7 +32,7 @@ Config_File
 Main_Config::
 copy() noexcept
   {
-    plain_mutex::unique_lock lock(this->m_mutex);
+    Mutex::unique_lock lock(this->m_mutex);
     return this->m_file;
   }
 

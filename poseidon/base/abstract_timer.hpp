@@ -5,6 +5,7 @@
 #define POSEIDON_BASE_ABSTRACT_TIMER_
 
 #include "../fwd.hpp"
+#include "../base/recursive_mutex.hpp"
 namespace poseidon {
 
 class Abstract_Timer
@@ -13,7 +14,7 @@ class Abstract_Timer
     friend class Timer_Scheduler;
 
     atomic_relaxed<bool> m_abandoned;
-    mutable recursive_mutex m_sched_mutex;
+    mutable Recursive_Mutex m_sched_mutex;
     Timer_Scheduler* m_scheduler = reinterpret_cast<Timer_Scheduler*>(-1);
 
   protected:
@@ -25,7 +26,7 @@ class Abstract_Timer
     // inside the callbacks hereafter; if it is called elsewhere, the behavior is
     // undefined.
     Timer_Scheduler&
-    do_abstract_timer_lock_scheduler(recursive_mutex::unique_lock& lock) const noexcept;
+    do_abstract_timer_lock_scheduler(Recursive_Mutex::unique_lock& lock) const noexcept;
 
     // This callback is invoked by the timer thread and is intended to be
     // overriden by derived classes.

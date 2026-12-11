@@ -39,7 +39,7 @@ do_on_ssl_stream(linear_buffer& data, bool eof)
 
       if(!this->m_resp_parser.headers_complete()) {
         HTTP_Method method = http_method_null;
-        plain_mutex::unique_lock pipeline_lock(this->m_pipeline_mutex);
+        Mutex::unique_lock pipeline_lock(this->m_pipeline_mutex);
         this->m_pipeline.peekn(reinterpret_cast<char*>(&method), sizeof(method));
         pipeline_lock.unlock();
         this->m_resp_parser.parse_headers_from_stream(method, data, eof);
@@ -177,7 +177,7 @@ https_request(HTTP_Request_Headers& req, chars_view data)
     req.encode(fmt);
     fmt.putn(data.p, data.n);
 
-    plain_mutex::unique_lock pipeline_lock(this->m_pipeline_mutex);
+    Mutex::unique_lock pipeline_lock(this->m_pipeline_mutex);
     this->m_pipeline.putn(reinterpret_cast<const char*>(&(req.method)), sizeof(req.method));
     bool sent = this->ssl_send(fmt);
     pipeline_lock.unlock();
@@ -221,7 +221,7 @@ https_chunked_request_start(HTTP_Request_Headers& req)
     tinyfmt_ln fmt;
     req.encode(fmt);
 
-    plain_mutex::unique_lock pipeline_lock(this->m_pipeline_mutex);
+    Mutex::unique_lock pipeline_lock(this->m_pipeline_mutex);
     this->m_pipeline.putn(reinterpret_cast<const char*>(&(req.method)), sizeof(req.method));
     return this->ssl_send(fmt);
   }

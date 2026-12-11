@@ -20,7 +20,7 @@ class HTTPS_Client_Session
     cow_string m_default_host;
     atomic_relaxed<bool> m_upgrade_ack;
 
-    mutable plain_mutex m_pipeline_mutex;
+    mutable Mutex m_pipeline_mutex;
     linear_buffer m_pipeline;
 
   public:

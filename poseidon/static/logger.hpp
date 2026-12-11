@@ -5,22 +5,24 @@
 #define POSEIDON_STATIC_LOGGER_
 
 #include "../fwd.hpp"
+#include "../base/mutex.hpp"
+#include "../base/recursive_mutex.hpp"
 namespace poseidon {
 
 class Logger
   {
   private:
-    mutable plain_mutex m_conf_mutex;
+    mutable Mutex m_conf_mutex;
     struct X_Level_Config;
     cow_vector<X_Level_Config> m_conf_levels;
     atomic_relaxed<uint32_t> m_conf_level_bits;
 
-    mutable plain_mutex m_queue_mutex;
+    mutable Mutex m_queue_mutex;
     uint32_t m_queue_waiting = 0;
     struct X_Message;
     cow_vector<X_Message> m_queue;
 
-    mutable recursive_mutex m_sched_mutex;
+    mutable Recursive_Mutex m_sched_mutex;
     cow_vector<X_Message> m_sched_queue;
     cow_dictionary<unique_posix_fd> m_sched_files;
 

@@ -17,7 +17,7 @@ Abstract_Task::
 
 Task_Scheduler&
 Abstract_Task::
-do_abstract_task_lock_scheduler(recursive_mutex::unique_lock& lock) const noexcept
+do_abstract_task_lock_scheduler(Recursive_Mutex::unique_lock& lock) const noexcept
   {
     lock.lock(this->m_sched_mutex);
     ASTERIA_ASSERT(this->m_scheduler);

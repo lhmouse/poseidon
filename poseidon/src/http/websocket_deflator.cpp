@@ -23,7 +23,7 @@ WebSocket_Deflator::
 
 void
 WebSocket_Deflator::
-deflate_reset(plain_mutex::unique_lock& lock) noexcept
+deflate_reset(Mutex::unique_lock& lock) noexcept
   {
     lock.lock(this->m_def_mtx);
     ::deflateReset(this->m_deflate);
@@ -31,7 +31,7 @@ deflate_reset(plain_mutex::unique_lock& lock) noexcept
 
 void
 WebSocket_Deflator::
-deflate_message_stream(plain_mutex::unique_lock& lock, chars_view data)
+deflate_message_stream(Mutex::unique_lock& lock, chars_view data)
   {
     if(data.n == 0)
       return;
@@ -62,7 +62,7 @@ deflate_message_stream(plain_mutex::unique_lock& lock, chars_view data)
 
 void
 WebSocket_Deflator::
-deflate_message_finish(plain_mutex::unique_lock& lock)
+deflate_message_finish(Mutex::unique_lock& lock)
   {
     lock.lock(this->m_def_mtx);
     int err;
@@ -94,7 +94,7 @@ deflate_message_finish(plain_mutex::unique_lock& lock)
 
 void
 WebSocket_Deflator::
-inflate_message_stream(plain_mutex::unique_lock& lock, chars_view data,
+inflate_message_stream(Mutex::unique_lock& lock, chars_view data,
       uint32_t max_message_length)
   {
     if(data.n == 0)
@@ -131,7 +131,7 @@ inflate_message_stream(plain_mutex::unique_lock& lock, chars_view data,
 
 void
 WebSocket_Deflator::
-inflate_message_finish(plain_mutex::unique_lock& lock)
+inflate_message_finish(Mutex::unique_lock& lock)
   {
     lock.lock(this->m_inf_mtx);
     int err;

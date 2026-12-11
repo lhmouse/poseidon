@@ -5,18 +5,19 @@
 #define POSEIDON_STATIC_MONGO_CONNECTOR_
 
 #include "../fwd.hpp"
+#include "../base/mutex.hpp"
 namespace poseidon {
 
 class Mongo_Connector
   {
   private:
-    mutable plain_mutex m_conf_mutex;
+    mutable Mutex m_conf_mutex;
     cow_string m_conf_default_service_uri;
     cow_string m_conf_default_password;
     uint32_t m_conf_connection_pool_size = 0;
     seconds m_conf_connection_idle_timeout = 0s;
 
-    mutable plain_mutex m_pool_mutex;
+    mutable Mutex m_pool_mutex;
     struct X_Pooled_Connection;
     cow_vector<X_Pooled_Connection> m_pool;
 

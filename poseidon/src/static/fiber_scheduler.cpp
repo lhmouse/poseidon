@@ -282,7 +282,7 @@ reload(const Config_File& conf_file)
         &"fiber.fail_timeout", 1, 86400).value_or(300)));
 
     // Set up new data.
-    plain_mutex::unique_lock lock(this->m_conf_mutex);
+    Mutex::unique_lock lock(this->m_conf_mutex);
     this->m_conf_stack_vm_size = stack_vm_size;
     this->m_conf_warn_timeout = warn_timeout;
     this->m_conf_fail_timeout = fail_timeout;
@@ -295,7 +295,7 @@ thread_loop()
     if(s_ep)
       ASTERIA_TERMINATE(("`Fiber_Scheduler::thread_loop()` is not reentrant"));
 
-    plain_mutex::unique_lock lock(this->m_conf_mutex);
+    Mutex::unique_lock lock(this->m_conf_mutex);
     const uint32_t stack_vm_size = this->m_conf_stack_vm_size;
     const seconds warn_timeout = this->m_conf_warn_timeout;
     const seconds fail_timeout = this->m_conf_fail_timeout;
@@ -355,7 +355,7 @@ thread_loop()
     ep->check_time = next_check_time;
     ::std::push_heap(this->m_pq.mut_begin(), this->m_pq.mut_end(), Fiber_Comparator());
 
-    recursive_mutex::unique_lock sched_lock(ep->fiber->m_sched_mutex);
+    Recursive_Mutex::unique_lock sched_lock(ep->fiber->m_sched_mutex);
     ep->fiber->m_scheduler = this;
     ep->fiber->m_sched_yield_fn = do_fiber_yield_function;
     auto futr = ep->wfutr.lock();
@@ -411,7 +411,7 @@ size_t
 Fiber_Scheduler::
 size() const noexcept
   {
-    plain_mutex::unique_lock lock(this->m_pq_mutex);
+    Mutex::unique_lock lock(this->m_pq_mutex);
     return this->m_pq.size();
   }
 
@@ -430,7 +430,7 @@ launch(const shptr<Abstract_Fiber>& fiber)
     ep->check_time = ep->yield_time;
 
     // Insert it.
-    plain_mutex::unique_lock lock(this->m_pq_mutex);
+    Mutex::unique_lock lock(this->m_pq_mutex);
     this->m_pq.emplace_back(move(ep));
     ::std::push_heap(this->m_pq.mut_begin(), this->m_pq.mut_end(), Fiber_Comparator());
     uint32_t wait_ns = ::asteria::exchange(this->m_pq_wait_ns);

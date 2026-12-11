@@ -63,7 +63,7 @@ details_openssl::uniptr_SSL_CTX
 Network_Scheduler::
 server_ssl_ctx() const
   {
-    plain_mutex::unique_lock lock(this->m_conf_mutex);
+    Mutex::unique_lock lock(this->m_conf_mutex);
     auto ptr = this->m_server_ssl_ctx.get();
     if(!ptr)
       POSEIDON_THROW(("Server SSL not configured"));
@@ -78,7 +78,7 @@ details_openssl::uniptr_SSL_CTX
 Network_Scheduler::
 client_ssl_ctx() const
   {
-    plain_mutex::unique_lock lock(this->m_conf_mutex);
+    Mutex::unique_lock lock(this->m_conf_mutex);
     auto ptr = this->m_client_ssl_ctx.get();
     if(!ptr)
       POSEIDON_THROW(("Client SSL not configured"));
@@ -203,7 +203,7 @@ reload(const Config_File& conf_file)
           conf_file.path());
 
     // Set up new data.
-    plain_mutex::unique_lock lock(this->m_conf_mutex);
+    Mutex::unique_lock lock(this->m_conf_mutex);
     this->m_event_buffer_size = event_buffer_size;
     this->m_throttle_size = throttle_size;
     this->m_server_ssl_ctx.swap(server_ssl_ctx);
@@ -214,7 +214,7 @@ void
 Network_Scheduler::
 thread_loop()
   {
-    plain_mutex::unique_lock lock(this->m_conf_mutex);
+    Mutex::unique_lock lock(this->m_conf_mutex);
     const uint32_t event_buffer_size = this->m_event_buffer_size;
     const uint32_t throttle_size = this->m_throttle_size;
     lock.unlock();
@@ -257,7 +257,7 @@ thread_loop()
     if(!socket)
       return;
 
-    recursive_mutex::unique_lock io_lock(socket->m_sched_mutex);
+    Recursive_Mutex::unique_lock io_lock(socket->m_sched_mutex);
     socket->m_scheduler = this;
     lock.unlock();
 
@@ -330,7 +330,7 @@ insert_weak(const shptr<Abstract_Socket>& socket)
       POSEIDON_THROW(("Null socket pointer not valid"));
 
     // Register the socket. Note exception safety.
-    plain_mutex::unique_lock lock(this->m_epoll_mutex);
+    Mutex::unique_lock lock(this->m_epoll_mutex);
 
     if(!this->m_epoll_fd && !this->m_epoll_fd.reset(::epoll_create(100)))
       POSEIDON_THROW((

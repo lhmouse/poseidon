@@ -23,7 +23,7 @@ struct Packet_Queue
     wkptr<UDP_Socket> wsocket;
 
     // shared fields between threads
-    alignas(::std::hardware_destructive_interference_size) mutable plain_mutex mutex;
+    alignas(::std::hardware_destructive_interference_size) mutable Mutex mutex;
     ::std::deque<Packet> packets;
     bool fiber_active = false;
   };
@@ -59,7 +59,7 @@ struct Easy_UDP_Client_Fiber final
 
           // Pop an event and invoke the user-defined callback here in the
           // main thread. Exceptions are ignored.
-          plain_mutex::unique_lock lock(queue->mutex);
+          Mutex::unique_lock lock(queue->mutex);
 
           if(queue->packets.empty()) {
             // Terminate now.
@@ -105,7 +105,7 @@ struct Easy_UDP_Client_Socket final
           return;
 
         // We are in the network thread here.
-        plain_mutex::unique_lock lock(queue->mutex);
+        Mutex::unique_lock lock(queue->mutex);
 
         if(!queue->fiber_active) {
           // Create a new fiber, if none is active. The fiber shall only reset

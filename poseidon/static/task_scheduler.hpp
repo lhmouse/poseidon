@@ -5,12 +5,13 @@
 #define POSEIDON_STATIC_TASK_SCHEDULER_
 
 #include "../fwd.hpp"
+#include "../base/mutex.hpp"
 namespace poseidon {
 
 class Task_Scheduler
   {
   private:
-    mutable plain_mutex m_pq_mutex;
+    mutable Mutex m_pq_mutex;
     uint32_t m_pq_waiting = 0;
     struct X_Queued_Task;
     cow_vector<X_Queued_Task> m_pq;

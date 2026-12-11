@@ -223,7 +223,7 @@ Logger::
 reload(const Config_File& conf_file, bool verbose)
   {
     // Hold the logging thread.
-    recursive_mutex::unique_lock io_sync_lock(this->m_sched_mutex);
+    Recursive_Mutex::unique_lock io_sync_lock(this->m_sched_mutex);
     this->m_conf_level_bits.store(UINT32_MAX);
 
     // Parse new configuration.
@@ -259,7 +259,7 @@ reload(const Config_File& conf_file, bool verbose)
       ::fprintf(stderr, "WARNING: Logger is disabled.\n");
 
     // Set up new data.
-    plain_mutex::unique_lock lock(this->m_conf_mutex);
+    Mutex::unique_lock lock(this->m_conf_mutex);
     this->m_conf_levels.swap(levels);
     this->m_conf_level_bits.store(level_bits);
   }
@@ -268,7 +268,7 @@ void
 Logger::
 thread_loop()
   {
-    plain_mutex::unique_lock lock(this->m_queue_mutex);
+    Mutex::unique_lock lock(this->m_queue_mutex);
     if(this->m_queue.empty()) {
       this->m_queue_waiting = 1;
       lock.unlock();
@@ -277,7 +277,7 @@ thread_loop()
       return;
     }
 
-    recursive_mutex::unique_lock io_sync_lock(this->m_sched_mutex);
+    Recursive_Mutex::unique_lock io_sync_lock(this->m_sched_mutex);
     this->m_queue_waiting = 0;
     this->m_sched_queue.clear();
     this->m_sched_queue.swap(this->m_queue);
@@ -322,7 +322,7 @@ enqueue(uint8_t level, const char* func, const char* file, uint32_t line, const 
     msg.text = text;
 
     // Enqueue the element.
-    plain_mutex::unique_lock lock(this->m_queue_mutex);
+    Mutex::unique_lock lock(this->m_queue_mutex);
     this->m_queue.emplace_back(move(msg));
     uint32_t waiting = ::asteria::exchange(this->m_queue_waiting);
     lock.unlock();
@@ -336,8 +336,8 @@ Logger::
 synchronize() noexcept
   {
     // Get all pending elements.
-    plain_mutex::unique_lock lock(this->m_queue_mutex);
-    recursive_mutex::unique_lock io_sync_lock(this->m_sched_mutex);
+    Mutex::unique_lock lock(this->m_queue_mutex);
+    Recursive_Mutex::unique_lock io_sync_lock(this->m_sched_mutex);
     if(this->m_queue.empty())
       return;
 

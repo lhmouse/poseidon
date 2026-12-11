@@ -58,7 +58,7 @@ void
 Timer_Scheduler::
 thread_loop()
   {
-    plain_mutex::unique_lock lock(this->m_pq_mutex);
+    Mutex::unique_lock lock(this->m_pq_mutex);
     const steady_time now = steady_clock::now();
     nanoseconds ns_to_wait = this->m_pq.empty() ? 1min : (this->m_pq.front().next_time - now);
     if(ns_to_wait > 0ns) {
@@ -90,7 +90,7 @@ thread_loop()
     if(!timer || timer->m_abandoned.load())
       return;
 
-    recursive_mutex::unique_lock sched_lock(timer->m_sched_mutex);
+    Recursive_Mutex::unique_lock sched_lock(timer->m_sched_mutex);
     timer->m_scheduler = this;
     lock.unlock();
 
@@ -120,7 +120,7 @@ insert_weak(const shptr<Abstract_Timer>& timer, milliseconds delay, milliseconds
     elem.period = period;
 
     // Insert the timer.
-    plain_mutex::unique_lock lock(this->m_pq_mutex);
+    Mutex::unique_lock lock(this->m_pq_mutex);
     this->m_pq.emplace_back(move(elem));
     ::std::push_heap(this->m_pq.mut_begin(), this->m_pq.mut_end(), Timer_Comparator());
     uint32_t wait_ms = ::asteria::exchange(this->m_pq_wait_ms);

@@ -54,7 +54,7 @@ reload(const Config_File& conf_file)
     s_init_once.call(::mongoc_init);
 
     // Set up new data.
-    plain_mutex::unique_lock lock(this->m_conf_mutex);
+    Mutex::unique_lock lock(this->m_conf_mutex);
     this->m_conf_default_service_uri.swap(default_service_uri);
     this->m_conf_default_password.swap(default_password);
     this->m_conf_connection_pool_size = connection_pool_size;
@@ -70,7 +70,7 @@ Mongo_Connector::
 do_get_pooled_connection(seconds idle_timeout, const cow_string& service_uri,
       const cow_string& password)
   {
-    plain_mutex::unique_lock lock(this->m_pool_mutex);
+    Mutex::unique_lock lock(this->m_pool_mutex);
     const steady_time now = steady_clock::now();
 
     // Close idle connections.
@@ -97,7 +97,7 @@ uniptr<Mongo_Connection>
 Mongo_Connector::
 allocate_connection(const cow_string& service_uri, const cow_string& password)
   {
-    plain_mutex::unique_lock lock(this->m_conf_mutex);
+    Mutex::unique_lock lock(this->m_conf_mutex);
     const seconds idle_timeout = this->m_conf_connection_idle_timeout;
     lock.unlock();
 
@@ -108,7 +108,7 @@ uniptr<Mongo_Connection>
 Mongo_Connector::
 allocate_default_connection()
   {
-    plain_mutex::unique_lock lock(this->m_conf_mutex);
+    Mutex::unique_lock lock(this->m_conf_mutex);
     const cow_string service_uri = this->m_conf_default_service_uri;
     const cow_string password = this->m_conf_default_password;
     const seconds idle_timeout = this->m_conf_connection_idle_timeout;
@@ -131,7 +131,7 @@ pool_connection(uniptr<Mongo_Connection>&& conn)
       return false;
     }
 
-    plain_mutex::unique_lock lock(this->m_conf_mutex);
+    Mutex::unique_lock lock(this->m_conf_mutex);
     const uint32_t pool_size = this->m_conf_connection_pool_size;
     const seconds idle_timeout = this->m_conf_connection_idle_timeout;
     lock.unlock();

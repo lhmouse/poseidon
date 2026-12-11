@@ -6,9 +6,6 @@
 
 #include "version.h"
 #include <asteria/rocket/atomic.hpp>
-#include <asteria/rocket/mutex.hpp>
-#include <asteria/rocket/recursive_mutex.hpp>
-#include <asteria/rocket/condition_variable.hpp>
 #include <asteria/rocket/tinyfmt_str.hpp>
 #include <asteria/rocket/tinyfmt_ln.hpp>
 #include <asteria/rocket/unique_posix_fd.hpp>
@@ -88,9 +85,6 @@ using ::asteria::atomic;
 using ::asteria::atomic_relaxed;
 using ::asteria::atomic_acq_rel;
 using ::asteria::atomic_seq_cst;
-using plain_mutex = ::asteria::mutex;
-using ::asteria::recursive_mutex;
-using ::asteria::condition_variable;
 using ::asteria::array;
 using ::asteria::cow_vector;
 using ::asteria::cow_hashmap;

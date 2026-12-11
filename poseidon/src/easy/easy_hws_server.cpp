@@ -35,7 +35,7 @@ struct Event_Queue
 struct Session_Table
   {
     atomic_relaxed<uint64_t> next_serial;
-    mutable plain_mutex mutex;
+    mutable Mutex mutex;
     ::std::unordered_map<uint64_t, Event_Queue> session_map;
   };
 
@@ -71,7 +71,7 @@ struct Easy_HWS_Server_Fiber final
 
           // Pop an event and invoke the user-defined callback here in the
           // main thread. Exceptions are ignored.
-          plain_mutex::unique_lock lock(table->mutex);
+          Mutex::unique_lock lock(table->mutex);
 
           auto session_iter = table->session_map.find(this->m_serial);
           if(session_iter == table->session_map.end())
@@ -157,7 +157,7 @@ struct Easy_HWS_Server_Session final
           return;
 
         // We are in the network thread here.
-        plain_mutex::unique_lock lock(table->mutex);
+        Mutex::unique_lock lock(table->mutex);
 
         auto session_iter = table->session_map.find(this->m_serial);
         if(session_iter == table->session_map.end())
@@ -333,7 +333,7 @@ struct Easy_HWS_Server_Acceptor final
                           this->m_callback, table, table->next_serial.xadd(1));
 
         // We are in the network thread here.
-        plain_mutex::unique_lock lock(table->mutex);
+        Mutex::unique_lock lock(table->mutex);
 
         auto r = table->session_map.try_emplace(session->m_serial);
         ASTERIA_ASSERT(r.second);

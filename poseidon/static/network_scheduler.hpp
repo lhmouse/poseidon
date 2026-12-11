@@ -5,6 +5,7 @@
 #define POSEIDON_STATIC_NETWORK_SCHEDULER_
 
 #include "../fwd.hpp"
+#include "../base/mutex.hpp"
 #include "../details/openssl_fwd.hpp"
 #include <valarray>
 namespace poseidon {
@@ -12,18 +13,18 @@ namespace poseidon {
 class Network_Scheduler
   {
   private:
-    mutable plain_mutex m_conf_mutex;
+    mutable Mutex m_conf_mutex;
     uint32_t m_event_buffer_size = 0;
     uint32_t m_throttle_size = 0;
     details_openssl::uniptr_SSL_CTX m_server_ssl_ctx;
     details_openssl::uniptr_SSL_CTX m_client_ssl_ctx;
 
-    mutable plain_mutex m_epoll_mutex;
+    mutable Mutex m_epoll_mutex;
     unique_posix_fd m_epoll_fd;
     uint32_t m_epoll_map_used = 0;
     ::std::valarray<wkptr<Abstract_Socket>> m_epoll_map_stor;
 
-    mutable plain_mutex m_event_mutex;
+    mutable Mutex m_event_mutex;
     linear_buffer m_event_buf;
 
   public:

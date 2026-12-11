@@ -23,7 +23,7 @@ struct Event_Queue
     wkptr<Abstract_Timer> wtimer;
 
     // shared fields between threads
-    alignas(::std::hardware_destructive_interference_size) mutable plain_mutex mutex;
+    alignas(::std::hardware_destructive_interference_size) mutable Mutex mutex;
     ::std::deque<Event> events;
     bool fiber_active = false;
   };
@@ -59,7 +59,7 @@ struct Easy_Timer_Fiber final
 
           // Pop an event and invoke the user-defined callback here in the
           // main thread. Exceptions are ignored.
-          plain_mutex::unique_lock lock(queue->mutex);
+          Mutex::unique_lock lock(queue->mutex);
 
           if(queue->events.empty()) {
             // Terminate now.
@@ -107,7 +107,7 @@ struct Easy_Timer_Timer final
           return;
 
         // We are in the timer thread here.
-        plain_mutex::unique_lock lock(queue->mutex);
+        Mutex::unique_lock lock(queue->mutex);
 
         if(!queue->fiber_active) {
           // Create a new fiber, if none is active. The fiber shall only reset

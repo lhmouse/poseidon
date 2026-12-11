@@ -34,7 +34,7 @@ struct Event_Queue
 struct Session_Table
   {
     atomic_relaxed<uint64_t> next_serial;
-    mutable plain_mutex mutex;
+    mutable Mutex mutex;
     ::std::unordered_map<uint64_t, Event_Queue> session_map;
   };
 
@@ -66,7 +66,7 @@ struct Easy_HTTPS_Client_Fiber final
 
           // Pop an event and invoke the user-defined callback here in the
           // main thread. Exceptions are ignored.
-          plain_mutex::unique_lock lock(table->mutex);
+          Mutex::unique_lock lock(table->mutex);
 
           auto session_iter = table->session_map.find(this->m_serial);
           if(session_iter == table->session_map.end())
@@ -137,7 +137,7 @@ struct Easy_HTTPS_Client_Session final
           return;
 
         // We are in the network thread here.
-        plain_mutex::unique_lock lock(table->mutex);
+        Mutex::unique_lock lock(table->mutex);
 
         auto session_iter = table->session_map.find(this->m_serial);
         if(session_iter == table->session_map.end())
@@ -232,7 +232,7 @@ connect(const cow_string& addr, const callback_type& callback)
                        session, cow_string(caddr.host), caddr.port_num);
 
     // Initiate the connection.
-    plain_mutex::unique_lock lock(this->m_table->mutex);
+    Mutex::unique_lock lock(this->m_table->mutex);
 
     task_scheduler.launch(dns_task);
     auto r = this->m_table->session_map.try_emplace(session->m_serial);

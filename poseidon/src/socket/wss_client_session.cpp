@@ -145,7 +145,7 @@ do_on_https_upgraded_stream(linear_buffer& data, bool eof)
           this->m_msg.clear();
 
           if(this->m_pmce_opt) {
-            plain_mutex::unique_lock lock;
+            Mutex::unique_lock lock;
             auto& out_buf = this->m_pmce_opt->inflate_output_buffer(lock);
             out_buf.clear();
           }
@@ -169,7 +169,7 @@ do_on_https_upgraded_stream(linear_buffer& data, bool eof)
               return;
             }
 
-            plain_mutex::unique_lock lock;
+            Mutex::unique_lock lock;
             this->m_pmce_opt->inflate_message_stream(lock, payload,
                                                      this->m_parser.max_message_length());
 
@@ -318,7 +318,7 @@ wss_send(WS_Opcode opcode, chars_view data)
             // active, compressed frames have dependency on each other, so
             // the mutex must not be unlocked before the message is sent
             // completely.
-            plain_mutex::unique_lock lock;
+            Mutex::unique_lock lock;
             auto& out_buf = this->m_pmce_opt->deflate_output_buffer(lock);
             out_buf.clear();
 

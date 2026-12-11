@@ -8,6 +8,7 @@
 #include "enums.hpp"
 #include "ipv6_address.hpp"
 #include "../base/once.hpp"
+#include "../base/recursive_mutex.hpp"
 namespace poseidon {
 
 class Abstract_Socket
@@ -25,7 +26,7 @@ class Abstract_Socket
     mutable IPv6_Address m_sockname;
     mutable IPv6_Address m_peername;
 
-    mutable recursive_mutex m_sched_mutex;
+    mutable Recursive_Mutex m_sched_mutex;
     Network_Scheduler* m_scheduler = reinterpret_cast<Network_Scheduler*>(-1);
     linear_buffer m_sched_read_queue;
     linear_buffer m_sched_write_queue;
@@ -61,17 +62,17 @@ class Abstract_Socket
     // inside the callbacks hereafter; if it is called elsewhere, the behavior is
     // undefined.
     Network_Scheduler&
-    do_abstract_socket_lock_scheduler(recursive_mutex::unique_lock& lock) const noexcept;
+    do_abstract_socket_lock_scheduler(Recursive_Mutex::unique_lock& lock) const noexcept;
 
     // Locks the scheduler mutex and returns the queue of data received from the
     // socket.
     linear_buffer&
-    do_abstract_socket_lock_read_queue(recursive_mutex::unique_lock& lock) noexcept;
+    do_abstract_socket_lock_read_queue(Recursive_Mutex::unique_lock& lock) noexcept;
 
     // Locks the scheduler mutex and returns the queue of data to be sent to the
     // socket.
     linear_buffer&
-    do_abstract_socket_lock_write_queue(recursive_mutex::unique_lock& lock) noexcept;
+    do_abstract_socket_lock_write_queue(Recursive_Mutex::unique_lock& lock) noexcept;
 
     // This callback is invoked by the network thread when incoming data are
     // available, and is intended to be overriden by derived classes.

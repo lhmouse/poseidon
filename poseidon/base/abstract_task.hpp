@@ -5,6 +5,7 @@
 #define POSEIDON_BASE_ABSTRACT_TASK_
 
 #include "../fwd.hpp"
+#include "../base/recursive_mutex.hpp"
 namespace poseidon {
 
 class Abstract_Task
@@ -13,7 +14,7 @@ class Abstract_Task
     friend class Task_Scheduler;
 
     atomic_relaxed<bool> m_abandoned;
-    mutable recursive_mutex m_sched_mutex;
+    mutable Recursive_Mutex m_sched_mutex;
     Task_Scheduler* m_scheduler = reinterpret_cast<Task_Scheduler*>(-1);
 
   protected:
@@ -25,7 +26,7 @@ class Abstract_Task
     // inside the callbacks hereafter; if it is called elsewhere, the behavior is
     // undefined.
     Task_Scheduler&
-    do_abstract_task_lock_scheduler(recursive_mutex::unique_lock& lock) const noexcept;
+    do_abstract_task_lock_scheduler(Recursive_Mutex::unique_lock& lock) const noexcept;
 
     // This callback is invoked by the task scheduler thread and is intended to
     // be overriden by derived classes.

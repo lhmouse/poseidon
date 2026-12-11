@@ -59,7 +59,7 @@ void
 UDP_Socket::
 do_abstract_socket_on_readable()
   {
-    recursive_mutex::unique_lock io_lock;
+    Recursive_Mutex::unique_lock io_lock;
     auto& queue = this->do_abstract_socket_lock_read_queue(io_lock);
     auto& from_addr = this->m_from_addr;
 

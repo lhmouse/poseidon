@@ -5,13 +5,14 @@
 #define POSEIDON_STATIC_MAIN_CONFIG_
 
 #include "../fwd.hpp"
+#include "../base/mutex.hpp"
 #include "../base/config_file.hpp"
 namespace poseidon {
 
 class Main_Config
   {
   private:
-    mutable plain_mutex m_mutex;
+    mutable Mutex m_mutex;
     Config_File m_file;
 
   public:

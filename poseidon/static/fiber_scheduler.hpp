@@ -5,17 +5,18 @@
 #define POSEIDON_STATIC_FIBER_SCHEDULER_
 
 #include "../fwd.hpp"
+#include "../base/mutex.hpp"
 namespace poseidon {
 
 class Fiber_Scheduler
   {
   private:
-    mutable plain_mutex m_conf_mutex;
+    mutable Mutex m_conf_mutex;
     uint32_t m_conf_stack_vm_size = 0;
     seconds m_conf_warn_timeout = 0s;
     seconds m_conf_fail_timeout = 0s;
 
-    mutable plain_mutex m_pq_mutex;
+    mutable Mutex m_pq_mutex;
     uint32_t m_pq_wait_ns = 0;
     struct X_Queued_Fiber;
     cow_vector<shptr<X_Queued_Fiber>> m_pq;

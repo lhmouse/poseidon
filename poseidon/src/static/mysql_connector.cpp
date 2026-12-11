@@ -68,7 +68,7 @@ reload(const Config_File& conf_file)
     s_init_once.call(::mysql_library_init, 0, nullptr, nullptr);
 
     // Set up new data.
-    plain_mutex::unique_lock lock(this->m_conf_mutex);
+    Mutex::unique_lock lock(this->m_conf_mutex);
     this->m_conf_default_service_uri.swap(default_service_uri);
     this->m_conf_default_password.swap(default_password);
     this->m_conf_secondary_service_uri.swap(secondary_service_uri);
@@ -88,7 +88,7 @@ MySQL_Connector::
 do_get_pooled_connection(seconds idle_timeout, const cow_string& service_uri,
       const cow_string& password)
   {
-    plain_mutex::unique_lock lock(this->m_pool_mutex);
+    Mutex::unique_lock lock(this->m_pool_mutex);
     const steady_time now = steady_clock::now();
 
     // Close idle connections.
@@ -115,7 +115,7 @@ uniptr<MySQL_Connection>
 MySQL_Connector::
 allocate_connection(const cow_string& service_uri, const cow_string& password)
   {
-    plain_mutex::unique_lock lock(this->m_conf_mutex);
+    Mutex::unique_lock lock(this->m_conf_mutex);
     const seconds idle_timeout = this->m_conf_connection_idle_timeout;
     lock.unlock();
 
@@ -126,7 +126,7 @@ uniptr<MySQL_Connection>
 MySQL_Connector::
 allocate_default_connection()
   {
-    plain_mutex::unique_lock lock(this->m_conf_mutex);
+    Mutex::unique_lock lock(this->m_conf_mutex);
     const cow_string service_uri = this->m_conf_default_service_uri;
     const cow_string password = this->m_conf_default_password;
     const seconds idle_timeout = this->m_conf_connection_idle_timeout;
@@ -139,7 +139,7 @@ uniptr<MySQL_Connection>
 MySQL_Connector::
 allocate_secondary_connection()
   {
-    plain_mutex::unique_lock lock(this->m_conf_mutex);
+    Mutex::unique_lock lock(this->m_conf_mutex);
     const cow_string service_uri = this->m_conf_secondary_service_uri;
     const cow_string password = this->m_conf_secondary_password;
     const seconds idle_timeout = this->m_conf_connection_idle_timeout;
@@ -152,7 +152,7 @@ uniptr<MySQL_Connection>
 MySQL_Connector::
 allocate_tertiary_connection()
   {
-    plain_mutex::unique_lock lock(this->m_conf_mutex);
+    Mutex::unique_lock lock(this->m_conf_mutex);
     const cow_string service_uri = this->m_conf_tertiary_service_uri;
     const cow_string password = this->m_conf_tertiary_password;
     const seconds idle_timeout = this->m_conf_connection_idle_timeout;
@@ -175,7 +175,7 @@ pool_connection(uniptr<MySQL_Connection>&& conn)
       return false;
     }
 
-    plain_mutex::unique_lock lock(this->m_conf_mutex);
+    Mutex::unique_lock lock(this->m_conf_mutex);
     const uint32_t pool_size = this->m_conf_connection_pool_size;
     const seconds idle_timeout = this->m_conf_connection_idle_timeout;
     lock.unlock();

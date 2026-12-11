@@ -57,7 +57,7 @@ void
 Task_Scheduler::
 thread_loop()
   {
-    plain_mutex::unique_lock lock(this->m_pq_mutex);
+    Mutex::unique_lock lock(this->m_pq_mutex);
     if(this->m_pq.empty()) {
       this->m_pq_waiting = 1;
       lock.unlock();
@@ -74,7 +74,7 @@ thread_loop()
     if(!task || task->m_abandoned.load())
       return;
 
-    recursive_mutex::unique_lock sched_lock(task->m_sched_mutex);
+    Recursive_Mutex::unique_lock sched_lock(task->m_sched_mutex);
     task->m_scheduler = this;
     lock.unlock();
 
@@ -97,7 +97,7 @@ launch(const shptr<Abstract_Task>& task, int nice)
     elem.nice = nice;
 
     // Insert the task.
-    plain_mutex::unique_lock lock(this->m_pq_mutex);
+    Mutex::unique_lock lock(this->m_pq_mutex);
     this->m_pq.emplace_back(move(elem));
     ::std::push_heap(this->m_pq.mut_begin(), this->m_pq.mut_end(), Task_Comparator());
     uint32_t pq_waiting = ::asteria::exchange(this->m_pq_waiting);

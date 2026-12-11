@@ -5,6 +5,7 @@
 #define POSEIDON_FIBER_ABSTRACT_FIBER_
 
 #include "../fwd.hpp"
+#include "../base/recursive_mutex.hpp"
 namespace poseidon {
 
 class Abstract_Fiber
@@ -13,7 +14,7 @@ class Abstract_Fiber
     friend class Fiber_Scheduler;
 
     atomic_relaxed<bool> m_abandoned;
-    mutable recursive_mutex m_sched_mutex;
+    mutable Recursive_Mutex m_sched_mutex;
     Fiber_Scheduler* m_scheduler = reinterpret_cast<Fiber_Scheduler*>(-1);
     vfn<const shptr<Abstract_Future>&>* m_sched_yield_fn = nullptr;
 
@@ -26,7 +27,7 @@ class Abstract_Fiber
     // inside the callbacks hereafter; if it is called elsewhere, the behavior is
     // undefined.
     Fiber_Scheduler&
-    do_abstract_fiber_lock_scheduler(recursive_mutex::unique_lock& lock) const noexcept;
+    do_abstract_fiber_lock_scheduler(Recursive_Mutex::unique_lock& lock) const noexcept;
 
     // This callback is invoked by the fiber scheduler and is intended to be
     // overriden by derived classes to perform useful operation.

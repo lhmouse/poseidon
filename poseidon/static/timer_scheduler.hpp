@@ -5,12 +5,13 @@
 #define POSEIDON_STATIC_TIMER_SCHEDULER_
 
 #include "../fwd.hpp"
+#include "../base/mutex.hpp"
 namespace poseidon {
 
 class Timer_Scheduler
   {
   private:
-    mutable plain_mutex m_pq_mutex;
+    mutable Mutex m_pq_mutex;
     uint32_t m_pq_wait_ms = 0;
     struct X_Queued_Timer;
     cow_vector<X_Queued_Timer> m_pq;

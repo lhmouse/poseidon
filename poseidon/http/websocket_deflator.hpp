@@ -5,6 +5,7 @@
 #define POSEIDON_HTTP_WEBSOCKET_DEFLATOR_
 
 #include "../fwd.hpp"
+#include "../base/mutex.hpp"
 #include "../details/zlib_fwd.hpp"
 namespace poseidon {
 
@@ -12,12 +13,12 @@ class WebSocket_Deflator
   {
   private:
     // deflator (send)
-    mutable plain_mutex m_def_mtx;
+    mutable Mutex m_def_mtx;
     details_zlib::scoped_Deflate m_deflate;
     linear_buffer m_def_buf;
 
     // inflator (recv)
-    mutable plain_mutex m_inf_mtx;
+    mutable Mutex m_inf_mtx;
     details_zlib::scoped_Inflate m_inflate;
     linear_buffer m_inf_buf;
 
@@ -37,7 +38,7 @@ class WebSocket_Deflator
     // and leaves it held after the call, so subsequent calls with the same
     // `lock` object are serialized with all other users of this function.
     linear_buffer&
-    deflate_output_buffer(plain_mutex::unique_lock& lock) noexcept
+    deflate_output_buffer(Mutex::unique_lock& lock) noexcept
       {
         lock.lock(this->m_def_mtx);
         return this->m_def_buf;
@@ -46,16 +47,16 @@ class WebSocket_Deflator
     // Resets the deflator state. This is used when `no_context_takeover` is in
     // effect.
     void
-    deflate_reset(plain_mutex::unique_lock& lock) noexcept;
+    deflate_reset(Mutex::unique_lock& lock) noexcept;
 
     // Compresses a part of the frame payload.
     void
-    deflate_message_stream(plain_mutex::unique_lock& lock, chars_view data);
+    deflate_message_stream(Mutex::unique_lock& lock, chars_view data);
 
     // Completes this frame. This function flushes all pending output, removes
     // the final `00 00 FF FF`.
     void
-    deflate_message_finish(plain_mutex::unique_lock& lock);
+    deflate_message_finish(Mutex::unique_lock& lock);
 
     // Returns the buffer where decompressed output is accumulated. Data are
     // appended to this buffer, which may be used while a message is being
@@ -63,7 +64,7 @@ class WebSocket_Deflator
     // `lock` and leaves it held after the call, so subsequent calls with the
     // same `lock` object are serialized with all other users of this function.
     linear_buffer&
-    inflate_output_buffer(plain_mutex::unique_lock& lock) noexcept
+    inflate_output_buffer(Mutex::unique_lock& lock) noexcept
       {
         lock.lock(this->m_inf_mtx);
         return this->m_inf_buf;
@@ -71,13 +72,13 @@ class WebSocket_Deflator
 
     // Decompresses a part of the frame payload.
     void
-    inflate_message_stream(plain_mutex::unique_lock& lock, chars_view data,
+    inflate_message_stream(Mutex::unique_lock& lock, chars_view data,
           uint32_t max_message_length);
 
     // Completes this frame. This function appends a final `00 00 FF FF`, flushes
     // all pending output.
     void
-    inflate_message_finish(plain_mutex::unique_lock& lock);
+    inflate_message_finish(Mutex::unique_lock& lock);
   };
 
 }  // namespace poseidon

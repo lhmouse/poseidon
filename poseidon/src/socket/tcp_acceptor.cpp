@@ -58,7 +58,7 @@ void
 TCP_Acceptor::
 do_abstract_socket_on_readable()
   {
-    recursive_mutex::unique_lock io_lock;
+    Recursive_Mutex::unique_lock io_lock;
     auto& scheduler = this->do_abstract_socket_lock_scheduler(io_lock);
     auto& from_addr = this->m_from_addr;
 

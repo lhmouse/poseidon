@@ -41,7 +41,7 @@ void
 TCP_Socket::
 do_abstract_socket_on_readable()
   {
-    recursive_mutex::unique_lock io_lock;
+    Recursive_Mutex::unique_lock io_lock;
     auto& queue = this->do_abstract_socket_lock_read_queue(io_lock);
 
     for(;;) {
@@ -94,7 +94,7 @@ void
 TCP_Socket::
 do_abstract_socket_on_writeable()
   {
-    recursive_mutex::unique_lock io_lock;
+    Recursive_Mutex::unique_lock io_lock;
     auto& queue = this->do_abstract_socket_lock_write_queue(io_lock);
 
     if(this->do_socket_test_change(socket_pending, socket_established))
@@ -181,7 +181,7 @@ tcp_send(chars_view data)
     if(this->socket_state() >= socket_closing)
       return false;
 
-    recursive_mutex::unique_lock io_lock;
+    Recursive_Mutex::unique_lock io_lock;
     auto& queue = this->do_abstract_socket_lock_write_queue(io_lock);
 
     // Reserve storage for the sake of exception safety.
@@ -237,7 +237,7 @@ tcp_shut_down() noexcept
     if(this->socket_state() >= socket_closing)
       return false;
 
-    recursive_mutex::unique_lock io_lock;
+    Recursive_Mutex::unique_lock io_lock;
     auto& queue = this->do_abstract_socket_lock_write_queue(io_lock);
 
     if(queue.empty()) {
