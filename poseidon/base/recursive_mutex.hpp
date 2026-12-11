@@ -79,7 +79,7 @@ class Recursive_Mutex
       public:
         constexpr unique_lock() noexcept = default;
 
-        unique_lock(Recursive_Mutex& mtx) noexcept
+        explicit unique_lock(Recursive_Mutex& mtx) noexcept
           {
             mtx.do_lock_fast();
             this->m_mtx = &mtx;

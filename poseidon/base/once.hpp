@@ -67,7 +67,7 @@ class Once
       public:
         constexpr unique_sentry() noexcept = default;
 
-        unique_sentry(Once& once) noexcept
+        explicit unique_sentry(Once& once) noexcept
           {
             Once* locked = once.do_try_lock_opt();
             this->m_once = locked;
