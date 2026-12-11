@@ -24,7 +24,7 @@ class UUID
   private:
     union {
       ::std::array<uint8_t, 16> m_bytes = { };
-      ::std::array<uint64_t, 2> m_quads;
+      struct { uint64_t lo, hi; } m_quads;
     };
 
   public:
@@ -71,7 +71,7 @@ class UUID
     UUID&
     swap(UUID& other) noexcept
       {
-        this->m_quads.swap(other.m_quads);
+        ::std::swap(this->m_quads, other.m_quads);
         return *this;
       }
 
