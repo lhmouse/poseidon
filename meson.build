@@ -32,6 +32,7 @@ poseidon_include = [
   'poseidon/base/datetime.hpp', 'poseidon/base/config_file.hpp',
   'poseidon/base/abstract_timer.hpp', 'poseidon/base/abstract_task.hpp',
   'poseidon/base/abstract_deflator.hpp', 'poseidon/base/abstract_inflator.hpp',
+  'poseidon/base/once.hpp',
   'poseidon/fiber/abstract_fiber.hpp', 'poseidon/fiber/abstract_future.hpp',
   'poseidon/fiber/dns_query_future.hpp', 'poseidon/fiber/read_file_future.hpp',
   'poseidon/socket/enums.hpp', 'poseidon/socket/ipv6_address.hpp',
@@ -79,6 +80,7 @@ poseidon_src = [
   'poseidon/src/base/datetime.cpp', 'poseidon/src/base/config_file.cpp',
   'poseidon/src/base/abstract_timer.cpp', 'poseidon/src/base/abstract_task.cpp',
   'poseidon/src/base/abstract_deflator.cpp', 'poseidon/src/base/abstract_inflator.cpp',
+  'poseidon/src/base/once.cpp',
   'poseidon/src/fiber/abstract_fiber.cpp', 'poseidon/src/fiber/abstract_future.cpp',
   'poseidon/src/fiber/dns_query_future.cpp', 'poseidon/src/fiber/read_file_future.cpp',
   'poseidon/src/socket/ipv6_address.cpp', 'poseidon/src/socket/abstract_socket.cpp',
@@ -125,6 +127,7 @@ example_src = [
 
 test_src = [
   'test/utils.cpp', 'test/ipv6_address.cpp', 'test/uuid.cpp', 'test/datetime.cpp',
+  'test/once.cpp',
   'test/http_value.cpp', 'test/http_field_name.cpp', 'test/http_header_parser.cpp',
   'test/http_query_parser.cpp', 'test/websocket_frame_header.cpp', 'test/mysql_value.cpp',
   'test/websocket_handshake.cpp', 'test/mysql_connection.cpp', 'test/mongo_value.cpp',

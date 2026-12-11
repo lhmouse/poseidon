@@ -569,6 +569,7 @@ create_runtime_error(const Abstract_Log_Composer& composer);
     : POSEIDON_THROW(("POSEIDON_CHECK: " #__VA_ARGS__)));
 
 // Base types
+class Once;
 class UUID;
 class DateTime;
 class Config_File;
