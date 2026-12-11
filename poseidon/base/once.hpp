@@ -12,10 +12,10 @@ class Once
   private:
     struct Bits
       {
-        uint32_t done : 1;
-        uint32_t locked : 1;
-        uint32_t contended : 1;
-        uint32_t reserved : 29;
+        uint8_t done;
+        uint8_t locked;
+        uint8_t contended;
+        uint8_t reserved;
       };
 
     ::asteria::atomic_acq_rel<Bits> m_bits = { };

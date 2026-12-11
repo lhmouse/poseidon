@@ -12,27 +12,27 @@ bool
 Once::
 do_try_lock() noexcept
   {
-  do_start_over_:
-    Bits old = this->m_bits.load();
-    Bits bits;
-    do {
-      if(old.done != 0)
-        return false;
+    for(;;) {
+      Bits old = this->m_bits.load();
+      Bits bits;
+      do {
+        if(old.done != 0)
+          return false;
 
-      bits = old;
+        bits = old;
+        if(old.locked == 0)
+          bits.locked = 1;
+        else
+          bits.contended = 1;
+      }
+      while(!this->m_bits.cmpxchg_weak(old, bits));
+
       if(old.locked == 0)
-        bits.locked = 1;
-      else
-        bits.contended = 1;
+        return true;
+
+      // The once object is being locked by another thread, so wait.
+      ::syscall(SYS_futex, &(this->m_bits), FUTEX_WAIT | FUTEX_PRIVATE_FLAG, bits, nullptr);
     }
-    while(!this->m_bits.cmpxchg_weak(old, bits));
-
-    if(old.locked == 0)
-      return true;
-
-    // The once object is being locked by another thread, so wait.
-    ::syscall(SYS_futex, &(this->m_bits), FUTEX_WAIT | FUTEX_PRIVATE_FLAG, bits, nullptr);
-    goto do_start_over_;
   }
 
 void
