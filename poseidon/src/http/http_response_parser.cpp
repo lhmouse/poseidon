@@ -26,13 +26,13 @@ HTTP_Response_Parser::s_llhttp_settings =
     // on_status
     +[](::llhttp_t* ps, const char* str, size_t len) -> int
       {
-        if(this->m_header_size + len > this->m_max_header_length)
+        if(this->m_header_length + len > this->m_max_header_length)
           POSEIDON_THROW((
               "HTTP header length limit exceeded: `$1` > `$2`"),
-              this->m_header_size + len, this->m_max_header_length);
+              this->m_header_length + len, this->m_max_header_length);
 
         this->m_headers.reason.append(str, len);
-        this->m_header_size += static_cast<uint32_t>(len);
+        this->m_header_length += static_cast<uint32_t>(len);
         return 0;
       },
 
@@ -48,13 +48,13 @@ HTTP_Response_Parser::s_llhttp_settings =
         if(this->m_hresp >= hresp_headers_done)  // chunk trailer
           return 0;
 
-        if(this->m_header_size + len > this->m_max_header_length)
+        if(this->m_header_length + len > this->m_max_header_length)
           POSEIDON_THROW((
               "HTTP header length limit exceeded: `$1` > `$2`"),
-              this->m_header_size + len, this->m_max_header_length);
+              this->m_header_length + len, this->m_max_header_length);
 
         this->m_stash.append(str, len);
-        this->m_header_size += static_cast<uint32_t>(len);
+        this->m_header_length += static_cast<uint32_t>(len);
         return 0;
       },
 
@@ -64,13 +64,13 @@ HTTP_Response_Parser::s_llhttp_settings =
         if(this->m_hresp >= hresp_headers_done)  // chunk trailer
           return 0;
 
-        if(this->m_header_size + len > this->m_max_header_length)
+        if(this->m_header_length + len > this->m_max_header_length)
           POSEIDON_THROW((
               "HTTP header length limit exceeded: `$1` > `$2`"),
-              this->m_header_size + len, this->m_max_header_length);
+              this->m_header_length + len, this->m_max_header_length);
 
         this->m_stash.append(str, len);
-        this->m_header_size += static_cast<uint32_t>(len);
+        this->m_header_length += static_cast<uint32_t>(len);
         return 0;
       },
 
@@ -161,7 +161,7 @@ HTTP_Response_Parser::s_llhttp_settings =
 
         this->m_headers.headers.mut_back().second = move(this->m_stash);
         this->m_stash.clear();
-        this->m_header_size += 32;
+        this->m_header_length += 32;
         return 0;
       },
 
@@ -209,7 +209,7 @@ next_message() noexcept
     this->m_headers.clear();
     this->m_content.clear();
     this->m_stash.clear();
-    this->m_header_size = 0;
+    this->m_header_length = 0;
     this->m_hresp = hresp_new;
   }
 

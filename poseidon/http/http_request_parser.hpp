@@ -25,7 +25,7 @@ class HTTP_Request_Parser
       };
 
     cow_string m_stash;
-    uint32_t m_header_size = 0;
+    uint32_t m_header_length = 0;
     HREQ_State m_hreq = hreq_new;
     uint8_t m_default_compression_level;
     uint32_t m_max_header_length;
