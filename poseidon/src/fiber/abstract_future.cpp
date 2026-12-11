@@ -26,8 +26,8 @@ void
 Abstract_Future::
 do_abstract_future_initialize_once()
   {
-    plain_mutex::unique_lock lock(this->m_init_mutex);
-    if(this->m_init.load())
+    Once::unique_sentry sentry(this->m_init_once);
+    if(!sentry)
       return;
 
     try {
@@ -44,8 +44,7 @@ do_abstract_future_initialize_once()
     waiters.swap(this->m_waiters);
 
     POSEIDON_LOG_TRACE(("Completing `$1` (class `$2`)"), this, typeid(*this));
-    this->m_init.store(true);
-    lock.unlock();
+    sentry.complete();
 
     // Notify all waiters.
     for(const auto& weakp : waiters)
@@ -61,7 +60,7 @@ void
 Abstract_Future::
 do_abstract_future_check_success() const
   {
-    if(!this->m_init.load())
+    if(!this->m_init_once.completed())
       POSEIDON_THROW((
           "Future not initialized",
           "[future `$1` (class `$2`)]"),

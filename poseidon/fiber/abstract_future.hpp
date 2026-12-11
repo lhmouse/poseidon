@@ -5,6 +5,7 @@
 #define POSEIDON_FIBER_ABSTRACT_FUTURE_
 
 #include "../fwd.hpp"
+#include "../base/once.hpp"
 namespace poseidon {
 
 class Abstract_Future
@@ -12,8 +13,7 @@ class Abstract_Future
   private:
     friend class Fiber_Scheduler;
 
-    atomic_acq_rel<bool> m_init;
-    mutable plain_mutex m_init_mutex;
+    Once m_init_once;
     ::std::exception_ptr m_init_except;
     cow_vector<wkptr<atomic_relaxed<steady_time>>> m_waiters;
 
@@ -38,12 +38,12 @@ class Abstract_Future
     void
     do_on_abstract_future_finalize();
 
-    // Requests one-time initialization. If `m_init` is `false`, this function
-    // calls `do_on_abstract_future_initialize()`; if an exception is thrown, it
-    // is caught and stored into `m_init_except`. Then, `m_init` is set to
-    // `true` and all fibers that are blocking on this future are released.
-    // Finally, `do_on_abstract_future_finalize()` is called; exceptions are
-    // ignored. The entire operation is thread-safe.
+    // Requests one-time initialization. If `m_init_once` has not completed,
+    // this function calls `do_on_abstract_future_initialize()`; if an exception
+    // is thrown, it is caught and stored into `m_init_except`. Then, the once
+    // object is completed and all fibers that are blocking on this future are
+    // released. Finally, `do_on_abstract_future_finalize()` is called;
+    // exceptions are ignored. The entire operation is thread-safe.
     void
     do_abstract_future_initialize_once();
 
@@ -60,14 +60,14 @@ class Abstract_Future
     bool
     initialized() const noexcept
       {
-        return this->m_init.load();
+        return this->m_init_once.completed();
       }
 
     // Checks whether initialization has completed without an exception.
     bool
     successful() const noexcept
       {
-        return this->m_init.load() && !this->m_init_except;
+        return this->m_init_once.completed() && !this->m_init_except;
       }
 
     // Checks whether this future has been initialized. If an exception has been
@@ -75,7 +75,7 @@ class Abstract_Future
     void
     check_success() const
       {
-        if(!this->m_init.load())
+        if(!this->m_init_once.completed())
           this->do_abstract_future_check_success();
 
         if(this->m_init_except)

@@ -79,10 +79,10 @@ const IPv6_Address&
 Abstract_Socket::
 local_address() const noexcept
   {
-    if(this->m_sockname_ready.load())
+    Once::unique_sentry sentry(this->m_sockname_once);
+    if(!sentry)
       return this->m_sockname;
 
-    // Try getting the local address now.
     int old_err = errno;
     ::sockaddr_in6 sa;
     ::socklen_t salen = sizeof(sa);
@@ -101,7 +101,7 @@ local_address() const noexcept
     // Save the result.
     this->m_sockname.set_addr(sa.sin6_addr);
     this->m_sockname.set_port(::ntohs(sa.sin6_port));
-    this->m_sockname_ready.store(true);  // release
+    sentry.complete();
     return this->m_sockname;
   }
 
@@ -109,10 +109,10 @@ const IPv6_Address&
 Abstract_Socket::
 remote_address() const noexcept
   {
-    if(this->m_peername_ready.load())
+    Once::unique_sentry sentry(this->m_peername_once);
+    if(!sentry)
       return this->m_peername;
 
-    // Try getting the remote address now.
     int old_err = errno;
     ::sockaddr_in6 sa;
     ::socklen_t salen = sizeof(sa);
@@ -131,7 +131,7 @@ remote_address() const noexcept
     // Save the result.
     this->m_peername.set_addr(sa.sin6_addr);
     this->m_peername.set_port(::ntohs(sa.sin6_port));
-    this->m_peername_ready.store(true);  // release
+    sentry.complete();
     return this->m_peername;
   }
 

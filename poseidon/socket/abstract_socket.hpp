@@ -7,6 +7,7 @@
 #include "../fwd.hpp"
 #include "enums.hpp"
 #include "ipv6_address.hpp"
+#include "../base/once.hpp"
 namespace poseidon {
 
 class Abstract_Socket
@@ -18,9 +19,9 @@ class Abstract_Socket
 
     unique_posix_fd m_fd;
     atomic_relaxed<Socket_State> m_state;
-    mutable atomic_acq_rel<bool> m_sockname_ready;
-    mutable atomic_acq_rel<bool> m_peername_ready;
 
+    mutable Once m_sockname_once;
+    mutable Once m_peername_once;
     mutable IPv6_Address m_sockname;
     mutable IPv6_Address m_peername;
 

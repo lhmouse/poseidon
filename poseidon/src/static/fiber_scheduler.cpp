@@ -218,10 +218,10 @@ do_fiber_yield_function(const shptr<Abstract_Future>& futr_opt)
     s_ep->async_time.store(s_ep->yield_time);
 
     if(futr_opt) {
-      // Associate the future. If the future is already in the READY state,
-      // don't block at all.
-      plain_mutex::unique_lock futr_lock(futr_opt->m_init_mutex);
-      if(futr_opt->m_init.load())
+      // Add a waiter and abort the once object, since we are not initializing
+      // anything. If the future is already completed, don't block at all.
+      Once::unique_sentry sentry(futr_opt->m_init_once);
+      if(!sentry)
         return;
 
       shptr<atomic_relaxed<steady_time>> async_time_ptr(s_ep, &(s_ep->async_time));
@@ -378,7 +378,7 @@ thread_loop()
 
       // Wait for the future. In case of a shutdown request or timeout, ignore
       // the future and move on anyway.
-      if(!should_fail && !futr->m_init.load())
+      if(!should_fail && !futr->m_init_once.completed())
         return;
     }
 
