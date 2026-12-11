@@ -56,7 +56,7 @@ class UUID
 #pragma GCC diagnostic pop
       }
 
-    // Constructs a UUID from an `std::array`.
+    // Constructs a UUID from a byte array
     constexpr UUID(const ::std::array<uint8_t, 16>& bytes) noexcept
       :
         m_bytes(bytes)
@@ -65,9 +65,9 @@ class UUID
 
     // Parses a UUID from a string, like `parse()`.
     // An exception is thrown if the UUID string is not valid.
-    UUID(chars_view str);
+    explicit UUID(chars_view str);
 
-    // Swaps the contents of this UUID with `other`.
+    // Swaps two UUIDs. This makes the type nothrow-swappable.
     UUID&
     swap(UUID& other) noexcept
       {
