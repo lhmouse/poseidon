@@ -570,6 +570,8 @@ create_runtime_error(const Abstract_Log_Composer& composer);
 
 // Base types
 class Once;
+class Mutex;
+class Recursive_Mutex;
 class UUID;
 class DateTime;
 class Config_File;

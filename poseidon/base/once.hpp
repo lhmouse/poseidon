@@ -10,7 +10,7 @@ namespace poseidon {
 class Once
   {
   private:
-    struct Bits
+    struct alignas(4) Bits
       {
         uint8_t done;
         uint8_t locked;
