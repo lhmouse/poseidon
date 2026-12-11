@@ -5,8 +5,8 @@
 #include "../../static/mongo_connector.hpp"
 #include "../../mongo/mongo_connection.hpp"
 #include "../../base/config_file.hpp"
+#include "../../base/once.hpp"
 #include "../../utils.hpp"
-#include <asteria/rocket/once_flag.hpp>
 namespace poseidon {
 namespace {
 
@@ -50,8 +50,14 @@ reload(const Config_File& conf_file)
         &"mongo.connection_idle_timeout", 0, 86400).value_or(60)));
 
     // Initialize the Mongo C library in a thread-safe manner.
-    static ::asteria::once_flag s_init_once;
-    s_init_once.call(::mongoc_init);
+    static Once s_mongoc_once;
+    Once::unique_sentry mongoc_sentry;
+    if(mongoc_sentry) {
+      POSEIDON_LOG_INFO(("Initializing MongoDB client library"));
+      ::mongoc_init();
+      mongoc_sentry.complete();
+      POSEIDON_LOG_INFO(("Finished initializing MongoDB client library"));
+    }
 
     // Set up new data.
     Mutex::unique_lock lock(this->m_conf_mutex);

@@ -5,8 +5,8 @@
 #include "../../static/mysql_connector.hpp"
 #include "../../mysql/mysql_connection.hpp"
 #include "../../base/config_file.hpp"
+#include "../../base/once.hpp"
 #include "../../utils.hpp"
-#include <asteria/rocket/once_flag.hpp>
 namespace poseidon {
 namespace {
 
@@ -64,8 +64,15 @@ reload(const Config_File& conf_file)
         &"mysql.connection_idle_timeout", 0, 86400).value_or(60)));
 
     // Initialize the MySQL client library in a thread-safe manner.
-    static ::asteria::once_flag s_init_once;
-    s_init_once.call(::mysql_library_init, 0, nullptr, nullptr);
+    // Initialize the Mongo C library in a thread-safe manner.
+    static Once s_mysqlclient_once;
+    Once::unique_sentry mysqlclient_sentry(s_mysqlclient_once);
+    if(mysqlclient_sentry) {
+      POSEIDON_LOG_INFO(("Initializing MySQL client library"));
+      POSEIDON_CHECK(::mysql_library_init(0, nullptr, nullptr) == 0);
+      mysqlclient_sentry.complete();
+      POSEIDON_LOG_INFO(("Finished initializing MySQL client library"));
+    }
 
     // Set up new data.
     Mutex::unique_lock lock(this->m_conf_mutex);
