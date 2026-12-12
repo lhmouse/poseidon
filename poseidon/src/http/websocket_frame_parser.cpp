@@ -197,8 +197,7 @@ create_handshake_request(HTTP_Request_Headers& req)
   {
     if((this->m_wshs != wshs_pending) && (this->m_wshs != wshs_c_req_sent))
       POSEIDON_THROW((
-          "Invalid call to `create_handshake_request()` (state `$1` not valid)"),
-          this->m_wshs);
+          "Invalid call to `create_handshake_request()` (state `$1` not valid)"), this->m_wshs);
 
     // Compose the handshake request.
     req.clear();
@@ -228,8 +227,7 @@ accept_handshake_request(HTTP_Response_Headers& resp, const HTTP_Request_Headers
   {
     if(this->m_wshs != wshs_pending)
       POSEIDON_THROW((
-          "Invalid call to `accept_handshake_request()` (state `$1` not valid)"),
-          this->m_wshs);
+          "Invalid call to `accept_handshake_request()` (state `$1` not valid)"), this->m_wshs);
 
     // Compose a default response; So in case of errors, we return immediately.
     resp.clear();
@@ -398,8 +396,7 @@ accept_handshake_response(const HTTP_Response_Headers& resp)
   {
     if(this->m_wshs != wshs_c_req_sent)
       POSEIDON_THROW((
-          "Invalid call to `accept_handshake_response()` (state `$1` not valid)"),
-          this->m_wshs);
+          "Invalid call to `accept_handshake_response()` (state `$1` not valid)"), this->m_wshs);
 
     // Set a default state, so in case of errors, we return immediately.
     this->m_wsf = wsf_error;
@@ -511,8 +508,7 @@ parse_frame_header_from_stream(linear_buffer& data)
   {
     if((this->m_wshs != wshs_s_accepted) && (this->m_wshs != wshs_c_accepted))
       POSEIDON_THROW((
-          "WebSocket connection not established (state `$1` not valid)"),
-          this->m_wshs);
+          "WebSocket connection not established (state `$1` not valid)"), this->m_wshs);
 
     switch(this->m_wsf) {
       case wsf_p_opcode: {
@@ -646,16 +642,14 @@ parse_frame_payload_from_stream(linear_buffer& data)
   {
     if((this->m_wshs != wshs_s_accepted) && (this->m_wshs != wshs_c_accepted))
       POSEIDON_THROW((
-          "WebSocket connection not established (state `$1` not valid)"),
-          this->m_wshs);
+          "WebSocket connection not established (state `$1` not valid)"), this->m_wshs);
 
     if(this->m_wsf >= wsf_payload_done)
       return;
 
     if(this->m_wsf != wsf_header_done)
       POSEIDON_THROW((
-          "WebSocket header not parsed yet (state `$1` not valid)"),
-          this->m_wshs);
+          "WebSocket header not parsed yet (state `$1` not valid)"), this->m_wshs);
 
     size_t navail = clamp_cast<size_t>(data.size(), 0, this->m_payload_rem);
     if(navail != 0) {

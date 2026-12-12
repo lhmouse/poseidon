@@ -395,8 +395,7 @@ parse_content_from_stream(linear_buffer& data, bool eof)
 
     if(this->m_hreq != hreq_headers_done)
       POSEIDON_THROW((
-          "HTTP request header not parsed yet (state `$1` not valid)"),
-          this->m_hreq);
+          "HTTP request header not parsed yet (state `$1` not valid)"), this->m_hreq);
 
     this->m_llhttp_parser.error_pos = nullptr;
     ::llhttp_errno_t err = ::llhttp_execute(&(this->m_llhttp_parser), data.data(), data.size());
