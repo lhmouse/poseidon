@@ -10,10 +10,9 @@ namespace poseidon {
 
 Read_File_Future::
 Read_File_Future(const cow_string& path, int64_t offset_req, size_t limit)
+  :
+    m_path(path), m_offset_req(offset_req), m_limit(limit)
   {
-    this->m_path = path;
-    this->m_offset_req = offset_req;
-    this->m_limit = limit;
   }
 
 Read_File_Future::
