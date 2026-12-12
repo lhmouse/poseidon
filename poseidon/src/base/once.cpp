@@ -15,22 +15,27 @@ do_try_lock() noexcept
     for(;;) {
       Bits old = this->m_bits.load();
       Bits bits;
-      do {
+      for(;;) {
         if(old.done != 0)
           return false;
 
         bits = old;
-        if(old.locked == 0)
+        if(old.locked == 0) {
+          // Initialization has not started and this thread is the first to
+          // arrive, so lock the once object and let the caller do initialization.
           bits.locked = 1;
-        else
+          if(this->m_bits.cmpxchg_weak(old, bits))
+            return true;
+        }
+        else {
+          // Initialization has not started and the once object is being locked,
+          // so mark it contended and wait for the lock to be released.
           bits.contended = 1;
+          if(this->m_bits.cmpxchg_weak(old, bits))
+            break;
+        }
       }
-      while(!this->m_bits.cmpxchg_weak(old, bits));
 
-      if(old.locked == 0)
-        return true;
-
-      // The once object is being locked by another thread, so wait.
       ::syscall(SYS_futex, &(this->m_bits), FUTEX_WAIT | FUTEX_PRIVATE_FLAG, bits, nullptr);
     }
   }
@@ -40,14 +45,15 @@ Once::
 do_abort() noexcept
   {
     Bits old = this->m_bits.load();
+    ASTERIA_ASSERT(old.done == 0);
+    ASTERIA_ASSERT(old.locked == 1);
     Bits bits;
-    do {
-      ASTERIA_ASSERT(old.done == 0);
-      ASTERIA_ASSERT(old.locked == 1);
+    for(;;) {
       bits = old;
       bits.locked = 0;  // `contended` is kept until completion
+      if(this->m_bits.cmpxchg_weak(old, bits))
+        break;
     }
-    while(!this->m_bits.cmpxchg_weak(old, bits));
 
     if(old.contended != 0)
       ::syscall(SYS_futex, &(this->m_bits), FUTEX_WAKE | FUTEX_PRIVATE_FLAG, 1);

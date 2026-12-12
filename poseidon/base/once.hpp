@@ -10,12 +10,12 @@ namespace poseidon {
 class Once
   {
   private:
-    struct alignas(4) Bits
+    struct Bits
       {
-        uint8_t done;
-        uint8_t locked;
-        uint8_t contended;
-        uint8_t reserved;
+        uint32_t done : 1;
+        uint32_t locked : 1;
+        uint32_t contended : 1;
+        uint32_t reserved : 29;
       };
 
     ::asteria::atomic_acq_rel<Bits> m_bits = { };
