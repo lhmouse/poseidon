@@ -100,7 +100,7 @@ local_address() const noexcept
 
     // Save the result.
     this->m_sockname.set_addr(sa.sin6_addr);
-    this->m_sockname.set_port(::ntohs(sa.sin6_port));
+    this->m_sockname.set_port(::asteria::load_be<uint16_t>(&(sa.sin6_port)));
     sentry.complete();
     return this->m_sockname;
   }
@@ -130,7 +130,7 @@ remote_address() const noexcept
 
     // Save the result.
     this->m_peername.set_addr(sa.sin6_addr);
-    this->m_peername.set_port(::ntohs(sa.sin6_port));
+    this->m_peername.set_port(::asteria::load_be<uint16_t>(&(sa.sin6_port)));
     sentry.complete();
     return this->m_peername;
   }

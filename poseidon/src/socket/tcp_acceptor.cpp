@@ -19,8 +19,8 @@ TCP_Acceptor(const IPv6_Address& addr)
 
     ::sockaddr_in6 sa = { };
     sa.sin6_family = AF_INET6;
-    sa.sin6_port = ::htons(addr.port());
     sa.sin6_addr = addr.addr();
+    ::asteria::store_be<uint16_t>(&(sa.sin6_port), addr.port());
     if(::bind(this->do_socket_fd(), reinterpret_cast<::sockaddr*>(&sa), sizeof(sa)) != 0)
       POSEIDON_THROW((
           "Could not bind TCP socket to address `$1`",
@@ -81,7 +81,7 @@ do_abstract_socket_on_readable()
       }
 
       from_addr.set_addr(sa.sin6_addr);
-      from_addr.set_port(::ntohs(sa.sin6_port));
+      from_addr.set_port(::asteria::load_be<uint16_t>(&(sa.sin6_port)));
 
       // Use `TCP_NODELAY`. Errors are ignored.
       static constexpr int one = 1;
