@@ -55,7 +55,7 @@ struct PerMessage_Deflate
     uint8_t client_max_window_bits = 0;
 
     bool
-    use_hparser(HTTP_Header_Parser& hparser, uint8_t req_compression_level, bool is_from_client)
+    use_hparser(HTTP_Header_Parser& hparser, uint8_t req_compression_level, bool is_offer)
       {
         if(this->compression_level != 0)
           return false;
@@ -103,7 +103,7 @@ struct PerMessage_Deflate
             // whole. If a server announces a window of 8 bits, however, the
             // client may decompress with 9 bits, which is always sufficient.
             int64_t value = hparser.current_value().as_integer();
-            if((value == 8) && !is_from_client)
+            if((value == 8) && !is_offer)
               value = 9;
             else if((value < 9) || (value > 15))
               return false;
@@ -115,7 +115,7 @@ struct PerMessage_Deflate
             // window that the client will use, in number of bits. A client
             // offer may leave the value out to inform the server that it
             // supports this parameter.
-            if(is_from_client && hparser.current_value().is_null())
+            if(is_offer && hparser.current_value().is_null())
               continue;
             else if(!hparser.current_value().is_integer())
               return false;
@@ -125,7 +125,7 @@ struct PerMessage_Deflate
             // announces a window of 8 bits, however, the server may respond
             // with 9 bits, which the client may then use to compress.
             int64_t value = hparser.current_value().as_integer();
-            if((value == 8) && is_from_client)
+            if((value == 8) && is_offer)
               value = 9;
             else if((value < 9) || (value > 15))
               return false;
