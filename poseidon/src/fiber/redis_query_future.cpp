@@ -11,17 +11,16 @@ namespace poseidon {
 Redis_Query_Future::
 Redis_Query_Future(Redis_Connector& connector,
       uniptr<Redis_Connection>&& conn_opt, const cow_vector<cow_string>& cmd)
+  :
+    m_ctr(&connector), m_conn(move(conn_opt)), m_cmd(cmd)
   {
-    this->m_ctr = &connector;
-    this->m_conn = move(conn_opt);
-    this->m_cmd = cmd;
   }
 
 Redis_Query_Future::
 Redis_Query_Future(Redis_Connector& connector, const cow_vector<cow_string>& cmd)
+  :
+    m_ctr(&connector), m_cmd(cmd)
   {
-    this->m_ctr = &connector;
-    this->m_cmd = cmd;
   }
 
 Redis_Query_Future::
