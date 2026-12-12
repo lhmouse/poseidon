@@ -15,7 +15,7 @@ alignas(64) ::asteria::atomic_relaxed<uint8_t> s_spin_field[2048];
 
 inline
 atomic_relaxed<uint8_t>&
-do_get_spin_byte(const void* mtx, uint32_t sp_mask) noexcept
+do_get_spin_byte(const void* mtx, uint32_t spm) noexcept
   {
     // Each spinning thread is assigned a byte in the field. If the thread sees
     // this byte hold a value of zero, it continues spinning; otherwise, it
@@ -30,19 +30,19 @@ do_get_spin_byte(const void* mtx, uint32_t sp_mask) noexcept
     uint32_t seed = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(mtx) / sizeof(void*));
     uint32_t base = (seed * 0x9E3779B9) / table_size_reciprocal;
     ASTERIA_ASSERT(base < table_size);
-    uint32_t index = static_cast<uint32_t>(__builtin_ctz(sp_mask));
+    uint32_t index = static_cast<uint32_t>(__builtin_ctz(spm));
     ASTERIA_ASSERT(index < 4);
     return s_spin_field[(base + index * (table_size / 4)) % table_size];
   }
 
 constexpr
 uint32_t
-do_adjust(uint32_t old, int add, uint32_t sp_nfail_max) noexcept
+do_adjust(uint32_t old, int add, uint32_t spnf_max) noexcept
   {
     // Adjust the value using saturation arithmetic.
     ASTERIA_ASSERT((-1 <= add) && (add <= +1));
     uint32_t temp = old + static_cast<uint32_t>(add);
-    return temp - (temp / (sp_nfail_max + 1));
+    return temp - (temp / (spnf_max + 1));
   }
 
 }  // namespace
@@ -51,7 +51,7 @@ void
 Mutex::
 do_lock() noexcept
   {
-    uint32_t sp_budget = 0, sp_mask = 0;
+    uint32_t sp_budget = 0, spm = 0;
     uint32_t waited = 0;
     for(;;) {
       Bits old = this->m_bits.load();
@@ -64,16 +64,16 @@ do_lock() noexcept
           // ever be decremented after heavy contention.
           bits.locked = 1;
           bits.contended |= waited & 1;
-          bits.sp_nfail = do_adjust(old.sp_nfail, -1, sp_nfail_max) & sp_nfail_max;
+          bits.spnf = do_adjust(old.spnf, -1, spnf_max) & spnf_max;
           if(this->m_bits.cmpxchg_weak(old, bits))
             return;
         }
-        else if((old.sp_mask != sp_mask_max) && (old.sp_nfail < sp_nfail_threshold)) {
+        else if((old.spm != spmsk_max) && (old.spnf < spnf_threshold)) {
           // The mutex is locked, but a spare spinning slot is available, so
           // allocate a slot and try spinning.
-          sp_budget = (sp_nfail_threshold - old.sp_nfail) * 12;
-          sp_mask = (UINT_MAX ^ old.sp_mask) & (old.sp_mask + 1U);
-          bits.sp_mask = (bits.sp_mask | sp_mask) & sp_mask_max;
+          sp_budget = (spnf_threshold - old.spnf) * 12;
+          spm = (UINT_MAX ^ old.spm) & (old.spm + 1U);
+          bits.spm = (bits.spm | spm) & spmsk_max;
           if(this->m_bits.cmpxchg_weak(old, bits))
             break;
         }
@@ -81,19 +81,19 @@ do_lock() noexcept
           // The mutex is locked, and no spare spinning slot is available, so
           // mark this operation as a spinning failure.
           sp_budget = 0;
-          sp_mask = 0;
+          spm = 0;
           bits.contended = 1;
-          bits.sp_nfail = do_adjust(old.sp_nfail, +1, sp_nfail_max) & sp_nfail_max;
+          bits.spnf = do_adjust(old.spnf, +1, spnf_max) & spnf_max;
           if(this->m_bits.cmpxchg_weak(old, bits))
             break;
         }
       }
 
       // Check whether the current thread is allowed to spin. Only one bit in
-      // `bits.sp_mask` may have been set.
+      // `bits.spm` may have been set.
       if(sp_budget != 0) {
-        ASTERIA_ASSERT(sp_mask != 0);
-        while((sp_budget != 0) && (sp_mask != 0)) {
+        ASTERIA_ASSERT(spm != 0);
+        while((sp_budget != 0) && (spm != 0)) {
           sp_budget --;
 
           // Wait for my turn.
@@ -106,7 +106,7 @@ do_lock() noexcept
 
           // Check whether we have been notified. It's the simplest and fastest
           // way to perform just an atomic exchange, on both x86 and ARM.
-          if(do_get_spin_byte(this, sp_mask).xchg(0) == 0)
+          if(do_get_spin_byte(this, spm).xchg(0) == 0)
             continue;
 
           old = this->m_bits.load();
@@ -119,22 +119,22 @@ do_lock() noexcept
               // thread before we get our turn.
               bits.locked = 1;
               bits.contended |= waited & 1;
-              bits.sp_nfail = do_adjust(old.sp_nfail, -1, sp_nfail_max) & sp_nfail_max;
+              bits.spnf = do_adjust(old.spnf, -1, spnf_max) & spnf_max;
               if(this->m_bits.cmpxchg_weak(old, bits))
                 return;
             }
-            else if(old.sp_mask != sp_mask_max) {
+            else if(old.spm != spmsk_max) {
               // The mutex is stolen, but a spare spinning slot is available,
               // so relocate to the new slot.
-              sp_mask = (UINT_MAX ^ old.sp_mask) & (old.sp_mask + 1U);
-              bits.sp_mask = (bits.sp_mask | sp_mask) & sp_mask_max;
+              spm = (UINT_MAX ^ old.spm) & (old.spm + 1U);
+              bits.spm = (bits.spm | spm) & spmsk_max;
               if(this->m_bits.cmpxchg_weak(old, bits))
                 break;
             }
             else {
               // The mutex is stolen, and no spare spinning slot is available,
               // so stop spinning.
-              sp_mask = 0;
+              spm = 0;
               break;
             }
           }
@@ -144,19 +144,19 @@ do_lock() noexcept
         old = this->m_bits.load();
         for(;;) {
           bits = old;
-          bits.sp_mask = (old.sp_mask & (UINT_MAX ^ sp_mask)) & sp_mask_max;
+          bits.spm = (old.spm & (UINT_MAX ^ spm)) & spmsk_max;
           if(old.locked == 0) {
             // The mutex is not locked, so lock and decrement the spinning
             // failure counter.
             bits.locked = 1;
             bits.contended |= waited & 1;
-            bits.sp_nfail = do_adjust(old.sp_nfail, -1, sp_nfail_max) & sp_nfail_max;
+            bits.spnf = do_adjust(old.spnf, -1, spnf_max) & spnf_max;
             if(this->m_bits.cmpxchg_weak(old, bits))
               return;
           }
           else {
             // The mutex is locked, so mark this operation as a spinning failure.
-            bits.sp_nfail = do_adjust(old.sp_nfail, +1, sp_nfail_max) & sp_nfail_max;
+            bits.spnf = do_adjust(old.spnf, +1, spnf_max) & spnf_max;
             bits.contended = 1;
             if(this->m_bits.cmpxchg_weak(old, bits))
               break;
@@ -180,16 +180,16 @@ do_unlock() noexcept
       bits = old;
       bits.locked = 0;
       bits.contended = 0;
-      bits.sp_mask = (old.sp_mask & (old.sp_mask - 1U)) & sp_mask_max;
+      bits.spm = (old.spm & (old.spm - 1U)) & spmsk_max;
       if(this->m_bits.cmpxchg_weak(old, bits))
         break;
     }
 
-    // Notify a spinning thread, if any. If `sp_mask` was non-zero, only its
+    // Notify a spinning thread, if any. If `spm` was non-zero, only its
     // rightmost bit should have been cleared, so we need not calculate the
     // bit difference, unlike `do_lock()`.
-    if(old.sp_mask != 0)
-      do_get_spin_byte(this, old.sp_mask).store(1);
+    if(old.spm != 0)
+      do_get_spin_byte(this, old.spm).store(1);
 
     if(old.contended != 0)
       ::syscall(SYS_futex, &(this->m_bits), FUTEX_WAKE | FUTEX_PRIVATE_FLAG, 1);

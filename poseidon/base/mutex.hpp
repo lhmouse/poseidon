@@ -15,15 +15,15 @@ class Mutex
     struct Bits
       {
         uint32_t locked : 1;
-        uint32_t sp_mask : 4;  // mask of spinning threads; 1b/thread
-        uint32_t sp_nfail : 4;  // number of timeouts after spinning
+        uint32_t spm : 4;  // mask of spinning threads; 1b/thread
+        uint32_t spnf : 4;  // number of timeouts after spinning
         uint32_t contended : 1;
         uint32_t reserved : 22;
       };
 
-    static constexpr uint32_t sp_mask_max = 0x0F;  // 4 threads
-    static constexpr uint32_t sp_nfail_max = 0x0F;
-    static constexpr uint32_t sp_nfail_threshold = 10;  // then stop spinning
+    static constexpr uint32_t spmsk_max = 0x0F;  // 4 threads
+    static constexpr uint32_t spnf_max = 0x0F;
+    static constexpr uint32_t spnf_threshold = 10;  // then stop spinning
 
     ::asteria::atomic_acq_rel<Bits> m_bits = { };
 
@@ -45,8 +45,7 @@ class Mutex
         if(old.locked == 0) {
           Bits bits = old;
           bits.locked = 1;
-          uint32_t nz = (old.sp_nfail + sp_nfail_max) / (sp_nfail_max + 1);
-          bits.sp_nfail = (old.sp_nfail - nz) & sp_nfail_max;
+          bits.spnf = (old.spnf - (old.spnf + spnf_max) / (spnf_max + 1)) & spnf_max;
           if(this->m_bits.cmpxchg_weak(old, bits))
             return;
         }
@@ -63,7 +62,7 @@ class Mutex
 #if defined __OPTIMIZE__ && !defined __OPTIMIZE_SIZE__
         Bits old = this->m_bits.load();
         ASTERIA_ASSERT(old.locked == 1);
-        if((old.sp_mask == 0) && (old.contended == 0)) {
+        if((old.spm == 0) && (old.contended == 0)) {
           Bits bits = old;
           bits.locked = 0;
           if(this->m_bits.cmpxchg_weak(old, bits))
