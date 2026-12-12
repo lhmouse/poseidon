@@ -144,7 +144,7 @@ cxx_is_i386 = cxx.has_define('__i386__')
 cxx_is_amd64 = cxx.has_define('__amd64__')
 
 add_project_arguments(
-    '-D_FILE_OFFSET_BITS=64', '-D_POSIX_C_SOURCE=200809', '-D_XOPEN_SOURCE=700',
+    '-D_FILE_OFFSET_BITS=64', '-D_POSIX_C_SOURCE=200809', '-D_GNU_SOURCE',
     '-fstack-protector-strong', '-fvisibility-inlines-hidden',
     '-fstrict-aliasing', '-fstrict-overflow', '-fmerge-all-constants',
     '-frounding-math', '-fno-math-errno', '-fno-trapping-math',

@@ -62,8 +62,8 @@ do_on_abstract_task_execute()
           auto sa = reinterpret_cast<::sockaddr_in*>(res->ai_addr);
           ::sockaddr_in6 v6addr = { };
           v6addr.sin6_family = AF_INET6;
-          ::memcpy(v6addr.sin6_addr.s6_addr, ipv4_unspecified.data(), 12);
-          ::memcpy(v6addr.sin6_addr.s6_addr + 12, &(sa->sin_addr), 4);
+          v6addr.sin6_addr.s6_addr16[5] = 0xFFFF;  // v4-mapped `::ffff:0.0.0.0/96`
+          v6addr.sin6_addr.s6_addr32[3] = sa->sin_addr.s_addr;
           ::asteria::store_be<uint16_t>(&(v6addr.sin6_port), this->m_port);
           success = (::connect(socket->fd(),
                                reinterpret_cast<const ::sockaddr*>(&v6addr),
