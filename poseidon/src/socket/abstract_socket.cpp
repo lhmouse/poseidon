@@ -80,28 +80,27 @@ Abstract_Socket::
 local_address() const noexcept
   {
     Once::unique_sentry sentry(this->m_sockname_once);
-    if(!sentry)
-      return this->m_sockname;
+    if(sentry) {
+      int old_err = errno;
+      ::sockaddr_in6 sa;
+      ::socklen_t salen = sizeof(sa);
+      if(::getsockname(this->m_fd, reinterpret_cast<::sockaddr*>(&sa), &salen) != 0) {
+        errno = old_err;
+        return ipv6_invalid;
+      }
 
-    int old_err = errno;
-    ::sockaddr_in6 sa;
-    ::socklen_t salen = sizeof(sa);
-    if(::getsockname(this->m_fd, reinterpret_cast<::sockaddr*>(&sa), &salen) != 0) {
-      errno = old_err;
-      return ipv6_invalid;
+      if((sa.sin6_family != AF_INET6) || (salen < sizeof(sa)))
+        return ipv6_invalid;
+
+      // If this is an unspecified address, don't cache it.
+      if(sa.sin6_port == 0)
+        return ipv6_unspecified;
+
+      // Save the result.
+      this->m_sockname.set_addr(sa.sin6_addr);
+      this->m_sockname.set_port(::asteria::load_be<uint16_t>(&(sa.sin6_port)));
+      sentry.complete();
     }
-
-    if((sa.sin6_family != AF_INET6) || (salen < sizeof(sa)))
-      return ipv6_invalid;
-
-    // If this is an unspecified address, don't cache it.
-    if(sa.sin6_port == 0)
-      return ipv6_unspecified;
-
-    // Save the result.
-    this->m_sockname.set_addr(sa.sin6_addr);
-    this->m_sockname.set_port(::asteria::load_be<uint16_t>(&(sa.sin6_port)));
-    sentry.complete();
     return this->m_sockname;
   }
 
@@ -110,28 +109,27 @@ Abstract_Socket::
 remote_address() const noexcept
   {
     Once::unique_sentry sentry(this->m_peername_once);
-    if(!sentry)
-      return this->m_peername;
+    if(sentry) {
+      int old_err = errno;
+      ::sockaddr_in6 sa;
+      ::socklen_t salen = sizeof(sa);
+      if(::getpeername(this->m_fd, reinterpret_cast<::sockaddr*>(&sa), &salen) != 0) {
+        ::std::swap(errno, old_err);
+        return (old_err == ENOTCONN) ? ipv6_unspecified : ipv6_invalid;
+      }
 
-    int old_err = errno;
-    ::sockaddr_in6 sa;
-    ::socklen_t salen = sizeof(sa);
-    if(::getpeername(this->m_fd, reinterpret_cast<::sockaddr*>(&sa), &salen) != 0) {
-      ::std::swap(errno, old_err);
-      return (old_err == ENOTCONN) ? ipv6_unspecified : ipv6_invalid;
+      if((sa.sin6_family != AF_INET6) || (salen < sizeof(sa)))
+        return ipv6_invalid;
+
+      // If this is an unspecified address, don't cache it.
+      if(sa.sin6_port == 0)
+        return ipv6_unspecified;
+
+      // Save the result.
+      this->m_peername.set_addr(sa.sin6_addr);
+      this->m_peername.set_port(::asteria::load_be<uint16_t>(&(sa.sin6_port)));
+      sentry.complete();
     }
-
-    if((sa.sin6_family != AF_INET6) || (salen < sizeof(sa)))
-      return ipv6_invalid;
-
-    // If this is an unspecified address, don't cache it.
-    if(sa.sin6_port == 0)
-      return ipv6_unspecified;
-
-    // Save the result.
-    this->m_peername.set_addr(sa.sin6_addr);
-    this->m_peername.set_port(::asteria::load_be<uint16_t>(&(sa.sin6_port)));
-    sentry.complete();
     return this->m_peername;
   }
 
