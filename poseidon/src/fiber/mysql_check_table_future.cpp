@@ -149,17 +149,16 @@ struct exIndex
 MySQL_Check_Table_Future::
 MySQL_Check_Table_Future(MySQL_Connector& connector,
       uniptr<MySQL_Connection>&& conn_opt, const MySQL_Table_Structure& table)
+  :
+    m_ctr(&connector), m_conn(move(conn_opt)), m_table(table)
   {
-    this->m_ctr = &connector;
-    this->m_conn = move(conn_opt);
-    this->m_table = table;
   }
 
 MySQL_Check_Table_Future::
 MySQL_Check_Table_Future(MySQL_Connector& connector, const MySQL_Table_Structure& table)
+  :
+    m_ctr(&connector), m_table(table)
   {
-    this->m_ctr = &connector;
-    this->m_table = table;
   }
 
 MySQL_Check_Table_Future::
