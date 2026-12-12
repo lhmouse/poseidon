@@ -9,11 +9,9 @@ namespace poseidon {
 
 MySQL_Connection::
 MySQL_Connection(const cow_string& service_uri, const cow_string& password)
+  :
+    m_service_uri(service_uri), m_password(password)
   {
-    this->m_service_uri = service_uri;
-    this->m_password = password;
-    this->m_connected = false;
-    this->m_reset_clear = true;
   }
 
 MySQL_Connection::
@@ -25,14 +23,16 @@ bool
 MySQL_Connection::
 reset() noexcept
   {
+    if(!this->m_mysql)
+      return true;
+
     // Discard the current result set.
     this->m_meta.reset();
     this->m_stmt.reset();
 
     // Reset the connection on the server. This is a blocking function.
-    bool error = this->m_connected && (::mysql_reset_connection(this->m_mysql) != 0);
-    this->m_reset_clear = !error;
-    return !error;
+    this->m_reset_clear = ::mysql_reset_connection(this->m_mysql) == 0;
+    return this->m_reset_clear;
   }
 
 void
@@ -42,7 +42,7 @@ execute(const cow_string& stmt, const cow_vector<MySQL_Value>& args)
     if(stmt.empty())
       POSEIDON_THROW(("Empty SQL statement"));
 
-    if(!this->m_connected) {
+    if(!this->m_mysql) {
       // Parse the service URI in a hacky way.
       cow_string user = &"root";
       cow_string host = &"localhost";
@@ -72,17 +72,26 @@ execute(const cow_string& stmt, const cow_vector<MySQL_Value>& args)
       if(ref.path.n != 0)
         database.assign(ref.path.p + 1, ref.path.n - 1);
 
-      if(!::mysql_real_connect(this->m_mysql, host.c_str(), user.c_str(),
+      details_mysql::uniptr_MYSQL mysql;
+      if(!mysql.reset(::mysql_init(nullptr)))
+        POSEIDON_THROW((
+            "Could not allocate MySQL client for `$1`: ${errno:full}",
+            "[`mysql_init()` failed]"),
+            this->m_service_uri);
+
+      ::mysql_options(mysql, MYSQL_OPT_COMPRESS, "1");
+      ::mysql_options(mysql, MYSQL_SET_CHARSET_NAME , "utf8mb4");
+
+      if(!::mysql_real_connect(mysql, host.c_str(), user.c_str(),
                                this->m_password.c_str(), database.c_str(), port,
-                               nullptr, CLIENT_COMPRESS | CLIENT_FOUND_ROWS))
+                               nullptr, CLIENT_FOUND_ROWS))
         POSEIDON_THROW((
             "Could not connect to MySQL server `$1`: ERROR $2: $3",
             "[`mysql_real_connect()` failed]"),
-            this->m_service_uri, ::mysql_errno(this->m_mysql),
-            ::mysql_error(this->m_mysql));
+            this->m_service_uri, ::mysql_errno(mysql), ::mysql_error(mysql));
 
-      cow_string().swap(this->m_password);
-      this->m_connected = true;
+      ::asteria::exchange(this->m_password);
+      this->m_mysql.swap(mysql);
       POSEIDON_LOG_INFO(("Connected to MySQL server `$1`"), this->m_service_uri);
     }
 
@@ -185,6 +194,9 @@ uint32_t
 MySQL_Connection::
 warning_count() const noexcept
   {
+    if(!this->m_mysql)
+      return 0;
+
     return ::mysql_warning_count(this->m_mysql);
   }
 

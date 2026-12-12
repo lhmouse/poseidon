@@ -16,10 +16,9 @@ class MySQL_Connection
 
     cow_string m_service_uri;
     cow_string m_password;
-    bool m_connected;
-    bool m_reset_clear;
 
-    details_mysql::scoped_MYSQL m_mysql;
+    details_mysql::uniptr_MYSQL m_mysql;
+    bool m_reset_clear = true;
     details_mysql::uniptr_STMT m_stmt;
     details_mysql::uniptr_RES m_meta;
 

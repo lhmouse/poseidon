@@ -9,34 +9,12 @@
 #include <mysql/mysql.h>
 namespace poseidon::details_mysql {
 
-class scoped_MYSQL
+struct MYSQL_deleter
   {
-  private:
-    mutable ::MYSQL m_mysql[1];
-
-  public:
-    scoped_MYSQL()
+    void
+    operator()(::MYSQL* p) const noexcept
       {
-        if(::mysql_init(this->m_mysql) == nullptr)
-          ::asteria::sprintf_and_throw<::std::runtime_error>(
-                "scoped_MYSQL: insufficient memory");
-
-        ::mysql_options(this->m_mysql, MYSQL_OPT_COMPRESS, "1");
-        ::mysql_options(this->m_mysql, MYSQL_SET_CHARSET_NAME , "utf8mb4");
-      }
-
-    ~scoped_MYSQL()
-      {
-        ::mysql_close(this->m_mysql);
-      }
-
-    scoped_MYSQL(const scoped_MYSQL&) = delete;
-    scoped_MYSQL& operator=(const scoped_MYSQL&) & = delete;
-
-    operator
-    ::MYSQL*() const noexcept
-      {
-        return this->m_mysql;
+        ::mysql_close(p);
       }
   };
 
@@ -58,6 +36,7 @@ struct RES_deleter
       }
   };
 
+using uniptr_MYSQL = ::asteria::unique_ptr<::MYSQL, MYSQL_deleter>;
 using uniptr_STMT = ::asteria::unique_ptr<::MYSQL_STMT, STMT_deleter>;
 using uniptr_RES = ::asteria::unique_ptr<::MYSQL_RES, RES_deleter>;
 
