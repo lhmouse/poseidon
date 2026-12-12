@@ -10,9 +10,9 @@ namespace poseidon {
 
 DNS_Query_Future::
 DNS_Query_Future(const cow_string& host, uint16_t port)
+  :
+    m_host(host), m_port(port)
   {
-    this->m_host = host;
-    this->m_port = port;
   }
 
 DNS_Query_Future::
