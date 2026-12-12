@@ -152,8 +152,7 @@ print_to(tinyfmt& fmt) const
         char temp[80];
         ::memcpy(temp, "{$date:{$numberLong:\"__", 24);
         ::asteria::ascii_numput nump;
-        auto nano_tp = time_point_cast<duration<double, ::std::nano>>(pval->as_system_time());
-        nump.put_DI(static_cast<int64_t>(nano_tp.time_since_epoch().count() * 0.000001));
+        nump.put_DI(duration_cast<milliseconds>(pval->as_time_since_epoch()).count());
         char* eptr = xmempcpy(temp + 21, nump.data(), nump.size());
         eptr = xmempcpy(eptr, "\"}}", 4) - 1;
         fmt.putn(temp, static_cast<size_t>(eptr - temp));

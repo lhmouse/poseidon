@@ -461,6 +461,13 @@ class Mongo_Value
         return this->m_stor.as<DateTime>().as_system_time();
       }
 
+    // Returns the date/time contained in this value as a duration.
+    system_time::duration
+    as_time_since_epoch() const
+      {
+        return this->m_stor.as<DateTime>().as_system_time().time_since_epoch();
+      }
+
     // Returns a mutable reference to the date/time contained in this value,
     // converting this value to a date/time if it is not one.
     DateTime&

@@ -214,7 +214,7 @@ execute(const Mongo_Document& cmd)
 
         case mongo_value_datetime:
           success = ::bson_append_date_time(pbson, key, key_len,
-                        duration_cast<milliseconds>(pval->as_system_time().time_since_epoch()).count());
+                        duration_cast<milliseconds>(pval->as_time_since_epoch()).count());
           break;
 
         default:

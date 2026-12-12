@@ -49,6 +49,15 @@ class DateTime
         return this->m_tp;
       }
 
+    // Returns the duration since Unix epoch.
+    constexpr
+    system_time::duration
+    as_time_since_epoch() const noexcept
+      {
+        return this->m_tp.time_since_epoch();
+      }
+
+    // Sets a date/time value from `system_clock::now()`.
     void
     set_system_time(system_time tp) noexcept
       {

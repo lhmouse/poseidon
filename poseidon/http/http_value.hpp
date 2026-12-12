@@ -287,6 +287,13 @@ class HTTP_Value
         return this->m_dt.as_system_time();
       }
 
+    // Returns the date/time contained in this value as a duration.
+    system_time::duration
+    as_time_since_epoch() const
+      {
+        return this->m_dt.as_system_time().time_since_epoch();
+      }
+
     // Sets raw data.
     void
     set(const char* str, size_t len)
