@@ -127,11 +127,11 @@ HTTP_Request_Parser::s_llhttp_settings =
           // When using CONNECT, the request URI must be a host with an explicit
           // port, and nothing else.
           if(parse_network_reference(ref, this->m_stash) != this->m_stash.size())
-            return -1;  // fail
+            return -1;
 
           if((ref.host.n == 0) || (ref.port.n == 0)
               || (ref.path.n != 0) || (ref.query.n != 0) || (ref.fragment.n != 0))
-            return -1;  // fail
+            return -1;
 
           this->m_headers.raw_host.assign(ref.host.p, ref.host.n);
           this->m_headers.port = ref.port_num;
@@ -149,19 +149,18 @@ HTTP_Request_Parser::s_llhttp_settings =
           size_t pos = this->m_stash.find_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+.-");
           if((pos != this->m_stash.npos) && this->m_stash.substr_equals(pos, 3, "://")) {
             // An explicit scheme indicates a proxy request.
-            if(::asteria::ascii_ci_equal(this->m_stash.data(), pos, "http", 4)) {
+            if(::asteria::ascii_ci_equal(this->m_stash.data(), pos, "http", 4))
               this->m_headers.is_ssl = false;
-              this->m_stash.erase(0, pos + 3);
-            }
-            else if(::asteria::ascii_ci_equal(this->m_stash.data(), pos, "https", 5)) {
+            else if(::asteria::ascii_ci_equal(this->m_stash.data(), pos, "https", 5))
               this->m_headers.is_ssl = true;
-              this->m_stash.erase(0, pos + 3);
-            }
             else
-              return -1;  // fail
+              return -1;
+
+            // Drop scheme with `://`.
+            this->m_stash.erase(0, pos + 3);
 
             if(parse_network_reference(ref, this->m_stash) != this->m_stash.size())
-              return -1;  // fail
+              return -1;
 
             this->m_headers.raw_host.assign(ref.host.p, ref.host.n);
             this->m_headers.is_absolute = true;
@@ -180,12 +179,13 @@ HTTP_Request_Parser::s_llhttp_settings =
           else {
             // This is a request for the origin server. The path must be absolute.
             if(this->m_stash[0] != '/')
-              return -1;  // fail
+              return -1;
 
-            this->m_stash.insert(0, "a");  // placeholder
+            // Add a dummy host so this can be parsed.
+            this->m_stash.insert(0, "a");
 
             if(parse_network_reference(ref, this->m_stash) != this->m_stash.size())
-              return -1;  // fail
+              return -1;
 
             this->m_headers.raw_path.assign(ref.path.p, ref.path.n);
           }
