@@ -16,11 +16,12 @@ class Mongo_Connection
     friend class Mongo_Connector;
 
     cow_string m_service_uri;
-    cow_string m_db;
-    bool m_reply_available;
-    bool m_reset_clear;
+    cow_string m_password;
 
     details_mongo::uniptr_client m_mongo;
+    cow_string m_db;
+    bool m_reset_clear = true;
+    bool m_reply_available = false;
     details_mongo::scoped_bson m_reply;
     details_mongo::uniptr_cursor m_cursor;
 

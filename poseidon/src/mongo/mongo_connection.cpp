@@ -9,39 +9,9 @@ namespace poseidon {
 
 Mongo_Connection::
 Mongo_Connection(const cow_string& service_uri, const cow_string& password)
+  :
+    m_service_uri(service_uri), m_password(password)
   {
-    this->m_service_uri = service_uri;
-    this->m_reply_available = false;
-    this->m_reset_clear = true;
-
-    // Parse the service URI.
-    cow_string full_uri = "mongodb://" + service_uri;
-    ::bson_error_t error;
-    details_mongo::uniptr_uri uri;
-    if(!uri.reset(::mongoc_uri_new_with_error(full_uri.c_str(), &error)))
-      POSEIDON_THROW((
-          "Invalid Mongo service URI: ERROR $1.$2: $3",
-          "[`mongoc_uri_new_with_error()` failed]"),
-          error.domain, error.code, error.message);
-
-    ::mongoc_uri_set_option_as_utf8(uri, MONGOC_URI_COMPRESSORS, "zlib");
-
-    if(const char* db = ::mongoc_uri_get_database(uri))
-      this->m_db.assign(db);
-
-    if(!::mongoc_uri_set_password(uri, password.c_str()))
-      POSEIDON_THROW((
-          "Invalid Mongo password (maybe it's not valid UTF-8?)",
-          "[`mongoc_uri_set_password()` failed]"));
-
-    // Create the client object. This does not initiate the connection.
-    if(!this->m_mongo.reset(::mongoc_client_new_from_uri_with_error(uri, &error)))
-      POSEIDON_THROW((
-          "Could not create Mongo client object: ERROR $1.$2: $3",
-          "[`mongoc_client_new_from_uri_with_error()` failed]"),
-          error.domain, error.code, error.message);
-
-    ::mongoc_client_set_error_api(this->m_mongo, MONGOC_ERROR_API_VERSION_2);
   }
 
 Mongo_Connection::
@@ -53,6 +23,9 @@ bool
 Mongo_Connection::
 reset() noexcept
   {
+    if(!this->m_mongo)
+      return true;
+
     // Discard the current reply and cursor.
     this->m_cursor.reset();
     this->m_reply_available = false;
@@ -68,6 +41,52 @@ execute_bson(const ::bson_t* bson_cmd)
   {
     if(!bson_cmd || (bson_cmd->len == 0))
       POSEIDON_THROW(("Null or empty BSON query"));
+
+    if(!this->m_mongo) {
+      // Parse the service URI.
+      ::bson_error_t err;
+      cow_string full_uri = "mongodb://" + this->m_service_uri;
+      details_mongo::uniptr_uri uri;
+      if(!uri.reset(::mongoc_uri_new_with_error(full_uri.c_str(), &err)))
+        POSEIDON_THROW((
+            "Invalid MongoDB service URI: ERROR $1.$2: $3",
+            "[`mongoc_uri_new_with_error()` failed]"),
+            err.domain, err.code, err.message);
+
+      if(!::mongoc_uri_set_password(uri, this->m_password.c_str()))
+        POSEIDON_THROW((
+            "Invalid MongoDB password (maybe it's not valid UTF-8?)",
+            "[`mongoc_uri_set_password()` failed]"));
+
+      if(const char* db = ::mongoc_uri_get_database(uri))
+        this->m_db.assign(db);
+
+      ::mongoc_uri_set_option_as_utf8(uri, MONGOC_URI_COMPRESSORS, "zlib");
+
+      details_mongo::uniptr_client mongo;
+      if(!mongo.reset(::mongoc_client_new_from_uri_with_error(uri, &err)))
+        POSEIDON_THROW((
+            "Could not create MongoDB client object: ERROR $1.$2: $3",
+            "[`mongoc_client_new_from_uri_with_error()` failed]"),
+            err.domain, err.code, err.message);
+
+      ::mongoc_client_set_error_api(mongo, MONGOC_ERROR_API_VERSION_2);
+
+      ::bson_t ping;
+      static constexpr uint8_t s_ping_data[] = "\x0F\0\0\0\x10ping\0\1\0\0\0";
+      POSEIDON_CHECK(::bson_init_static(&ping, s_ping_data, sizeof(s_ping_data)));
+
+      ::bson_destroy(this->m_reply);
+      if(!::mongoc_client_command_simple(mongo, "admin", &ping, nullptr, this->m_reply, &err))
+        POSEIDON_THROW((
+            "Could not connect to MongoDB server `$1`: ERROR $2.$3: $4",
+            "[`mongoc_client_command_simple()` failed]"),
+            this->m_service_uri, err.domain, err.code, err.message);
+
+      ::asteria::exchange(this->m_password);
+      this->m_mongo.swap(mongo);
+      POSEIDON_LOG_INFO(("Connected to MongoDB server `$1`"), this->m_service_uri);
+    }
 
     // Discard the current reply and cursor.
     this->m_cursor.reset();
