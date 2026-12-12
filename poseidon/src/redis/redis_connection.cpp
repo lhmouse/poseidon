@@ -9,11 +9,9 @@ namespace poseidon {
 
 Redis_Connection::
 Redis_Connection(const cow_string& service_uri, const cow_string& password)
+  :
+    m_service_uri(service_uri), m_password(password)
   {
-    this->m_service_uri = service_uri;
-    this->m_password = password;
-    this->m_connected = false;
-    this->m_reset_clear = true;
   }
 
 Redis_Connection::
@@ -25,14 +23,16 @@ bool
 Redis_Connection::
 reset() noexcept
   {
+    if(!this->m_redis)
+      return true;
+
     // Discard all pending commands. The reply is discarded.
     this->m_reply.reset(static_cast<::redisReply*>(::redisCommand(this->m_redis, "DISCARD")));
     this->m_reply.reset();
 
     // Check whether an error has occurred.
-    bool error = this->m_connected && (this->m_redis->err != 0);
-    this->m_reset_clear = !error;
-    return !error;
+    this->m_reset_clear = this->m_redis->err == 0;
+    return this->m_reset_clear;
   }
 
 void
@@ -42,7 +42,7 @@ execute(const cow_vector<cow_string>& cmd)
     if(cmd.empty())
       POSEIDON_THROW(("Empty Redis command"));
 
-    if(!this->m_connected) {
+    if(!this->m_redis) {
       // Parse the service URI in a hacky way.
       cow_string user = &"default";
       cow_string host = &"localhost";
@@ -73,27 +73,28 @@ execute(const cow_vector<cow_string>& cmd)
         database.assign(ref.path.p + 1, ref.path.n - 1);
 
       // Try connecting to the server.
-      if(!this->m_redis.reset(::redisConnect(host.c_str(), port)))
+      details_redis::uniptr_context redis;
+      if(!redis.reset(::redisConnect(host.c_str(), port)))
         POSEIDON_THROW((
             "Could not connect to Redis server `$1`: ${errno:full}",
             "[`redisConnect()` failed]"),
             this->m_service_uri);
 
-      if(this->m_redis->err != 0)
+      if(redis->err != 0)
         POSEIDON_THROW((
             "Could not connect to Redis server `$1`: ERROR $2: $3",
             "[`redisConnect()` failed]"),
-            this->m_service_uri, this->m_redis->err, this->m_redis->errstr);
+            this->m_service_uri, redis->err, redis->errstr);
 
       if(this->m_password.size() != 0) {
         // `AUTH user password`
         if(!this->m_reply.reset(static_cast<::redisReply*>(::redisCommand(
-                                    this->m_redis, "AUTH %s %s", user.c_str(),
+                                    redis, "AUTH %s %s", user.c_str(),
                                     this->m_password.c_str()))))
           POSEIDON_THROW((
               "Could not execute Redis command: ERROR $1: $2",
               "[`redisCommand()` failed]"),
-              this->m_redis->err, this->m_redis->errstr);
+              redis->err, redis->errstr);
 
         if(this->m_reply->type == REDIS_REPLY_ERROR)
           POSEIDON_THROW((
@@ -104,11 +105,11 @@ execute(const cow_vector<cow_string>& cmd)
       if(database.size() != 0) {
         // `SELECT index`
         if(!this->m_reply.reset(static_cast<::redisReply*>(::redisCommand(
-                                    this->m_redis, "SELECT %s", database.c_str()))))
+                                    redis, "SELECT %s", database.c_str()))))
           POSEIDON_THROW((
               "Could not execute Redis command: ERROR $1: $2",
               "[`redisCommand()` failed]"),
-              this->m_redis->err, this->m_redis->errstr);
+              redis->err, redis->errstr);
 
         if(this->m_reply->type == REDIS_REPLY_ERROR)
           POSEIDON_THROW((
@@ -116,8 +117,8 @@ execute(const cow_vector<cow_string>& cmd)
               this->m_reply->str);
       }
 
-      cow_string().swap(this->m_password);
-      this->m_connected = true;
+      ::asteria::exchange(this->m_password);
+      this->m_redis.swap(redis);
       POSEIDON_LOG_INFO(("Connected to Redis server `$1`"), this->m_service_uri);
     }
 

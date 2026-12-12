@@ -16,10 +16,9 @@ class Redis_Connection
 
     cow_string m_service_uri;
     cow_string m_password;
-    bool m_connected;
-    bool m_reset_clear;
 
     details_redis::uniptr_context m_redis;
+    bool m_reset_clear = true;
     details_redis::uniptr_reply m_reply;
 
   public:
