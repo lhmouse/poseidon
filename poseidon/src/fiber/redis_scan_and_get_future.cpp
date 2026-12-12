@@ -11,17 +11,16 @@ namespace poseidon {
 Redis_Scan_and_Get_Future::
 Redis_Scan_and_Get_Future(Redis_Connector& connector,
       uniptr<Redis_Connection>&& conn_opt, const cow_string& pattern)
+  :
+    m_ctr(&connector), m_conn(move(conn_opt)), m_pattern(pattern)
   {
-    this->m_ctr = &connector;
-    this->m_conn = move(conn_opt);
-    this->m_pattern = pattern;
   }
 
 Redis_Scan_and_Get_Future::
 Redis_Scan_and_Get_Future(Redis_Connector& connector, const cow_string& pattern)
+  :
+    m_ctr(&connector), m_pattern(pattern)
   {
-    this->m_ctr = &connector;
-    this->m_pattern = pattern;
   }
 
 Redis_Scan_and_Get_Future::
