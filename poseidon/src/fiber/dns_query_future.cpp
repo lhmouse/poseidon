@@ -51,7 +51,7 @@ do_on_abstract_future_initialize()
       if(res->ai_family == AF_INET) {
         // IPv4
         auto sa = reinterpret_cast<::sockaddr_in*>(res->ai_addr);
-        ::memcpy(addr.mut_data(), ipv4_unspecified.data(), 12);
+        ::memcpy(addr.mut_data(), ipv4_unspecified.data(), 16);
         ::memcpy(addr.mut_data() + 12, &(sa->sin_addr), 4);
         addr.set_port(this->m_port);
       }
