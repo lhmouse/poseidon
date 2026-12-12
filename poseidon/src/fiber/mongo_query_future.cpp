@@ -11,17 +11,16 @@ namespace poseidon {
 Mongo_Query_Future::
 Mongo_Query_Future(Mongo_Connector& connector,
       uniptr<Mongo_Connection>&& conn_opt, const Mongo_Document& cmd)
+  :
+    m_ctr(&connector), m_conn(move(conn_opt)), m_cmd(cmd)
   {
-    this->m_ctr = &connector;
-    this->m_conn = move(conn_opt);
-    this->m_cmd = cmd;
   }
 
 Mongo_Query_Future::
 Mongo_Query_Future(Mongo_Connector& connector, const Mongo_Document& cmd)
+  :
+    m_ctr(&connector), m_cmd(cmd)
   {
-    this->m_ctr = &connector;
-    this->m_cmd = cmd;
   }
 
 Mongo_Query_Future::
