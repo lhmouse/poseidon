@@ -100,7 +100,13 @@ do_lock() noexcept
           auto t0 = ::std::chrono::steady_clock::now();
           auto t1 = t0 + 4us;
           while(t0 < t1) {
-            _mm_pause();
+#if defined __x86_64__
+            __asm__ volatile ("pause" : : : "memory");
+#elif defined __aarch64__
+            __asm__ volatile ("yield" : : : "memory");
+#else
+#  error Unsupported platform
+#endif
             t0 = ::std::chrono::steady_clock::now();
           }
 
