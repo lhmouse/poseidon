@@ -15,7 +15,7 @@ class Mutex
     struct Bits
       {
         uint32_t locked : 1;
-        uint32_t spm : 4;  // mask of spinning threads; 1b/thread
+        uint32_t spmsk : 4;  // mask of spinning threads; 1b/thread
         uint32_t spnf : 4;  // number of timeouts after spinning
         uint32_t contended : 1;
         uint32_t reserved : 22;
@@ -62,7 +62,7 @@ class Mutex
 #if defined __OPTIMIZE__ && !defined __OPTIMIZE_SIZE__
         Bits old = this->m_bits.load();
         ASTERIA_ASSERT(old.locked == 1);
-        if((old.spm == 0) && (old.contended == 0)) {
+        if((old.spmsk == 0) && (old.contended == 0)) {
           Bits bits = old;
           bits.locked = 0;
           if(this->m_bits.cmpxchg_weak(old, bits))
