@@ -27,8 +27,7 @@ enroll(const cow_string& lock_path)
 
     // Create the lock file.
     ::asteria::unique_posix_fd fd;
-    fd.reset(::open(lock_path.safe_c_str(), O_RDWR | O_CREAT | O_CLOEXEC, 0600));
-    if(!fd)
+    if(!fd.reset(::open(lock_path.safe_c_str(), O_RDWR | O_CREAT, 0600)))
       POSEIDON_THROW((
           "Could not create or open file '$1'",
           "[`open()` failed: ${errno:full}]"),
@@ -39,15 +38,12 @@ enroll(const cow_string& lock_path)
     lck.l_type = F_WRLCK;
     lck.l_len = 1;
     while(::fcntl(fd, F_OFD_SETLK, &lck) != 0)
-      if(errno == EINTR)
-        continue;
-      else if(errno == EAGAIN)
+      if(errno == EAGAIN)
         lck.l_start ++;
-      else
+      else if(errno != EINTR)
         POSEIDON_THROW((
             "Could not lock file '$1'",
-            "[`fcntl()` failed: ${errno:full}]"),
-            lock_path);
+            "[`fcntl()` failed: ${errno:full}]"), lock_path);
 
     // Adopt the lock.
     this->m_fd = move(fd);
