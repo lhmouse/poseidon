@@ -30,7 +30,7 @@ reset() noexcept
     this->m_cursor.reset();
     this->m_reply_available = false;
 
-    // MongoDB is stateless.
+    // MongoDB client objects are stateless.
     this->m_reset_clear = true;
     return true;
   }
