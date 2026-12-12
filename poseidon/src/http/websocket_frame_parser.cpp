@@ -511,6 +511,10 @@ parse_frame_header_from_stream(linear_buffer& data)
           "WebSocket connection not established (state `$1` not valid)"), this->m_wshs);
 
     switch(this->m_wsf) {
+      case wsf_payload_done:
+      case wsf_error:
+        return;
+
       case wsf_p_opcode: {
         char bytes[2];
         if(data.peekn(bytes, 2) != 2)
@@ -630,10 +634,10 @@ parse_frame_header_from_stream(linear_buffer& data)
 
       this->m_wsf = wsf_header_done;  // fallthrough
       case wsf_header_done:
-      case wsf_payload_done:
-      case wsf_error:
         break;
     }
+
+    ASTERIA_ASSERT(this->m_wsf >= wsf_header_done);
   }
 
 void
