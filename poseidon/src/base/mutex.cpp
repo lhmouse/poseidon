@@ -97,8 +97,8 @@ do_lock() noexcept
           sp_budget --;
 
           // Wait for my turn.
-          auto t0 = ::std::chrono::steady_clock::now();
-          auto t1 = t0 + 4us;
+          steady_clock::time_point t0 = steady_clock::now();
+          steady_clock::time_point t1 = t0 + 4us;
           while(t0 < t1) {
 #if defined __x86_64__
             __asm__ volatile ("pause" : : : "memory");
@@ -107,7 +107,7 @@ do_lock() noexcept
 #else
 #  error Unsupported platform
 #endif
-            t0 = ::std::chrono::steady_clock::now();
+            t0 = steady_clock::now();
           }
 
           // Check whether we have been notified. It's the simplest and fastest
