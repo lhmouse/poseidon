@@ -12,12 +12,13 @@ class Mutex
   private:
     friend class Recursive_Mutex;
 
-    struct alignas(4) Bits
+    struct Bits
       {
-        uint8_t locked;
-        uint8_t contended;
-        uint8_t sp_mask;  // mask of spinning threads; 1b/thread
-        uint8_t sp_nfail;  // number of timeouts after spinning
+        uint32_t locked : 1;
+        uint32_t sp_mask : 4;  // mask of spinning threads; 1b/thread
+        uint32_t sp_nfail : 4;  // number of timeouts after spinning
+        uint32_t contended : 1;
+        uint32_t reserved : 22;
       };
 
     static constexpr uint32_t sp_mask_max = 0x0F;  // 4 threads
@@ -44,7 +45,8 @@ class Mutex
         if(old.locked == 0) {
           Bits bits = old;
           bits.locked = 1;
-          bits.sp_nfail = (old.sp_nfail - (old.sp_nfail + sp_nfail_max) / (sp_nfail_max + 1)) & 0xFF;
+          uint32_t nz = (old.sp_nfail + sp_nfail_max) / (sp_nfail_max + 1);
+          bits.sp_nfail = (old.sp_nfail - nz) & sp_nfail_max;
           if(this->m_bits.cmpxchg_weak(old, bits))
             return;
         }
