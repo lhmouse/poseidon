@@ -293,7 +293,7 @@ HTTP_Request_Parser()
         &"network.http.default_compression_level", 0, 9).value_or(6));
     this->m_max_header_length = static_cast<uint32_t>(conf_file.get_integer_opt(
         &"network.http.max_header_length", 256, 16777216).value_or(262144));
-    this->m_max_content_length = static_cast<uint32_t>(conf_file.get_integer_opt(
+    this->m_max_content_length = static_cast<uint64_t>(conf_file.get_integer_opt(
         &"network.http.max_request_content_length", 256, 16777216).value_or(1048576));
   }
 
@@ -330,8 +330,8 @@ next_message() noexcept
     this->m_headers.clear();
     this->m_content.clear();
     this->m_stash.clear();
-    this->m_header_length = 0;
     this->m_hreq = hreq_new;
+    this->m_header_length = 0;
   }
 
 void

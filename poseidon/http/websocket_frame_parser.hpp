@@ -11,9 +11,6 @@ namespace poseidon {
 class WebSocket_Frame_Parser
   {
   private:
-    uint8_t m_default_compression_level;
-    uint32_t m_max_message_length;
-
     WebSocket_Frame_Header m_header;
     linear_buffer m_payload;
     uint64_t m_payload_rem = 0;
@@ -38,11 +35,13 @@ class WebSocket_Frame_Parser
       };
 
     WSHS_State m_wshs = wshs_pending;
+    WSF_State m_wsf = wsf_p_opcode;
+    uint8_t m_default_compression_level = 0;
     uint8_t m_pmce_compression_level = 0;
     bool m_pmce_sender_no_context_takeover = false;
     uint8_t m_pmce_sender_window_bits = 0;
     uint8_t m_pmce_receiver_window_bits = 0;
-    WSF_State m_wsf = wsf_p_opcode;
+    uint64_t m_max_message_length = 0;
 
   public:
     // Constructs a parser for incoming frames.
@@ -68,7 +67,7 @@ class WebSocket_Frame_Parser
     // of an incoming message is allowed to contain, which is read from
     // `network.http.max_websocket_message_length` when the parser is
     // constructed. Larger messages are rejected.
-    uint32_t
+    uint64_t
     max_message_length() const noexcept
       {
         return this->m_max_message_length;

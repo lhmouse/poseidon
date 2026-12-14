@@ -25,11 +25,11 @@ class HTTP_Request_Parser
       };
 
     cow_string m_stash;
-    uint32_t m_header_length = 0;
     HREQ_State m_hreq = hreq_new;
-    uint8_t m_default_compression_level;
-    uint32_t m_max_header_length;
-    uint32_t m_max_content_length;
+    uint8_t m_default_compression_level = 0;
+    uint32_t m_header_length = 0;
+    uint32_t m_max_header_length = 0;
+    uint64_t m_max_content_length = 0;
 
   public:
     // Constructs a parser for incoming requests.
@@ -64,7 +64,7 @@ class HTTP_Request_Parser
     // allowed to contain, which is read from
     // `network.http.max_request_content_length` when the parser is constructed.
     // Requests with longer contents are rejected.
-    uint32_t
+    uint64_t
     max_content_length() const noexcept
       {
         return this->m_max_content_length;
