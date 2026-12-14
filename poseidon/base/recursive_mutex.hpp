@@ -11,7 +11,7 @@ namespace poseidon {
 class Recursive_Mutex
   {
   private:
-    ::asteria::atomic_relaxed<uintptr_t> m_owner = { };
+    atomic_relaxed<uintptr_t> m_owner = { };
     Mutex mutex;
     int m_depth = 0;
 
