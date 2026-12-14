@@ -64,7 +64,7 @@ parse_partial(const char* str) noexcept
           low = low << 4 | val;
       }
 
-    ::asteria::store_be<uint64_t>(this->m_bytes.data() + 0, high);
+    ::asteria::store_be<uint64_t>(this->m_bytes.data(), high);
     ::asteria::store_be<uint64_t>(this->m_bytes.data() + 8, low);
     return 36;
   }
