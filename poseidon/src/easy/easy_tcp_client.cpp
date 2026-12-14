@@ -133,7 +133,7 @@ struct Easy_TCP_Client_Socket final
     Easy_TCP_Client_Socket(const Easy_TCP_Client::callback_type& callback,
           const shptr<Session_Table>& table, uint64_t serial)
       :
-        TCP_Socket(), m_callback(callback), m_wtable(table), m_serial(serial)
+        m_callback(callback), m_wtable(table), m_serial(serial)
       {
       }
 

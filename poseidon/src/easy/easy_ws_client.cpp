@@ -122,7 +122,7 @@ struct Easy_WS_Client_Session final
           const shptr<Session_Table>& table, uint64_t serial, const cow_string& host,
           const cow_string& path, const cow_string& query)
       :
-        TCP_Socket(), HTTP_Client_Session(host), WS_Client_Session(path, query),
+        HTTP_Client_Session(host), WS_Client_Session(path, query),
         m_callback(callback), m_wtable(table), m_serial(serial)
       {
       }

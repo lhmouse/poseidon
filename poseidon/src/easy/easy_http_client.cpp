@@ -124,7 +124,7 @@ struct Easy_HTTP_Client_Session final
     Easy_HTTP_Client_Session(const Easy_HTTP_Client::callback_type& callback,
           const shptr<Session_Table>& table, uint64_t serial, const cow_string& default_host)
       :
-        TCP_Socket(), HTTP_Client_Session(default_host), m_callback(callback),
+        HTTP_Client_Session(default_host), m_callback(callback),
         m_wtable(table), m_serial(serial)
       {
       }
