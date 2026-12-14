@@ -131,9 +131,9 @@ struct Easy_SSL_Client_Socket final
     uint64_t m_serial;
 
     Easy_SSL_Client_Socket(const Easy_SSL_Client::callback_type& callback,
-          const shptr<Session_Table>& table, uint64_t serial, const cow_string& host)
+          const shptr<Session_Table>& table, uint64_t serial, const cow_string& host_name)
       :
-        SSL_Socket(network_scheduler, host), m_callback(callback), m_wtable(table),
+        SSL_Socket(network_scheduler, host_name), m_callback(callback), m_wtable(table),
         m_serial(serial)
       {
       }

@@ -122,9 +122,10 @@ struct Easy_HTTPS_Client_Session final
     uint64_t m_serial;
 
     Easy_HTTPS_Client_Session(const Easy_HTTPS_Client::callback_type& callback,
-          const shptr<Session_Table>& table, uint64_t serial, const cow_string& default_host)
+          const shptr<Session_Table>& table, uint64_t serial, const cow_string& host,
+          uint16_t port)
       :
-        SSL_Socket(network_scheduler, default_host), HTTPS_Client_Session(default_host),
+        SSL_Socket(network_scheduler, host), HTTPS_Client_Session(host, port),
         m_callback(callback), m_wtable(table), m_serial(serial)
       {
       }
@@ -227,7 +228,7 @@ connect(const cow_string& addr, const callback_type& callback)
 
     auto session = new_sh<Easy_HTTPS_Client_Session>(callback,
                       this->m_table, this->m_table->next_serial.xadd(1),
-                      addr.substr(0, addr.find_of("/?#")));
+                      cow_string(caddr.host), caddr.port_num);
     auto dns_task = new_sh<DNS_Connect_Task>(network_scheduler,
                        session, cow_string(caddr.host), caddr.port_num);
 

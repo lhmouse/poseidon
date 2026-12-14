@@ -120,9 +120,9 @@ struct Easy_WS_Client_Session final
 
     Easy_WS_Client_Session(const Easy_WS_Client::callback_type& callback,
           const shptr<Session_Table>& table, uint64_t serial, const cow_string& host,
-          const cow_string& path, const cow_string& query)
+          uint16_t port, const cow_string& path, const cow_string& query)
       :
-        HTTP_Client_Session(host), WS_Client_Session(path, query),
+        HTTP_Client_Session(host, port), WS_Client_Session(path, query),
         m_callback(callback), m_wtable(table), m_serial(serial)
       {
       }
@@ -240,8 +240,8 @@ connect(const cow_string& addr, const callback_type& callback)
 
     auto session = new_sh<Easy_WS_Client_Session>(callback,
                       this->m_table, this->m_table->next_serial.xadd(1),
-                      addr.substr(0, addr.find_of("/?#")),
-                      cow_string(caddr.path), cow_string(caddr.query));
+                      cow_string(caddr.host), caddr.port_num, cow_string(caddr.path),
+                      cow_string(caddr.query));
     auto dns_task = new_sh<DNS_Connect_Task>(network_scheduler,
                        session, cow_string(caddr.host), caddr.port_num);
 

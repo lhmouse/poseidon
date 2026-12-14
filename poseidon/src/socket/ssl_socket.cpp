@@ -32,7 +32,7 @@ SSL_Socket(const Network_Scheduler& scheduler, unique_posix_fd&& fd)
   }
 
 SSL_Socket::
-SSL_Socket(const Network_Scheduler& scheduler, const cow_string& host)
+SSL_Socket(const Network_Scheduler& scheduler, const cow_string& host_name)
   :
     Abstract_Socket(SOCK_STREAM, IPPROTO_TCP)
   {
@@ -48,30 +48,19 @@ SSL_Socket(const Network_Scheduler& scheduler, const cow_string& host)
           "[`SSL_set_fd()` failed: $1]"),
           ::ERR_reason_error_string(::ERR_get_error()));
 
-    // Set the hostname with no port. This is necessary for verification of
+    // Set the host name with no port. This is necessary for verification of
     // server certificates by a client socket.
-    Network_Reference addr;
-    size_t len = parse_network_reference(addr, host);
-    if((len != host.size()) || (addr.host.n == 0) || (addr.host.n > 254))
-      POSEIDON_THROW((
-          "Invalid host name `$3` for SSL connection"),
-          host);
-
-    ::std::array<char, 256> host_cstr;
-    ::memcpy(host_cstr.data(), addr.host.p, addr.host.n);
-    host_cstr[addr.host.n] = 0;
-
-    if(::SSL_set1_host(this->m_ssl, host_cstr.data()) != 1)
+    if(::SSL_set1_host(this->m_ssl, host_name.safe_c_str()) != 1)
       POSEIDON_THROW((
           "Could not enable host name verification for `$1`",
           "[`SSL_set1_host()` failed]"),
-          host_cstr.data());
+          host_name);
 
-    if(::SSL_set_tlsext_host_name(this->m_ssl, host_cstr.data()) != 1)
+    if(::SSL_set_tlsext_host_name(this->m_ssl, host_name.safe_c_str()) != 1)
       POSEIDON_THROW((
           "Could not set SNI host name `$1`",
           "[`SSL_set_tlsext_host_name()` failed]"),
-          host_cstr.data());
+          host_name);
 
     ::SSL_set_connect_state(this->m_ssl);
   }

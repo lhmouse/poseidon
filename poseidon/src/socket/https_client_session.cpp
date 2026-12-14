@@ -7,9 +7,9 @@
 namespace poseidon {
 
 HTTPS_Client_Session::
-HTTPS_Client_Session(const cow_string& default_host)
+HTTPS_Client_Session(const cow_string& default_host_name, uint16_t default_host_port)
   :
-    m_default_host(default_host)
+    m_default_host_name(default_host_name), m_default_host_port(default_host_port)
   {
   }
 
@@ -107,6 +107,30 @@ do_on_ssl_stream(linear_buffer& data, bool eof)
 
 void
 HTTPS_Client_Session::
+do_append_host_header(HTTP_Request_Headers& req)
+  {
+    if(this->m_default_host_name.empty())
+      return;
+
+    tinyfmt_str fmt;
+    if(this->m_default_host_name.find(':') != this->m_default_host_name.npos)
+      fmt << '[' << this->m_default_host_name << ']';
+    else
+      fmt << this->m_default_host_name;
+
+    // Use the actual port once it's known.
+    uint16_t port = this->remote_address().port();
+    if(port == 0)
+      port = this->m_default_host_port;
+
+    if(port != 0)
+      fmt << ':' << port;
+
+    req.headers.emplace_back(&"Host", fmt.extract_string());
+  }
+
+void
+HTTPS_Client_Session::
 do_on_https_response_headers(HTTP_Method method, HTTP_Response_Headers& resp)
   {
     POSEIDON_LOG_DEBUG((
@@ -164,9 +188,7 @@ https_request(HTTP_Request_Headers& req, chars_view data)
 
     // Ensure `Host:` is set, as per HTTP/1.1.
     if(!req.is_absolute && !has_host)
-      req.headers.emplace_back(&"Host", this->m_default_host.empty()
-                                          ? this->remote_address().to_string()
-                                          : this->m_default_host);
+      this->do_append_host_header(req);
 
     // For a request, lack of `Content-Length:` means there's no message body.
     // When a message body is given, do set it.
@@ -211,9 +233,7 @@ https_chunked_request_start(HTTP_Request_Headers& req)
 
     // Ensure `Host:` is set, as per HTTP/1.1.
     if(!req.is_absolute && !has_host)
-      req.headers.emplace_back(&"Host", this->m_default_host.empty()
-                                          ? this->remote_address().to_string()
-                                          : this->m_default_host);
+      this->do_append_host_header(req);
 
     // Write a chunked header.
     req.headers.emplace_back(&"Transfer-Encoding", &"chunked");

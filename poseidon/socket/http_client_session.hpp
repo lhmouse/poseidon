@@ -17,7 +17,8 @@ class HTTP_Client_Session
   {
   private:
     HTTP_Response_Parser m_resp_parser;
-    cow_string m_default_host;
+    cow_string m_default_host_name;
+    uint16_t m_default_host_port;
     atomic_relaxed<bool> m_upgrade_ack;
 
     mutable Mutex m_pipeline_mutex;
@@ -25,7 +26,7 @@ class HTTP_Client_Session
 
   public:
     // Constructs a socket for outgoing connections.
-    explicit HTTP_Client_Session(const cow_string& default_host);
+    HTTP_Client_Session(const cow_string& default_host_name, uint16_t default_host_port);
 
   protected:
     // This function implements `TCP_Socket`.
@@ -39,6 +40,11 @@ class HTTP_Client_Session
       {
         return this->m_upgrade_ack.load();
       }
+
+    // Appends the default host name and port to `req.headers`. This function is
+    // called if no `Host:` header is supplied by the user.
+    void
+    do_append_host_header(HTTP_Request_Headers& req);
 
     // This callback is invoked by the network thread after all headers of a
     // response have been received, just before the content of it. This callback
@@ -88,9 +94,17 @@ class HTTP_Client_Session
     // For a non-proxy request, if no `Host:` header is supplied, then this
     // string is used. This is required by HTTP/1.1.
     const cow_string&
-    http_default_host() const noexcept
+    http_default_host_name() const noexcept
       {
-        return this->m_default_host;
+        return this->m_default_host_name;
+      }
+
+    // For a non-proxy request, if no `Host:` header is supplied, then this
+    // port is used. This is required by HTTP/1.1.
+    uint16_t
+    http_default_host_port() const noexcept
+      {
+        return this->m_default_host_port;
       }
 
     // Sends a simple request, possibly with the complete content. Callers should
