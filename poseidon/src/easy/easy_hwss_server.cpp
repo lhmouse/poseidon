@@ -17,8 +17,10 @@ namespace {
 struct Event
   {
     Easy_HWSS_Server::Event_Type type;
+    bool http_close_after_content = false;
     HTTP_Status http_status = http_status_null;
-    HTTP_Request_Headers http_req;
+    HTTP_Method http_method = http_method_null;
+    uniptr<HTTP_Request_Headers> http_req_opt;
     linear_buffer data;
   };
 
@@ -50,6 +52,10 @@ struct Easy_HWSS_Server_Fiber final
     Easy_HWSS_Server::callback_type m_callback;
     wkptr<Session_Table> m_wtable;
     uint64_t m_serial;
+
+    // For events that carry no request headers, this is passed to the callback
+    // instead. Its contents are unspecified and never observed.
+    HTTP_Request_Headers m_blank_http_req;
 
     Easy_HWSS_Server_Fiber(const Easy_HWSS_Server::callback_type& callback,
           const shptr<Session_Table>& table, uint64_t serial)
@@ -104,20 +110,21 @@ struct Easy_HWSS_Server_Fiber final
           table.reset();
 
           try {
+            auto& http_req = event.http_req_opt ? *(event.http_req_opt) : this->m_blank_http_req;
             if(event.http_status >= http_status_ok) {
-              session->https_shut_down(event.http_req.method, event.http_status);
+              session->https_shut_down(event.http_method, event.http_status);
             }
             else if(event.http_status == http_status_switching_protocols) {
-              do_complete_websocket_handshake(*session, move(event.http_req));
+              do_complete_websocket_handshake(*session, move(http_req));
             }
             else if(event.http_status != http_status_null) {
               HTTP_Response_Headers resp;
               resp.status = event.http_status;
-              session->https_response(event.http_req.method, resp, "");
+              session->https_response(event.http_method, resp, "");
             }
             else {
-              bool connection_close = event.http_req.close_after_content;
-              this->m_callback(session, *this, event.type, move(event.http_req), move(event.data));
+              bool connection_close = event.http_close_after_content;
+              this->m_callback(session, *this, event.type, move(http_req), move(event.data));
               if(connection_close)
                 session->ssl_shut_down();
             }
@@ -138,6 +145,11 @@ struct Easy_HWSS_Server_Session final
     Easy_HWSS_Server::callback_type m_callback;
     wkptr<Session_Table> m_wtable;
     uint64_t m_serial;
+
+    // This is set once an event has been queued for the main thread. From then
+    // on, the fiber in the main thread owns the send order, so the network
+    // thread must not send anything else, otherwise responses may be out of
+    // order.
     bool m_pipelined = false;
 
     Easy_HWSS_Server_Session(unique_posix_fd&& fd,
@@ -201,7 +213,7 @@ struct Easy_HWSS_Server_Session final
           Event event;
           event.type = Easy_HWSS_Server::event_http;
           event.http_status = http_status_continue;
-          event.http_req.method = req.method;
+          event.http_method = req.method;
           this->do_push_event_common(move(event));
         }
       }
@@ -223,8 +235,9 @@ struct Easy_HWSS_Server_Session final
                                  [&](const auto& r) { return r.first == "Upgrade";  }));
 
         if(!this->m_pipelined && is_wshs) {
-          // Send the response in the network thread to reduce pression on
-          // the main thread.
+          // Send the response in the network thread to reduce pression on the
+          // main thread. This is only possible before any event has been
+          // queued; see `m_pipelined`.
           this->do_wss_complete_handshake(move(req));
           return;
         }
@@ -232,22 +245,27 @@ struct Easy_HWSS_Server_Session final
         Event event;
         event.type = Easy_HWSS_Server::event_http;
         if(req.is_absolute) {
+          event.http_close_after_content = true;
           event.http_status = http_status_forbidden;
-          event.http_req.method = req.method;
-          event.http_req.close_after_content = true;
+          event.http_method = req.method;
         }
         else if(is_none_of(req.method, { http_method_OPTIONS, http_method_HEAD,
                                          http_method_GET, http_method_POST, http_method_PUT,
                                          http_method_PATCH, http_method_DELETE })) {
+          event.http_close_after_content = true;
           event.http_status = http_status_method_not_allowed;
-          event.http_req.close_after_content = true;
+          event.http_method = req.method;
         }
         else if(is_wshs) {
+          event.http_close_after_content = req.close_after_content;
           event.http_status = http_status_switching_protocols;
-          event.http_req = move(req);
+          event.http_method = req.method;
+          event.http_req_opt = new_uni(move(req));
         }
         else {
-          event.http_req = move(req);
+          event.http_close_after_content = req.close_after_content;
+          event.http_method = req.method;
+          event.http_req_opt = new_uni(move(req));
           event.data = move(data);
         }
         this->do_push_event_common(move(event));
@@ -264,8 +282,10 @@ struct Easy_HWSS_Server_Session final
 
         Event event;
         event.type = Easy_HWSS_Server::event_ws_open;
+        event.http_close_after_content = req.close_after_content;
+        event.http_method = req.method;
+        event.http_req_opt = new_uni(move(req));
         event.data = fmt.extract_buffer();
-        event.http_req = move(req);
         this->do_push_event_common(move(event));
       }
 
