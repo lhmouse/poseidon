@@ -72,12 +72,13 @@ execute_bson(const ::bson_t* bson_cmd)
 
       ::mongoc_client_set_error_api(mongo, MONGOC_ERROR_API_VERSION_2);
 
-      ::bson_t ping;
-      static constexpr uint8_t s_ping_data[] = "\x0F\0\0\0\x10ping\0\1\0\0\0";
-      POSEIDON_CHECK(::bson_init_static(&ping, s_ping_data, sizeof(s_ping_data)));
+      ::bson_t dbStats;
+      static constexpr uint8_t s_dbStats_data[] = "\x12\0\0\0\x10""dbStats\0\1\0\0\0";
+      POSEIDON_CHECK(::bson_init_static(&dbStats, s_dbStats_data, sizeof(s_dbStats_data)));
 
       ::bson_destroy(this->m_reply);
-      if(!::mongoc_client_command_simple(mongo, "admin", &ping, nullptr, this->m_reply, &err))
+      if(!::mongoc_client_command_simple(mongo, this->m_db.c_str(), &dbStats,
+                                         nullptr, this->m_reply, &err))
         POSEIDON_THROW((
             "Could not connect to MongoDB server `$1`: ERROR $2.$3: $4",
             "[`mongoc_client_command_simple()` failed]"),
