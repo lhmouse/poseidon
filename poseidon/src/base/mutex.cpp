@@ -11,7 +11,7 @@ namespace {
 
 // This idea is borrowed from mcfgthread:
 // https://github.com/lhmouse/mcfgthread/blob/master/mcfgthread/src/mutex.c
-alignas(64) ::asteria::atomic_relaxed<uint8_t> s_spin_field[2048];
+alignas(64) atomic_relaxed<uint8_t> s_spin_field[2048];
 
 inline
 atomic_relaxed<uint8_t>&
