@@ -26,11 +26,11 @@ class SSL_Socket
   protected:
     // Takes ownership of an accepted socket, using SSL configuration from
     // `scheduler`. [server-side constructor]
-    SSL_Socket(unique_posix_fd&& fd, const Network_Scheduler& scheduler);
+    SSL_Socket(const Network_Scheduler& scheduler, unique_posix_fd&& fd);
 
     // Creates a socket for outgoing connections, using SSL configuration
     // from `scheduler`. [client-side constructor]
-    SSL_Socket(const cow_string& host, const Network_Scheduler& scheduler);
+    SSL_Socket(const Network_Scheduler& scheduler, const cow_string& host);
 
   protected:
     // These callbacks implement `Abstract_Socket`.

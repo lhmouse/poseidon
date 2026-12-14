@@ -156,7 +156,7 @@ struct Easy_HWSS_Server_Session final
           const Easy_HWSS_Server::callback_type& callback,
           const shptr<Session_Table>& table, uint64_t serial)
       :
-        SSL_Socket(move(fd), network_scheduler), WSS_Server_Session(),
+        SSL_Socket(network_scheduler, move(fd)), WSS_Server_Session(),
         m_callback(callback), m_wtable(table), m_serial(serial)
       {
       }

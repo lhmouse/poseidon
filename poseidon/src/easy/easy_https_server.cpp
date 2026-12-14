@@ -136,7 +136,7 @@ struct Easy_HTTPS_Server_Session final
           const Easy_HTTPS_Server::callback_type& callback,
           const shptr<Session_Table>& table, uint64_t serial)
       :
-        SSL_Socket(move(fd), network_scheduler), HTTPS_Server_Session(),
+        SSL_Socket(network_scheduler, move(fd)), HTTPS_Server_Session(),
         m_callback(callback), m_wtable(table), m_serial(serial)
       {
       }

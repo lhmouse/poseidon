@@ -12,7 +12,7 @@
 namespace poseidon {
 
 SSL_Socket::
-SSL_Socket(unique_posix_fd&& fd, const Network_Scheduler& scheduler)
+SSL_Socket(const Network_Scheduler& scheduler, unique_posix_fd&& fd)
   :
     Abstract_Socket(move(fd))
   {
@@ -32,7 +32,7 @@ SSL_Socket(unique_posix_fd&& fd, const Network_Scheduler& scheduler)
   }
 
 SSL_Socket::
-SSL_Socket(const cow_string& host, const Network_Scheduler& scheduler)
+SSL_Socket(const Network_Scheduler& scheduler, const cow_string& host)
   :
     Abstract_Socket(SOCK_STREAM, IPPROTO_TCP)
   {

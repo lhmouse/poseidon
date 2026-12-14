@@ -124,7 +124,7 @@ struct Easy_HTTPS_Client_Session final
     Easy_HTTPS_Client_Session(const Easy_HTTPS_Client::callback_type& callback,
           const shptr<Session_Table>& table, uint64_t serial, const cow_string& default_host)
       :
-        SSL_Socket(default_host, network_scheduler), HTTPS_Client_Session(default_host),
+        SSL_Socket(network_scheduler, default_host), HTTPS_Client_Session(default_host),
         m_callback(callback), m_wtable(table), m_serial(serial)
       {
       }
