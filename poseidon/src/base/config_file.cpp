@@ -86,7 +86,7 @@ query(chars_view vpath) const
 #define do_apply_subscript_index_no_semicolon_  \
     {  \
       const ::asteria::V_array* parent;  \
-      if(current->is_array())  \
+      if(current && current->is_array())  \
         parent = &(current->as_array());  \
       else \
         POSEIDON_THROW((  \
