@@ -109,7 +109,7 @@ void
 HTTPS_Client_Session::
 do_append_host_header(HTTP_Request_Headers& req)
   {
-    if(this->m_default_host_name.empty())
+    if(req.is_absolute || this->m_default_host_name.empty())
       return;
 
     tinyfmt_str fmt;
@@ -118,13 +118,8 @@ do_append_host_header(HTTP_Request_Headers& req)
     else
       fmt << this->m_default_host_name;
 
-    // Use the actual port once it's known.
-    uint16_t port = this->remote_address().port();
-    if(port == 0)
-      port = this->m_default_host_port;
-
-    if(port != 0)
-      fmt << ':' << port;
+    if(this->m_default_host_port != 0)
+      fmt << ':' << this->m_default_host_port;  // XXX: Use the actual port?
 
     req.headers.emplace_back(&"Host", fmt.extract_string());
   }
