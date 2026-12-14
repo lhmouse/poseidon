@@ -31,15 +31,18 @@ class Easy_HWS_Server
     //    `http_req` contains the request headers while `data` is the request
     //    URI, so the request URI is available from both of them, which is
     //    compatible with `Easy_WS_Server` and `Easy_HTTP_Server`; or
-    // 3) `event_ws_text`, then `http_req` is empty and `data` is a complete
-    //    text message that has been received; or
-    // 4) `event_ws_binary`, then `http_req` is empty and `data` is a complete
-    //    binary message that has been received; or
-    // 5) `event_ws_pong`, then `http_req` is empty and `data` is a PONG
-    //    notification that has been received, usually a copy of a previous
-    //    PING notification; or
-    // 6) `event_close`, then `http_req` is empty and `data` is a string
-    //    about the reason, such as `"http"` or `"1002: invalid opcode"`.
+    // 3) `event_ws_text`, then `data` is a complete text message that has been
+    //    received; or
+    // 4) `event_ws_binary`, then `data` is a complete binary message that has
+    //    been received; or
+    // 5) `event_ws_pong`, then `data` is a PONG notification that has been
+    //    received, usually a copy of a previous PING notification; or
+    // 6) `event_close`, then `data` is a string about the reason, such as
+    //    `"http"` or `"1002: invalid opcode"`.
+    //
+    // For events 3) to 6), `http_req` is unspecified and must not be used. It
+    // happens to be empty, but the same object may be reused for subsequent
+    // invocations.
     //
     // The server object owns all client socket objects. As a recommendation,
     // applications should store only `weak`s to client sockets, and call
