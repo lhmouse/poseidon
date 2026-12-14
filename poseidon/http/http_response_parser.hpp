@@ -50,20 +50,18 @@ class HTTP_Response_Parser
         return this->m_default_compression_level;
       }
 
-    // Returns the maximum number of bytes that the status line and all header
-    // fields are allowed to occupy, which is read from
-    // `network.http.max_header_length` when the parser is constructed. Responses
-    // with longer headers are rejected.
+    // Returns the maximum number of bytes that the status line and all header fields
+    // are allowed to occupy, which is read from `network.http.max_header_length`
+    // when the parser is constructed. Responses with longer headers will be rejected.
     uint32_t
     max_header_length() const noexcept
       {
         return this->m_max_header_length;
       }
 
-    // Returns the maximum number of bytes that the content of a response is
-    // allowed to contain, which is read from
-    // `network.http.max_response_content_length` when the parser is constructed.
-    // Responses with longer contents are rejected.
+    // Returns the maximum number of bytes that the content of a response is allowed
+    // to contain, which is read from `network.http.max_response_content_length`
+    // when the parser is constructed. Responses with longer contents will be rejected.
     uint64_t
     max_content_length() const noexcept
       {
