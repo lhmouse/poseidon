@@ -7,9 +7,9 @@
 namespace poseidon {
 
 HTTP_Client_Session::
-HTTP_Client_Session(const cow_string& default_host_name, uint16_t default_port)
+HTTP_Client_Session(const cow_string& default_host_name, uint16_t default_host_port)
   :
-    m_default_host_name(default_host_name), m_default_host_port(default_port)
+    m_default_host_name(default_host_name), m_default_host_port(default_host_port)
   {
   }
 
