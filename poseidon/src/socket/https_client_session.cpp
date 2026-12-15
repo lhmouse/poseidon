@@ -118,8 +118,12 @@ do_append_host_header(HTTP_Request_Headers& req)
     else
       fmt << this->m_default_host_name;
 
-    if(this->m_default_host_port != 0)
-      fmt << ':' << this->m_default_host_port;  // XXX: Use the actual port?
+    uint16_t actual_port = this->remote_address().port();
+    if(actual_port == 0)
+      actual_port = this->m_default_host_port;
+
+    if((actual_port != 0) && (actual_port != 443))
+      fmt << ':' << actual_port;
 
     req.headers.emplace_back(&"Host", fmt.extract_string());
   }
