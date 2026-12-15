@@ -51,7 +51,6 @@ struct HTTP_Request_Headers
         return *this;
       }
 
-  public:
     // Clears all fields.
     void
     clear() noexcept

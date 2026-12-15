@@ -46,7 +46,6 @@ struct WebSocket_Frame_Header
         return *this;
       }
 
-  public:
     // Clears all fields.
     void
     clear() noexcept
