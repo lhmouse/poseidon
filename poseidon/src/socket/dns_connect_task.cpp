@@ -33,17 +33,17 @@ do_on_abstract_task_execute()
     bool scheduled = false;
 
     try {
-      // Perform DNS query. This will block the worker thread.
-      ::addrinfo* res = nullptr;
-      ::asteria::unique_ptr<::addrinfo, vfn<::addrinfo*>> guard(res, ::freeaddrinfo);
+      ::asteria::unique_ptr<::addrinfo, vfn<::addrinfo*>> guard(::freeaddrinfo);
 
+      // Perform DNS query. This will block the worker thread.
+      ::addrinfo* res;
       ::addrinfo hints = { };
       hints.ai_flags = AI_V4MAPPED | AI_ADDRCONFIG | AI_NUMERICSERV;
       int err = ::getaddrinfo(this->m_host.safe_c_str(), nullptr, &hints, &res);
       if(err == 0)
         guard.reset(res);
       else
-        POSEIDON_THROW((
+        POSEIDON_LOG_WARN((
             "Could not resolve host `$1`",
             "[`getaddrinfo()` failed: $2]"),
             this->m_host, ::gai_strerror(err));
@@ -77,7 +77,7 @@ do_on_abstract_task_execute()
         }
 
       if(!success)
-        POSEIDON_LOG_WARN(("DNS lookup failed for `$1`"), this->m_host);
+        POSEIDON_LOG_WARN(("Could not connect to any address of `$1`"), this->m_host);
 
       // Insert the socket, only after `connect()` has been called. Even in
       // the case of a failure, a closure notification shall be delivered.
