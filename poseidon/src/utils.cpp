@@ -247,8 +247,7 @@ random_uint64_fast() noexcept
       // since it would result in a call into libatomic.
       cmp = current;
       current = __sync_val_compare_and_swap(&s_seed, cmp, next);
-    }
-    while(cmp != current);
+    } while(cmp != current);
 
     // Swap the endian so the least significant part is the most random one.
     // Users may do `static_cast<uint32_t>(random_uint64_fast())` if they
