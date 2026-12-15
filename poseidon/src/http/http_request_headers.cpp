@@ -14,7 +14,7 @@ HTTP_Request_Headers::
 
 void
 HTTP_Request_Headers::
-encode_and_set_path(chars_view path)
+set_path(chars_view path)
   {
     this->raw_path.clear();
 
@@ -51,7 +51,7 @@ encode_and_set_path(chars_view path)
 
 void
 HTTP_Request_Headers::
-encode_and_append_query(chars_view key, chars_view value)
+append_query(chars_view key, chars_view value)
   {
     if(this->raw_query != "")
       this->raw_query.push_back('&');

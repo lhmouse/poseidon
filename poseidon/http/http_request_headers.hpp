@@ -61,13 +61,13 @@ struct HTTP_Request_Headers
         this->headers.clear();
       }
 
-    // Encodes an arbitrary path and assigns it to `raw_path`.
+    // Percent-encodes an arbitrary path and assigns it to `raw_path`.
     void
-    encode_and_set_path(chars_view path);
+    set_path(chars_view path);
 
-    // Encodes a key-value pair and appends it to `raw_query`.
+    // Percent-encodes a key-value pair and appends it to `raw_query`.
     void
-    encode_and_append_query(chars_view key, chars_view value);
+    append_query(chars_view key, chars_view value);
 
     // Encodes the request URI in wire format. If `scheme_opt` is specified, it
     // is written only for an absolute-form request target, and is ignored
