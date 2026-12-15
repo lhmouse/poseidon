@@ -205,7 +205,7 @@ HTTP_Request_Parser::s_llhttp_settings =
     +[](::llhttp_t* ps) -> int
       {
         switch(ps->method) {
-#define do_set_method_from_llhttp_(n,m,s)  \
+#define do_set_method_from_llhttp_(n, m, s)  \
           case n:  \
             this->m_headers.method = http_method_##m;  \
             return 0;  // end of macro
