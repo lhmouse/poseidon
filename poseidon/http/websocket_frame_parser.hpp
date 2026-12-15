@@ -150,10 +150,12 @@ class WebSocket_Frame_Parser
     void
     deallocate() noexcept;
 
-    // Creates a WebSocket handshake request from a client. The user may set the
-    // request URI or append new headers before the call. The request headers
-    // shall be sent to a WebSocket server without a request body. This function
-    // requests PMCE unless compression is disabled by configuration.
+    // Creates a WebSocket handshake request from a client. The user should set
+    // `req.host` and `req.port` before the call, and may also set `req.raw_path`
+    // and `req.raw_query` or append new headers to `req.headers`. After this
+    // function returns, `req` shall be sent to a WebSocket server without a
+    // request body. This function requests PMCE unless compression is disabled
+    // by configuration or the target host is loopback.
     void
     create_handshake_request(HTTP_Request_Headers& req);
 
