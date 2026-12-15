@@ -287,7 +287,7 @@ do_wss_send_raw_frame(int rsv_opcode, chars_view data)
     header.payload_len = data.n;
 
     if(!(this->do_has_upgraded() && this->m_parser.ext_zero_masking()))
-      header.masking_key =  random_uint32_fast();
+      header.masking_key = random_uint32_fast();
 
     tinyfmt_ln fmt;
     header.encode(fmt);
