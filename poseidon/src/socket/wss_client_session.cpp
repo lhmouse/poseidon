@@ -14,12 +14,12 @@ WSS_Client_Session(const cow_string& host_name, uint16_t host_port,
     HTTPS_Client_Session(host_name, host_port)
   {
     this->m_handshake_req = new_uni<HTTP_Request_Headers>();
-    this->m_parser.create_handshake_request(*(this->m_handshake_req));
     this->m_handshake_req->is_ssl = true;
     this->m_handshake_req->raw_host = this->https_default_host_name();
     this->m_handshake_req->port = this->https_default_host_port();
     this->m_handshake_req->raw_path = raw_path;
     this->m_handshake_req->raw_query = raw_query;
+    this->m_parser.create_handshake_request(*(this->m_handshake_req));
 
     // Send this in the constructor so user may queue their messages once the
     // construction is complete.

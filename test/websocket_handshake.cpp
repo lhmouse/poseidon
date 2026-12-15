@@ -69,6 +69,7 @@ main()
 
     for(size_t variant = 0; variant < 3; ++variant) {
       WebSocket_Frame_Parser cli, srv;
+      req.clear();
       cli.create_handshake_request(req);
       srv.accept_handshake_request(resp, req);
       if(variant == 0)
@@ -107,6 +108,7 @@ main()
       "permessage-deflate; ;",
     }) {
       WebSocket_Frame_Parser cli, srv;
+      req.clear();
       cli.create_handshake_request(req);
       req.headers.mut(req.headers.size() - 1).second = cow_string(extension);
       srv.accept_handshake_request(resp, req);
@@ -127,6 +129,7 @@ main()
       "permessage-deflate; client_no_context_takeover=1",
     }) {
       WebSocket_Frame_Parser cli, srv;
+      req.clear();
       cli.create_handshake_request(req);
       req.headers.mut(req.headers.size() - 1).second = cow_string(offer);
       srv.accept_handshake_request(resp, req);
@@ -139,6 +142,7 @@ main()
       POSEIDON_TEST_CHECK(cli.pmce_sender_window_bits() == 0);
     }
 
+    req.clear();
     parser.create_handshake_request(req);
     POSEIDON_TEST_CHECK(get_extension(req.headers) == "permessage-deflate; client_max_window_bits");
     req.headers.mut(req.headers.size() - 1).second =
@@ -170,6 +174,7 @@ main()
       "other-extension",
     }) {
       WebSocket_Frame_Parser cli, srv;
+      req.clear();
       cli.create_handshake_request(req);
       srv.accept_handshake_request(resp, req);
       POSEIDON_TEST_CHECK(get_extension(resp.headers) == "permessage-deflate");
@@ -184,6 +189,7 @@ main()
     // split between multiple header fields.
     {
       WebSocket_Frame_Parser cli, srv;
+      req.clear();
       cli.create_handshake_request(req);
       srv.accept_handshake_request(resp, req);
       resp.headers.emplace_back(&"Sec-WebSocket-Extensions", &"permessage-deflate");
@@ -195,6 +201,7 @@ main()
     // The default offer shall be accepted by both sides.
     {
       WebSocket_Frame_Parser cli, srv;
+      req.clear();
       cli.create_handshake_request(req);
       srv.accept_handshake_request(resp, req);
       POSEIDON_TEST_CHECK(srv.is_server_mode());
@@ -208,6 +215,24 @@ main()
       POSEIDON_TEST_CHECK(cli.pmce_compression_level() == srv.pmce_compression_level());
       POSEIDON_TEST_CHECK(cli.pmce_sender_window_bits() == 15);
       POSEIDON_TEST_CHECK(cli.pmce_receiver_window_bits() == 15);
+    }
+
+    // Loopback addresses shall not offer PMCE.
+    for(const char* host : { "localhost", "LocalHost", "127.0.0.1", "::1" }) {
+      WebSocket_Frame_Parser cli;
+      req.clear();
+      req.raw_host = cow_string(host);
+      cli.create_handshake_request(req);
+      POSEIDON_TEST_CHECK(get_extension(req.headers).empty());
+    }
+
+    for(const char* host : { "example.com", "192.0.2.1", "2001:db8::1" }) {
+      WebSocket_Frame_Parser cli;
+      req.clear();
+      req.raw_host = cow_string(host);
+      cli.create_handshake_request(req);
+      POSEIDON_TEST_CHECK(get_extension(req.headers) ==
+          "permessage-deflate; client_max_window_bits");
     }
 
     // Offers are examined in order, and the first acceptable one is taken.
@@ -240,6 +265,7 @@ main()
 
     for(const auto& c : offer_cases) {
       WebSocket_Frame_Parser cli, srv;
+      req.clear();
       cli.create_handshake_request(req);
       POSEIDON_TEST_CHECK(set_header(req.headers, "Sec-WebSocket-Extensions", c.offer));
       srv.accept_handshake_request(resp, req);
@@ -254,6 +280,7 @@ main()
     // Reference: https://errata.rfc-editor.org/eid3433/
     {
       WebSocket_Frame_Parser cli, srv;
+      req.clear();
       cli.create_handshake_request(req);
       POSEIDON_TEST_CHECK(set_header(req.headers, "Sec-WebSocket-Extensions",
           "permessage-deflate; server_max_window_bits=10"));
@@ -274,6 +301,7 @@ main()
     // An acceptable offer can be in any of the header fields.
     {
       WebSocket_Frame_Parser cli, srv;
+      req.clear();
       cli.create_handshake_request(req);
       POSEIDON_TEST_CHECK(set_header(req.headers, "Sec-WebSocket-Extensions",
           "permessage-deflate; unknown"));
@@ -289,6 +317,7 @@ main()
     // An accepted offer shall not be overridden by later header fields.
     {
       WebSocket_Frame_Parser cli, srv;
+      req.clear();
       cli.create_handshake_request(req);
       POSEIDON_TEST_CHECK(set_header(req.headers, "Sec-WebSocket-Extensions",
           "permessage-deflate; server_max_window_bits=10"));
@@ -320,6 +349,7 @@ main()
 
     for(const auto& c : response_cases) {
       WebSocket_Frame_Parser cli, srv;
+      req.clear();
       cli.create_handshake_request(req);
       srv.accept_handshake_request(resp, req);
       POSEIDON_TEST_CHECK(set_header(resp.headers, "Sec-WebSocket-Extensions", c.response));
@@ -334,6 +364,7 @@ main()
     // The accept key shall have the exact length.
     for(size_t variant = 0; variant < 3; ++variant) {
       WebSocket_Frame_Parser cli, srv;
+      req.clear();
       cli.create_handshake_request(req);
       srv.accept_handshake_request(resp, req);
 

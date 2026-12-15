@@ -200,11 +200,8 @@ create_handshake_request(HTTP_Request_Headers& req)
           "Invalid call to `create_handshake_request()` (state `$1` not valid)"), this->m_wshs);
 
     // Compose the handshake request.
-    req.clear();
     req.method = http_method_GET;
     req.http_version = http_version_1_1;
-    req.raw_path = &"/";
-    req.headers.reserve(8);
     req.headers.emplace_back(&"Connection", &"Upgrade");
     req.headers.emplace_back(&"Upgrade", &"websocket");
     req.headers.emplace_back(&"Sec-WebSocket-Version", 13);
@@ -213,7 +210,10 @@ create_handshake_request(HTTP_Request_Headers& req)
     sec_ws.make_key_str(this);
     req.headers.emplace_back(&"Sec-WebSocket-Key", cow_string(sec_ws.key_str, 24));
 
-    if(this->m_default_compression_level != 0)
+    if((this->m_default_compression_level != 0)
+        && !(::asteria::ascii_ci_equal(req.raw_host.data(), req.raw_host.size(), "localhost", 9)
+             || (req.raw_host == "127.0.0.1")
+             || (req.raw_host == "::1")))
       req.headers.emplace_back(&"Sec-WebSocket-Extensions",
                                &"permessage-deflate; client_max_window_bits");
 
