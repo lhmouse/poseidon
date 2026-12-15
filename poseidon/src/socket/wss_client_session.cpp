@@ -286,15 +286,19 @@ do_wss_send_raw_frame(int rsv_opcode, chars_view data)
     header.rsv3 = rsv_opcode >> 4 & 1;
     header.opcode = static_cast<WS_Opcode>(rsv_opcode & 15);
     header.masked = 1;
-    header.masking_key = static_cast<uint32_t>(random_uint64_fast());
+    header.masking_key = this->m_parser.ext_zero_masking() ? 0 : random_uint32_fast();
     header.payload_len = data.n;
 
     tinyfmt_ln fmt;
     header.encode(fmt);
     fmt.putn(data.p, data.n);
-    auto buf = fmt.extract_buffer();
-    header.mask_payload(buf.mut_end() - data.n, data.n);
-    return this->ssl_send(buf);
+    if(header.masking_key == 0)
+      return this->ssl_send(fmt);
+    else {
+      auto buf = fmt.extract_buffer();
+      header.mask_payload(buf.mut_end() - data.n, data.n);
+      return this->ssl_send(buf);
+    }
   }
 
 bool

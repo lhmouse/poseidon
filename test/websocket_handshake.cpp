@@ -4,6 +4,7 @@
 #include "utils.hpp"
 #include "../poseidon/http/http_request_headers.hpp"
 #include "../poseidon/http/http_response_headers.hpp"
+#include "../poseidon/http/http_header_parser.hpp"
 #include "../poseidon/http/websocket_frame_parser.hpp"
 #include "../poseidon/socket/udp_socket.hpp"
 #include <sys/socket.h>
@@ -120,10 +121,16 @@ main()
       POSEIDON_TEST_CHECK(cli.is_client_mode() == (variant == 2));
     }
 
-    auto get_extension = [](const auto& headers) -> cow_string {
+    auto get_extension = [](const auto& headers,
+                           const char* name = "permessage-deflate") -> cow_string {
       for(const auto& hr : headers)
-        if(hr.first == "Sec-WebSocket-Extensions")
-          return hr.second.as_string();
+        if(hr.first == "Sec-WebSocket-Extensions") {
+          HTTP_Header_Parser hparser;
+          hparser.reload(hr.second.as_string());
+          while(hparser.next_element())
+            if(hparser.current_name() == name)
+              return hr.second.as_string();
+        }
       return { };
     };
 
@@ -136,6 +143,20 @@ main()
       return false;
     };
 
+    auto set_extension = [](auto& headers, const char* name, const char* value) {
+      for(size_t k = 0; k != headers.size(); ++k)
+        if(headers.at(k).first == "Sec-WebSocket-Extensions") {
+          HTTP_Header_Parser hparser;
+          hparser.reload(headers.at(k).second.as_string());
+          while(hparser.next_element())
+            if(hparser.current_name() == name) {
+              headers.mut(k).second = cow_string(value);
+              return true;
+            }
+        }
+      return false;
+    };
+
     for(const char* extension : {
       "permessage-deflate;",
       "permessage-deflate; \t",
@@ -144,12 +165,12 @@ main()
       WebSocket_Frame_Parser cli, srv;
       req.clear();
       cli.create_handshake_request(req);
-      req.headers.mut(req.headers.size() - 1).second = cow_string(extension);
+      POSEIDON_TEST_CHECK(set_extension(req.headers, "permessage-deflate", extension));
       srv.accept_handshake_request(resp, socket, req);
       POSEIDON_TEST_CHECK(srv.is_server_mode());
       POSEIDON_TEST_CHECK(get_extension(resp.headers) == "permessage-deflate");
 
-      resp.headers.mut(resp.headers.size() - 1).second = cow_string(extension);
+      POSEIDON_TEST_CHECK(set_extension(resp.headers, "permessage-deflate", extension));
       cli.accept_handshake_response(resp);
       POSEIDON_TEST_CHECK(cli.is_client_mode());
       POSEIDON_TEST_CHECK(cli.pmce_sender_window_bits() == 15);
@@ -165,7 +186,7 @@ main()
       WebSocket_Frame_Parser cli, srv;
       req.clear();
       cli.create_handshake_request(req);
-      req.headers.mut(req.headers.size() - 1).second = cow_string(offer);
+      POSEIDON_TEST_CHECK(set_extension(req.headers, "permessage-deflate", offer));
       srv.accept_handshake_request(resp, socket, req);
       POSEIDON_TEST_CHECK(srv.is_server_mode());
       POSEIDON_TEST_CHECK(srv.pmce_sender_window_bits() == 0);
@@ -179,9 +200,9 @@ main()
     req.clear();
     parser.create_handshake_request(req);
     POSEIDON_TEST_CHECK(get_extension(req.headers) == "permessage-deflate; client_max_window_bits");
-    req.headers.mut(req.headers.size() - 1).second =
-        &"permessage-deflate; unknown, permessage-deflate; server_no_context_takeover; "
-         "server_max_window_bits=15; client_max_window_bits=10";
+    POSEIDON_TEST_CHECK(set_extension(req.headers, "permessage-deflate",
+        "permessage-deflate; unknown, permessage-deflate; server_no_context_takeover; "
+        "server_max_window_bits=15; client_max_window_bits=10"));
     parser2.clear();
     parser2.accept_handshake_request(resp, socket, req);
     POSEIDON_TEST_CHECK(parser2.is_server_mode());
@@ -212,7 +233,7 @@ main()
       cli.create_handshake_request(req);
       srv.accept_handshake_request(resp, socket, req);
       POSEIDON_TEST_CHECK(get_extension(resp.headers) == "permessage-deflate");
-      POSEIDON_TEST_CHECK(set_header(resp.headers, "Sec-WebSocket-Extensions", response));
+      POSEIDON_TEST_CHECK(set_extension(resp.headers, "permessage-deflate", response));
       cli.accept_handshake_response(resp);
       POSEIDON_TEST_CHECK(cli.error());
       POSEIDON_TEST_CHECK(!cli.is_client_mode());
@@ -251,25 +272,19 @@ main()
       POSEIDON_TEST_CHECK(cli.pmce_receiver_window_bits() == 15);
     }
 
-    // Loopback addresses shall not offer PMCE.
-    for(const char* host : { "localhost", "LocalHost", "127.0.0.1", "::1" }) {
-      WebSocket_Frame_Parser cli;
-      req.clear();
-      req.host = cow_string(host);
-      cli.create_handshake_request(req);
-      POSEIDON_TEST_CHECK(get_extension(req.headers).empty());
-    }
-
-    for(const char* host : { "example.com", "192.0.2.1", "2001:db8::1" }) {
+    // Extension offers are unconditional; the server enforces address policies.
+    for(const char* host : { "localhost", "LocalHost", "127.0.0.1", "::1",
+                             "example.com", "192.0.2.1", "2001:db8::1" }) {
       WebSocket_Frame_Parser cli;
       req.clear();
       req.host = cow_string(host);
       cli.create_handshake_request(req);
       POSEIDON_TEST_CHECK(get_extension(req.headers) ==
           "permessage-deflate; client_max_window_bits");
+      POSEIDON_TEST_CHECK(get_extension(req.headers, "zero-masking") == "zero-masking");
     }
 
-    // Loopback connections shall not negotiate PMCE on the server side.
+    // Loopback connections shall negotiate zero-masking instead of PMCE.
     {
       WebSocket_Frame_Parser cli, srv;
       req.clear();
@@ -281,11 +296,104 @@ main()
       srv.accept_handshake_request(resp, loopback_socket, req);
       POSEIDON_TEST_CHECK(srv.is_server_mode());
       POSEIDON_TEST_CHECK(get_extension(resp.headers).empty());
+      POSEIDON_TEST_CHECK(get_extension(resp.headers, "zero-masking") == "zero-masking");
+      POSEIDON_TEST_CHECK(srv.ext_zero_masking());
       POSEIDON_TEST_CHECK(srv.pmce_compression_level() == 0);
 
       cli.accept_handshake_response(resp);
       POSEIDON_TEST_CHECK(cli.is_client_mode());
+      POSEIDON_TEST_CHECK(cli.ext_zero_masking());
       POSEIDON_TEST_CHECK(cli.pmce_compression_level() == 0);
+
+      srv.clear();
+      POSEIDON_TEST_CHECK(!srv.ext_zero_masking());
+    }
+
+    // zero-masking is accepted only for private and loopback connections.
+    {
+      WebSocket_Frame_Parser cli, srv;
+      req.clear();
+      cli.create_handshake_request(req);
+      POSEIDON_TEST_CHECK(get_extension(req.headers, "zero-masking") == "zero-masking");
+
+      IPv6_Address private_addr;
+      POSEIDON_TEST_CHECK(private_addr.parse("10.0.0.1:1") != 0);
+      Empty_Socket private_socket(private_addr);
+
+      srv.accept_handshake_request(resp, private_socket, req);
+      POSEIDON_TEST_CHECK(srv.is_server_mode());
+      POSEIDON_TEST_CHECK(srv.pmce_compression_level() != 0);
+      POSEIDON_TEST_CHECK(srv.ext_zero_masking());
+      POSEIDON_TEST_CHECK(get_extension(resp.headers) == "permessage-deflate");
+      POSEIDON_TEST_CHECK(get_extension(resp.headers, "zero-masking") == "zero-masking");
+
+      cli.accept_handshake_response(resp);
+      POSEIDON_TEST_CHECK(cli.is_client_mode());
+      POSEIDON_TEST_CHECK(cli.pmce_compression_level() != 0);
+      POSEIDON_TEST_CHECK(cli.ext_zero_masking());
+    }
+
+    // zero-masking is not accepted for public connections.
+    {
+      WebSocket_Frame_Parser cli, srv;
+      req.clear();
+      cli.create_handshake_request(req);
+
+      IPv6_Address public_addr;
+      POSEIDON_TEST_CHECK(public_addr.parse("8.8.8.8:1") != 0);
+      Empty_Socket public_socket(public_addr);
+
+      srv.accept_handshake_request(resp, public_socket, req);
+      POSEIDON_TEST_CHECK(srv.is_server_mode());
+      POSEIDON_TEST_CHECK(!srv.ext_zero_masking());
+      POSEIDON_TEST_CHECK(get_extension(resp.headers, "zero-masking").empty());
+
+      cli.accept_handshake_response(resp);
+      POSEIDON_TEST_CHECK(cli.is_client_mode());
+      POSEIDON_TEST_CHECK(!cli.ext_zero_masking());
+    }
+
+    // zero-masking must not have attributes.
+    {
+      WebSocket_Frame_Parser cli, srv;
+      req.clear();
+      cli.create_handshake_request(req);
+      POSEIDON_TEST_CHECK(set_extension(req.headers, "zero-masking", "zero-masking; foo"));
+
+      IPv6_Address private_addr;
+      POSEIDON_TEST_CHECK(private_addr.parse("10.0.0.1:1") != 0);
+      Empty_Socket private_socket(private_addr);
+
+      srv.accept_handshake_request(resp, private_socket, req);
+      POSEIDON_TEST_CHECK(srv.is_server_mode());
+      POSEIDON_TEST_CHECK(!srv.ext_zero_masking());
+      POSEIDON_TEST_CHECK(get_extension(resp.headers, "zero-masking").empty());
+    }
+
+    // A zero-masking response with attributes or duplicates is invalid.
+    {
+      WebSocket_Frame_Parser cli, srv;
+      req.clear();
+      cli.create_handshake_request(req);
+      srv.accept_handshake_request(resp, socket, req);
+      resp.headers.emplace_back(&"Sec-WebSocket-Extensions", &"zero-masking; foo");
+      cli.accept_handshake_response(resp);
+      POSEIDON_TEST_CHECK(cli.error());
+      POSEIDON_TEST_CHECK(!cli.is_client_mode());
+      POSEIDON_TEST_CHECK(!cli.ext_zero_masking());
+    }
+
+    {
+      WebSocket_Frame_Parser cli, srv;
+      req.clear();
+      cli.create_handshake_request(req);
+      srv.accept_handshake_request(resp, socket, req);
+      resp.headers.emplace_back(&"Sec-WebSocket-Extensions", &"zero-masking");
+      resp.headers.emplace_back(&"Sec-WebSocket-Extensions", &"zero-masking");
+      cli.accept_handshake_response(resp);
+      POSEIDON_TEST_CHECK(cli.error());
+      POSEIDON_TEST_CHECK(!cli.is_client_mode());
+      POSEIDON_TEST_CHECK(!cli.ext_zero_masking());
     }
 
     // Offers are examined in order, and the first acceptable one is taken.
@@ -320,7 +428,7 @@ main()
       WebSocket_Frame_Parser cli, srv;
       req.clear();
       cli.create_handshake_request(req);
-      POSEIDON_TEST_CHECK(set_header(req.headers, "Sec-WebSocket-Extensions", c.offer));
+      POSEIDON_TEST_CHECK(set_extension(req.headers, "permessage-deflate", c.offer));
       srv.accept_handshake_request(resp, socket, req);
       POSEIDON_TEST_CHECK(srv.is_server_mode());
       POSEIDON_TEST_CHECK(get_extension(resp.headers) == c.extension);
@@ -335,7 +443,7 @@ main()
       WebSocket_Frame_Parser cli, srv;
       req.clear();
       cli.create_handshake_request(req);
-      POSEIDON_TEST_CHECK(set_header(req.headers, "Sec-WebSocket-Extensions",
+      POSEIDON_TEST_CHECK(set_extension(req.headers, "permessage-deflate",
           "permessage-deflate; server_max_window_bits=10"));
       req.headers.emplace_back(&"Sec-WebSocket-Extensions",
                                &"permessage-deflate; server_max_window_bits=12");
@@ -356,7 +464,7 @@ main()
       WebSocket_Frame_Parser cli, srv;
       req.clear();
       cli.create_handshake_request(req);
-      POSEIDON_TEST_CHECK(set_header(req.headers, "Sec-WebSocket-Extensions",
+      POSEIDON_TEST_CHECK(set_extension(req.headers, "permessage-deflate",
           "permessage-deflate; unknown"));
       req.headers.emplace_back(&"Sec-WebSocket-Extensions",
                                &"permessage-deflate; server_max_window_bits=12");
@@ -372,7 +480,7 @@ main()
       WebSocket_Frame_Parser cli, srv;
       req.clear();
       cli.create_handshake_request(req);
-      POSEIDON_TEST_CHECK(set_header(req.headers, "Sec-WebSocket-Extensions",
+      POSEIDON_TEST_CHECK(set_extension(req.headers, "permessage-deflate",
           "permessage-deflate; server_max_window_bits=10"));
       req.headers.emplace_back(&"Sec-WebSocket-Extensions",
                                &"permessage-deflate; unknown");
@@ -405,7 +513,7 @@ main()
       req.clear();
       cli.create_handshake_request(req);
       srv.accept_handshake_request(resp, socket, req);
-      POSEIDON_TEST_CHECK(set_header(resp.headers, "Sec-WebSocket-Extensions", c.response));
+      POSEIDON_TEST_CHECK(set_extension(resp.headers, "permessage-deflate", c.response));
       cli.accept_handshake_response(resp);
       POSEIDON_TEST_CHECK(!cli.error());
       POSEIDON_TEST_CHECK(cli.is_client_mode());

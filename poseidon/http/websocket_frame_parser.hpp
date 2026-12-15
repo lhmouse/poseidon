@@ -41,6 +41,7 @@ class WebSocket_Frame_Parser
     bool m_pmce_sender_no_context_takeover = false;
     uint8_t m_pmce_sender_window_bits = 0;
     uint8_t m_pmce_receiver_window_bits = 0;
+    bool m_ext_zero_masking = false;
     uint64_t m_max_message_length = 0;
 
   public:
@@ -137,6 +138,13 @@ class WebSocket_Frame_Parser
         return this->m_pmce_receiver_window_bits;
       }
 
+    // Returns whether the masking key should always be zero.
+    bool
+    ext_zero_masking() const noexcept
+      {
+        return this->m_ext_zero_masking;
+      }
+
     // Clears the current complete frame, so the parser can start the next one.
     void
     next_frame() noexcept;
@@ -155,7 +163,7 @@ class WebSocket_Frame_Parser
     // and `req.raw_query` or append new headers to `req.headers`. After this
     // function returns, `req` shall be sent to a WebSocket server without a
     // request body. This function requests PMCE unless compression is disabled
-    // by configuration or the target host is loopback.
+    // by configuration, and always offers the `zero-masking` extension.
     void
     create_handshake_request(HTTP_Request_Headers& req);
 
@@ -164,7 +172,8 @@ class WebSocket_Frame_Parser
     // back to the WebSocket client verbatim, without a response body.
     // This function enables PMCE for a supported offer unless compression is
     // disabled by configuration or the remote address of `socket` is a loopback
-    // address.
+    // address. It also accepts the `zero-masking` extension for private or
+    // loopback connections.
     // This function doesn't report errors directly. After this function returns,
     // if `resp.status` equals `101`, a WebSocket connection will have been
     // established. Otherwise, the handshake will have failed and the connection

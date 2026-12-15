@@ -150,6 +150,29 @@ struct PerMessage_Deflate
       }
   };
 
+struct Zero_Masking
+  {
+    uint8_t accepted = false;
+
+    bool
+    use_hparser(HTTP_Header_Parser& hparser)
+      {
+        if(this->accepted != false)
+          return false;
+
+        // The extension takes no attribute.
+        if(hparser.next_attribute())
+          return false;
+
+        if(hparser.error())
+          return false;
+
+        // Accept zero-masking now.
+        this->accepted = true;
+        return true;
+      }
+  };
+
 }  // namespace
 
 WebSocket_Frame_Parser::
@@ -187,6 +210,7 @@ clear() noexcept
     this->m_pmce_sender_no_context_takeover = false;
     this->m_pmce_sender_window_bits = 0;
     this->m_pmce_receiver_window_bits = 0;
+    this->m_ext_zero_masking = false;
     this->next_frame();
   }
 
@@ -216,12 +240,12 @@ create_handshake_request(HTTP_Request_Headers& req)
     sec_ws.make_key_str(this);
     req.headers.emplace_back(&"Sec-WebSocket-Key", cow_string(sec_ws.key_str, 24));
 
-    if((this->m_default_compression_level != 0)
-        && !(::asteria::ascii_ci_equal(req.host.data(), req.host.size(), "localhost", 9)
-             || (req.host == "127.0.0.1")
-             || (req.host == "::1")))
+    // Append extensions.
+    if(this->m_default_compression_level != 0)
       req.headers.emplace_back(&"Sec-WebSocket-Extensions",
                                &"permessage-deflate; client_max_window_bits");
+
+    req.headers.emplace_back(&"Sec-WebSocket-Extensions", &"zero-masking");
 
     // Await the response. This cannot fail, so `m_wsf` is not updated.
     this->m_wshs = wshs_c_req_sent;
@@ -279,6 +303,7 @@ accept_handshake_request(HTTP_Response_Headers& resp,
     Sec_WebSocket sec_ws;
     IP_Address_Class addr_cls = socket.remote_address().classify();
     PerMessage_Deflate pmce;
+    Zero_Masking zme;
 
     HTTP_Header_Parser hparser;
     for(const auto& hr : req.headers)
@@ -325,6 +350,10 @@ accept_handshake_request(HTTP_Response_Headers& resp,
           if(hparser.current_name() == "permessage-deflate") {
             if(addr_cls != ip_address_loopback)
               pmce.use_hparser(hparser, from_client, this->m_default_compression_level);
+          }
+          else if(hparser.current_name() == "zero-masking") {
+            if((addr_cls == ip_address_private) || (addr_cls == ip_address_loopback))
+              zme.use_hparser(hparser);
           }
 
         if(hparser.error())
@@ -392,6 +421,13 @@ accept_handshake_request(HTTP_Response_Headers& resp,
       resp.headers.emplace_back(&"Sec-WebSocket-Extensions", pmce_fmt.extract_string());
     }
 
+    if(zme.accepted) {
+      // Accept zero-masking extension from the client.
+      this->m_ext_zero_masking = true;
+
+      resp.headers.emplace_back(&"Sec-WebSocket-Extensions", &"zero-masking");
+    }
+
     // For the server, this connection has now been established.
     this->m_wshs = wshs_s_accepted;
     this->m_wsf = wsf_p_opcode;
@@ -421,6 +457,7 @@ accept_handshake_response(const HTTP_Response_Headers& resp)
     bool upgrade_websocket = false;
     char sec_ws_accept_resp[29] = "";
     PerMessage_Deflate pmce;
+    Zero_Masking zme;
 
     HTTP_Header_Parser hparser;
     for(const auto& hr : resp.headers)
@@ -455,13 +492,17 @@ accept_handshake_response(const HTTP_Response_Headers& resp)
         // Sec-WebSocket-Extensions: permessage-deflate; client_max_window_bits
         // The header field may appear multiple times, which is logically the
         // same as a single field containing all elements. As we have requested
-        // only PMCE, anything else would not have been offered by us, and PMCE
-        // must not be accepted more than once.
+        // only PMCE and zero-masking, anything else would not have been offered
+        // by us, and each extension must not be accepted more than once.
         // Reference: https://errata.rfc-editor.org/eid3433/
         hparser.reload(hr.second.as_string());
         while(hparser.next_element())
           if(hparser.current_name() == "permessage-deflate") {
             if(!pmce.use_hparser(hparser, from_server, this->m_default_compression_level))
+              return;
+          }
+          else if(hparser.current_name() == "zero-masking") {
+            if(!zme.use_hparser(hparser))
               return;
           }
           else
@@ -502,6 +543,9 @@ accept_handshake_response(const HTTP_Response_Headers& resp)
       if(pmce.client_max_window_bits != 0)
         this->m_pmce_sender_window_bits = pmce.client_max_window_bits;
     }
+
+    if(zme.accepted)
+      this->m_ext_zero_masking = true;
 
     // For the client, this connection has now been established.
     this->m_wshs = wshs_c_accepted;

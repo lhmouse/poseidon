@@ -87,6 +87,33 @@ main()
       server.next_frame();
     }
 
+    // A zero masking key shall leave the payload unchanged.
+    {
+      header.clear();
+      header.opcode = ws_opcode_BINARY;
+      header.fin = true;
+      header.masked = 1;
+      header.masking_key = 0;
+      header.payload_len = sizeof(expected_payload);
+
+      fmt.clear_string();
+      header.encode(fmt);
+      auto encoded = fmt.extract_string();
+      data.putn(encoded.data(), encoded.size());
+      data.putn(expected_payload, sizeof(expected_payload));
+      server.parse_frame_header_from_stream(data);
+      POSEIDON_TEST_CHECK(!server.error());
+      POSEIDON_TEST_CHECK(server.frame_header_complete());
+      POSEIDON_TEST_CHECK(server.frame_header().masking_key == 0);
+
+      server.parse_frame_payload_from_stream(data);
+      POSEIDON_TEST_CHECK(server.frame_payload_complete());
+      POSEIDON_TEST_CHECK(data.empty());
+      POSEIDON_TEST_CHECK(xmemeq(server.frame_payload().data(),
+                                expected_payload, sizeof(expected_payload)));
+      server.next_frame();
+    }
+
     // Frame header validation. Errors are sticky, so every case has its own parser.
     auto parse_header = [&](WebSocket_Frame_Parser& p, WS_Opcode opcode, bool fin, unsigned rsv,
                             uint64_t len, bool masked) {
@@ -115,7 +142,13 @@ main()
       HTTP_Response_Headers hresp;
       cli.create_handshake_request(hreq);
       if(!pmce)
-        hreq.headers.erase(hreq.headers.size() - 1);
+        for(size_t k = 0; k != hreq.headers.size(); ++k)
+          if((hreq.headers.at(k).first == "Sec-WebSocket-Extensions")
+              && (hreq.headers.at(k).second.as_string() ==
+                  "permessage-deflate; client_max_window_bits")) {
+            hreq.headers.erase(k, 1);
+            break;
+          }
       p.accept_handshake_request(hresp, socket, hreq);
       POSEIDON_TEST_CHECK(p.is_server_mode());
       POSEIDON_TEST_CHECK((p.pmce_compression_level() != 0) == pmce);
