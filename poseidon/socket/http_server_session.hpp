@@ -17,7 +17,7 @@ class HTTP_Server_Session
   {
   private:
     HTTP_Request_Parser m_req_parser;
-    atomic_relaxed<bool> m_upgrade_ack;
+    atomic_acq_rel<bool> m_upgrade_ack;
 
   public:
     // Constructs a socket for incoming connections.

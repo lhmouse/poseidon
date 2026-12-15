@@ -19,7 +19,7 @@ class HTTP_Client_Session
     HTTP_Response_Parser m_resp_parser;
     cow_string m_default_host_name;
     uint16_t m_default_host_port;
-    atomic_relaxed<bool> m_upgrade_ack;
+    atomic_acq_rel<bool> m_upgrade_ack;
 
     mutable Mutex m_pipeline_mutex;
     linear_buffer m_pipeline;

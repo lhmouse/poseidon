@@ -55,20 +55,8 @@ do_abstract_socket_on_closed()
 
 void
 WSS_Client_Session::
-do_on_https_response_headers(HTTP_Method /*method*/, HTTP_Response_Headers& /*resp*/)
+do_on_https_response_headers(HTTP_Method /*method*/, HTTP_Response_Headers& resp)
   {
-  }
-
-void
-WSS_Client_Session::
-do_on_https_response_finish(HTTP_Response_Headers&& resp, linear_buffer&& /*data*/)
-  {
-    if(!this->m_handshake_req) {
-      // ???
-      this->do_call_on_wss_close_once(ws_status_unexpected_error, "no handshake sent?");
-      return;
-    }
-
     // Accept the handshake response.
     this->m_parser.accept_handshake_response(resp);
 
@@ -78,9 +66,21 @@ do_on_https_response_finish(HTTP_Response_Headers&& resp, linear_buffer&& /*data
       return;
     }
 
-    // Initialize extensions.
+    // Initialize extensions. This must happen before `m_upgrade_ack` is stored;
+    // otherwise it might result in a race condition with `ws_send()`.
     if(this->m_parser.pmce_sender_window_bits() != 0)
       this->m_pmce_opt = new_uni<WebSocket_Deflator>(this->m_parser);
+  }
+
+void
+WSS_Client_Session::
+do_on_https_response_finish(HTTP_Response_Headers&& /*resp*/, linear_buffer&& /*data*/)
+  {
+    if(!this->m_handshake_req) {
+      // ???
+      this->do_call_on_wss_close_once(ws_status_unexpected_error, "no handshake sent?");
+      return;
+    }
 
     this->do_on_wss_connected(move(*(this->m_handshake_req)));
     this->m_handshake_req.reset();
