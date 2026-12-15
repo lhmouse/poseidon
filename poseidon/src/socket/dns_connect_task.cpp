@@ -11,16 +11,12 @@
 namespace poseidon {
 
 DNS_Connect_Task::
-DNS_Connect_Task(Network_Scheduler& scheduler,
-      const shptr<Abstract_Socket>& socket, const cow_string& host, uint16_t port)
+DNS_Connect_Task(Network_Scheduler& scheduler, const shptr<Abstract_Socket>& socket,
+      const cow_string& host, uint16_t port)
+  :
+    m_scheduler(&scheduler), m_wsock(POSEIDON_CHECK(socket)),
+    m_host(host), m_port(port)
   {
-    if(!socket)
-      POSEIDON_THROW(("Null socket pointer not valid"));
-
-    this->m_scheduler = &scheduler;
-    this->m_wsock = socket;
-    this->m_host = host;
-    this->m_port = port;
   }
 
 DNS_Connect_Task::
