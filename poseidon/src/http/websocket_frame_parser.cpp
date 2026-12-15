@@ -580,6 +580,7 @@ parse_frame_header_from_stream(linear_buffer& data)
         this->m_header.fin = mask_len_rsv_opcode >> 7 & 1;
         this->m_header.padding_1 = mask_len_rsv_opcode >> 8 & 127;
         this->m_header.masked = mask_len_rsv_opcode >> 15 & 1;
+        this->m_header.masking_key = 0;
         ::std::atomic_signal_fence(::std::memory_order_acq_rel);  // workaround for optimizer bug
 
         if((this->m_wshs == wshs_s_accepted) && (this->m_header.masked == 0)) {
@@ -715,7 +716,9 @@ parse_frame_payload_from_stream(linear_buffer& data)
             "WebSocket message length limit exceeded: `$1` > `$2`"),
             this->m_payload.size() + navail, this->m_max_message_length);
 
-      this->m_header.mask_payload(data.mut_data(), navail);
+      if(this->m_header.masking_key != 0)
+        this->m_header.mask_payload(data.mut_data(), navail);
+
       this->m_payload.putn(data.data(), navail);
       ASTERIA_ASSERT(navail <= data.size());
       data.discard(navail);
