@@ -185,6 +185,7 @@ struct Easy_HWSS_Server_Session final
           }
 
           session_iter->second.events.push_back(move(event));
+          this->m_pipelined = true;
         }
         catch(exception& stdex) {
           POSEIDON_LOG_ERROR(("Could not push network event: $1"), stdex);
@@ -269,7 +270,6 @@ struct Easy_HWSS_Server_Session final
           event.data = move(data);
         }
         this->do_push_event_common(move(event));
-        this->m_pipelined = true;
       }
 
     virtual
