@@ -108,9 +108,9 @@ do_abstract_socket_on_readable()
       }
       catch(exception& stdex) {
         POSEIDON_LOG_ERROR((
-            "TCP socket accept error: ${errno:full}",
+            "TCP socket accept error: $3",
             "[TCP acceptor `$1` (class `$2`)]"),
-            this, typeid(*this));
+            this, typeid(*this), stdex);
       }
 
       if(client && !scheduled) {
