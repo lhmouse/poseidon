@@ -558,9 +558,11 @@ create_runtime_error(const Abstract_Log_Composer& composer);
     while(false)  // no semicolon
 
 #define POSEIDON_CHECK(...)  \
-  (static_cast<bool>(__VA_ARGS__)  \
-    ? void()  \
-    : POSEIDON_THROW(("POSEIDON_CHECK: " #__VA_ARGS__)));
+    ([&]() -> decltype(auto) {  \
+        if(auto&& r_ueKee4Ch = (__VA_ARGS__))  \
+          return static_cast<decltype(r_ueKee4Ch)>(r_ueKee4Ch);  \
+        POSEIDON_THROW(("POSEIDON_CHECK: " #__VA_ARGS__));  \
+      }())  // end of macro
 
 // Base types
 class Once;
