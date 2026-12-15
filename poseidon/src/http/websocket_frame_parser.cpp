@@ -9,12 +9,19 @@
 #include "../../base/config_file.hpp"
 #include "../../static/main_config.hpp"
 #include "../../socket/enums.hpp"
+#include "../../socket/abstract_socket.hpp"
 #include "../../utils.hpp"
 #define OPENSSL_API_COMPAT  0x10100000L
 #include <openssl/sha.h>
 #include <openssl/evp.h>
 namespace poseidon {
 namespace {
+
+enum From : uint8_t
+  {
+    from_client = 0,
+    from_server = 1,
+  };
 
 struct Sec_WebSocket
   {
@@ -55,7 +62,7 @@ struct PerMessage_Deflate
     uint8_t client_max_window_bits = 0;
 
     bool
-    use_hparser(HTTP_Header_Parser& hparser, uint8_t req_compression_level, bool is_offer)
+    use_hparser(HTTP_Header_Parser& hparser, From from, uint8_t req_compression_level)
       {
         if(this->compression_level != 0)
           return false;
@@ -63,7 +70,6 @@ struct PerMessage_Deflate
         // Clear existent parameters. In case of errors, we return immediately.
         // PMCE is accepted only if all parameters are valid and accepted.
         // https://datatracker.ietf.org/doc/html/rfc7692
-        this->compression_level = 0;
         this->server_no_context_takeover = false;
         this->server_max_window_bits = 0;
         this->client_no_context_takeover = false;
@@ -103,7 +109,7 @@ struct PerMessage_Deflate
             // whole. If a server announces a window of 8 bits, however, the
             // client may decompress with 9 bits, which is always sufficient.
             int64_t value = hparser.current_value().as_integer();
-            if((value == 8) && !is_offer)
+            if((value == 8) && (from == from_server))
               value = 9;
             else if((value < 9) || (value > 15))
               return false;
@@ -115,7 +121,7 @@ struct PerMessage_Deflate
             // window that the client will use, in number of bits. A client
             // offer may leave the value out to inform the server that it
             // supports this parameter.
-            if(is_offer && hparser.current_value().is_null())
+            if((from == from_client) && hparser.current_value().is_null())
               continue;
             else if(!hparser.current_value().is_integer())
               return false;
@@ -125,7 +131,7 @@ struct PerMessage_Deflate
             // announces a window of 8 bits, however, the server may respond
             // with 9 bits, which the client may then use to compress.
             int64_t value = hparser.current_value().as_integer();
-            if((value == 8) && is_offer)
+            if((value == 8) && (from == from_client))
               value = 9;
             else if((value < 9) || (value > 15))
               return false;
@@ -223,7 +229,8 @@ create_handshake_request(HTTP_Request_Headers& req)
 
 void
 WebSocket_Frame_Parser::
-accept_handshake_request(HTTP_Response_Headers& resp, const HTTP_Request_Headers& req)
+accept_handshake_request(HTTP_Response_Headers& resp,
+      const Abstract_Socket& socket, const HTTP_Request_Headers& req)
   {
     if(this->m_wshs != wshs_pending)
       POSEIDON_THROW((
@@ -270,6 +277,7 @@ accept_handshake_request(HTTP_Response_Headers& resp, const HTTP_Request_Headers
     bool upgrade_websocket = false;
     bool websocket_version = false;
     Sec_WebSocket sec_ws;
+    IP_Address_Class addr_cls = socket.remote_address().classify();
     PerMessage_Deflate pmce;
 
     HTTP_Header_Parser hparser;
@@ -315,8 +323,8 @@ accept_handshake_request(HTTP_Response_Headers& resp, const HTTP_Request_Headers
         hparser.reload(hr.second.as_string());
         while(hparser.next_element())
           if(hparser.current_name() == "permessage-deflate") {
-            // This function sets `compression_level` if the offer is acceptable.
-            pmce.use_hparser(hparser, this->m_default_compression_level, true);
+            if(addr_cls != ip_address_loopback)
+              pmce.use_hparser(hparser, from_client, this->m_default_compression_level);
           }
 
         if(hparser.error())
@@ -453,8 +461,7 @@ accept_handshake_response(const HTTP_Response_Headers& resp)
         hparser.reload(hr.second.as_string());
         while(hparser.next_element())
           if(hparser.current_name() == "permessage-deflate") {
-            // If the extension is not parseable, then the connection shall fail.
-            if(!pmce.use_hparser(hparser, this->m_default_compression_level, false))
+            if(!pmce.use_hparser(hparser, from_server, this->m_default_compression_level))
               return;
           }
           else

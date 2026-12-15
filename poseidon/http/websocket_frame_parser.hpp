@@ -163,13 +163,15 @@ class WebSocket_Frame_Parser
     // corresponding response from the server. The response headers shall be sent
     // back to the WebSocket client verbatim, without a response body.
     // This function enables PMCE for a supported offer unless compression is
-    // disabled by configuration.
+    // disabled by configuration or the remote address of `socket` is a loopback
+    // address.
     // This function doesn't report errors directly. After this function returns,
     // if `resp.status` equals `101`, a WebSocket connection will have been
     // established. Otherwise, the handshake will have failed and the connection
     // should be closed after the response message.
     void
-    accept_handshake_request(HTTP_Response_Headers& resp, const HTTP_Request_Headers& req);
+    accept_handshake_request(HTTP_Response_Headers& resp,
+          const Abstract_Socket& socket, const HTTP_Request_Headers& req);
 
     // Accepts a WebSocket handshake response from the server. On failure,
     // `error()` returns true and the connection is not established.

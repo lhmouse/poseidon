@@ -6,7 +6,24 @@
 #include "../poseidon/http/websocket_frame_parser.hpp"
 #include "../poseidon/http/http_request_headers.hpp"
 #include "../poseidon/http/http_response_headers.hpp"
+#include "../poseidon/socket/udp_socket.hpp"
 using namespace ::poseidon;
+
+struct Empty_Socket final
+  :
+    UDP_Socket
+  {
+    Empty_Socket()
+      :
+        UDP_Socket()
+      {
+      }
+
+    void
+    do_on_udp_packet(IPv6_Address&& /*addr*/, linear_buffer&& /*data*/) override
+      {
+      }
+  };
 
 int
 main()
@@ -16,8 +33,9 @@ main()
     HTTP_Request_Headers req;
     HTTP_Response_Headers resp;
     WebSocket_Frame_Parser client, server;
+    Empty_Socket socket;
     client.create_handshake_request(req);
-    server.accept_handshake_request(resp, req);
+    server.accept_handshake_request(resp, socket, req);
     POSEIDON_TEST_CHECK(server.is_server_mode());
 
     constexpr char expected_payload[126] = "split WebSocket payload";
@@ -98,7 +116,7 @@ main()
       cli.create_handshake_request(hreq);
       if(!pmce)
         hreq.headers.erase(hreq.headers.size() - 1);
-      p.accept_handshake_request(hresp, hreq);
+      p.accept_handshake_request(hresp, socket, hreq);
       POSEIDON_TEST_CHECK(p.is_server_mode());
       POSEIDON_TEST_CHECK((p.pmce_compression_level() != 0) == pmce);
     };
@@ -108,7 +126,7 @@ main()
       HTTP_Request_Headers hreq;
       HTTP_Response_Headers hresp;
       p.create_handshake_request(hreq);
-      srv.accept_handshake_request(hresp, hreq);
+      srv.accept_handshake_request(hresp, socket, hreq);
       p.accept_handshake_response(hresp);
       POSEIDON_TEST_CHECK(p.is_client_mode());
     };

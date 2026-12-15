@@ -266,7 +266,7 @@ do_ws_complete_handshake(HTTP_Request_Headers&& req)
 
     // Send the handshake response.
     HTTP_Response_Headers resp;
-    this->m_parser.accept_handshake_request(resp, req);
+    this->m_parser.accept_handshake_request(resp, *this, req);
     this->http_response(req.method, resp, "");
 
     if(req.method == http_method_OPTIONS)
