@@ -12,7 +12,7 @@ Easy_HWS_Server my_server;
 void
 my_server_callback(const shptr<WS_Server_Session>& session,
       Abstract_Fiber& /*fiber*/, Easy_HWS_Server::Event_Type event,
-      HTTP_Request_Headers&& http_req,linear_buffer&& data)
+      HTTP_Request_Headers&& http_req, linear_buffer&& data)
   {
     switch(event) {
       case Easy_HWS_Server::event_http: {
