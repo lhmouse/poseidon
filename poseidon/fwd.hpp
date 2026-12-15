@@ -551,11 +551,11 @@ create_runtime_error(const Abstract_Log_Composer& composer);
              })))
 
 #define POSEIDON_CATCH_EVERYTHING(...)  \
-  do  \
-    try { static_cast<void>(__VA_ARGS__);  }  \
-    catch(::std::exception& ex_si8R)  \
-    { POSEIDON_LOG_WARN(("POSEIDON_CATCH_EVERYTHING: $1"), ex_si8R);  }  \
-  while(false)  // no semicolon
+    do  \
+      try { static_cast<void>(__VA_ARGS__);  }  \
+      catch(::std::exception& ex_pha6Koob)  \
+      { POSEIDON_LOG_WARN(("POSEIDON_CATCH_EVERYTHING: $1"), ex_pha6Koob);  }  \
+    while(false)  // no semicolon
 
 #define POSEIDON_CHECK(...)  \
   (static_cast<bool>(__VA_ARGS__)  \
