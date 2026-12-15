@@ -48,9 +48,13 @@ void
 WS_Client_Session::
 do_abstract_socket_on_closed()
   {
+    if(this->m_closure_notified)
+      return;
+
+    this->m_closure_notified = true;
     char sbuf[1024];
     const char* str = ::strerror_r(errno, sbuf, sizeof(sbuf));
-    this->do_call_on_ws_close_once(ws_status_no_close_frame, str);
+    this->do_on_ws_close(ws_status_no_close_frame, str);
   }
 
 void
