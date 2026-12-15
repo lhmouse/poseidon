@@ -26,8 +26,8 @@ struct HTTP_Request_Headers
         uint8_t close_after_content : 1;
       };
     };
-    cow_string raw_path;
-    cow_string raw_query;
+    cow_string wire_path;
+    cow_string wire_query;
     cow_bivector<HTTP_Field_Name, HTTP_Value> headers;
 
     HTTP_Request_Headers() noexcept = default;
@@ -43,8 +43,8 @@ struct HTTP_Request_Headers
         ::std::swap(this->method, other.method);
         this->host.swap(other.host);
         ::std::swap(this->packed_fields_1, other.packed_fields_1);
-        this->raw_path.swap(other.raw_path);
-        this->raw_query.swap(other.raw_query);
+        this->wire_path.swap(other.wire_path);
+        this->wire_query.swap(other.wire_query);
         this->headers.swap(other.headers);
         return *this;
       }
@@ -56,16 +56,16 @@ struct HTTP_Request_Headers
         this->method = http_method_null;
         this->host.clear();
         this->packed_fields_1 = 0;
-        this->raw_path.clear();
-        this->raw_query.clear();
+        this->wire_path.clear();
+        this->wire_query.clear();
         this->headers.clear();
       }
 
-    // Percent-encodes an arbitrary path and assigns it to `raw_path`.
+    // Percent-encodes an arbitrary path and assigns it to `wire_path`.
     void
     set_path(chars_view path);
 
-    // Percent-encodes a key-value pair and appends it to `raw_query`.
+    // Percent-encodes a key-value pair and appends it to `wire_query`.
     void
     append_query(chars_view key, chars_view value);
 

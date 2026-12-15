@@ -61,7 +61,7 @@ my_timer_callback(const shptr<Abstract_Timer>& /*timer*/,
         req.set_path(&"/");
         req.headers.emplace_back(&"Connection", &"keep-alive");
         my_client_session->https_request(req, "");
-        POSEIDON_LOG_ERROR(("example HTTPS client: $1 $2"), req.method, req.raw_path);
+        POSEIDON_LOG_ERROR(("example HTTPS client: $1 $2"), req.method, req.wire_path);
         break;
       }
 
@@ -70,7 +70,7 @@ my_timer_callback(const shptr<Abstract_Timer>& /*timer*/,
         req.method = http_method_POST;
         req.set_path(&"/");
         my_client_session->https_request(req, "testdata");
-        POSEIDON_LOG_ERROR(("example HTTPS client: $1 $2"), req.method, req.raw_path);
+        POSEIDON_LOG_ERROR(("example HTTPS client: $1 $2"), req.method, req.wire_path);
         break;
       }
 
@@ -79,7 +79,7 @@ my_timer_callback(const shptr<Abstract_Timer>& /*timer*/,
         req.method = http_method_DELETE;
         req.set_path(&"/");
         my_client_session->https_request(req, "");
-        POSEIDON_LOG_ERROR(("example HTTPS client: $1 $2"), req.method, req.raw_path);
+        POSEIDON_LOG_ERROR(("example HTTPS client: $1 $2"), req.method, req.wire_path);
         break;
       }
 

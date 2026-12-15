@@ -231,8 +231,8 @@ connect(const cow_string& addr, const callback_type& callback)
     if(caddr.port.n == 0)
       caddr.port_num = 443;
 
-    if(caddr.path.n == 0)
-      caddr.path = &"/";
+    if(caddr.wire_path.n == 0)
+      caddr.wire_path = &"/";
 
     // Pre-allocate necessary objects. The entire operation will be atomic.
     if(!this->m_table)
@@ -240,8 +240,8 @@ connect(const cow_string& addr, const callback_type& callback)
 
     auto session = new_sh<Easy_WSS_Client_Session>(callback,
                       this->m_table, this->m_table->next_serial.xadd(1),
-                      cow_string(caddr.host), caddr.port_num, cow_string(caddr.path),
-                      cow_string(caddr.query));
+                      cow_string(caddr.host), caddr.port_num, cow_string(caddr.wire_path),
+                      cow_string(caddr.wire_query));
     auto dns_task = new_sh<DNS_Connect_Task>(network_scheduler,
                        session, cow_string(caddr.host), caddr.port_num);
 

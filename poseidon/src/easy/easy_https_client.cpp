@@ -213,13 +213,13 @@ connect(const cow_string& addr, const callback_type& callback)
       caddr.port_num = 443;
 
     // Disallow superfluous components.
-    if(caddr.path.n != 0)
+    if(caddr.wire_path.n != 0)
       POSEIDON_THROW(("URI path shall not be specified in address `$1`"), addr);
 
-    if(caddr.query.n != 0)
+    if(caddr.wire_query.n != 0)
       POSEIDON_THROW(("URI query shall not be specified in address `$1`"), addr);
 
-    if(caddr.fragment.n != 0)
+    if(caddr.wire_fragment.n != 0)
       POSEIDON_THROW(("URI fragment shall not be specified in address `$1`"), addr);
 
     // Pre-allocate necessary objects. The entire operation will be atomic.

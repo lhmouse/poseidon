@@ -9,7 +9,7 @@ namespace poseidon {
 
 WS_Client_Session::
 WS_Client_Session(const cow_string& host_name, uint16_t host_port,
-      const cow_string& raw_path, const cow_string& raw_query)
+      const cow_string& wire_path, const cow_string& wire_query)
   :
     HTTP_Client_Session(host_name, host_port)
   {
@@ -17,8 +17,8 @@ WS_Client_Session(const cow_string& host_name, uint16_t host_port,
     this->m_handshake_req->host = this->http_default_host_name();
     this->m_handshake_req->port = this->http_default_host_port();
     this->m_handshake_req->is_ssl = false;
-    this->m_handshake_req->raw_path = raw_path;
-    this->m_handshake_req->raw_query = raw_query;
+    this->m_handshake_req->wire_path = wire_path;
+    this->m_handshake_req->wire_query = wire_query;
     this->m_parser.create_handshake_request(*(this->m_handshake_req));
 
     // Send this in the constructor so user may queue their messages once the
@@ -247,7 +247,7 @@ do_on_ws_connected(HTTP_Request_Headers&& req)
     POSEIDON_LOG_INFO((
         "Connected WebSocket to `$3`: $4?$5",
         "[WebSocket client session `$1` (class `$2`)]"),
-        this, typeid(*this), this->remote_address(), req.raw_path, req.raw_query);
+        this, typeid(*this), this->remote_address(), req.wire_path, req.wire_query);
   }
 
 void

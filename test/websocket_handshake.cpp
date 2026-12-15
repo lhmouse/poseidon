@@ -48,7 +48,7 @@ main()
     HTTP_Request_Headers req;
     req.method = http_method_GET;
     req.http_version = http_version_1_1;
-    req.raw_path = &"/chat";
+    req.wire_path = &"/chat";
     req.headers.emplace_back(&"Host", &"server.example.com");
     req.headers.emplace_back(&"Upgrade", &"other/1, WebSocket");
     req.headers.emplace_back(&"Connection", &"keep-alive, uPgRaDe");

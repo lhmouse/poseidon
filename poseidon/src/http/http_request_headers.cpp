@@ -16,7 +16,7 @@ void
 HTTP_Request_Headers::
 set_path(chars_view path)
   {
-    this->raw_path.clear();
+    this->wire_path.clear();
 
     char seq[4] = "%";
     int dval;
@@ -32,7 +32,7 @@ set_path(chars_view path)
         case '.':
         case '/':
           // These characters are safe.
-          this->raw_path.push_back(path.p[k]);
+          this->wire_path.push_back(path.p[k]);
           break;
 
         default:
@@ -41,20 +41,20 @@ set_path(chars_view path)
           seq[1] = static_cast<char>(dval + '0' + ((9 - dval) >> 15 & 7));
           dval = static_cast<unsigned char>(path.p[k]) & 0x0F;
           seq[2] = static_cast<char>(dval + '0' + ((9 - dval) >> 15 & 7));
-          this->raw_path.append(seq, 3);
+          this->wire_path.append(seq, 3);
           break;
       }
 
-    if(this->raw_path == "")
-      this->raw_path = &"/";
+    if(this->wire_path == "")
+      this->wire_path = &"/";
   }
 
 void
 HTTP_Request_Headers::
 append_query(chars_view key, chars_view value)
   {
-    if(this->raw_query != "")
-      this->raw_query.push_back('&');
+    if(this->wire_query != "")
+      this->wire_query.push_back('&');
 
     char seq[4] = "%";
     int dval;
@@ -70,12 +70,12 @@ append_query(chars_view key, chars_view value)
         case '.':
         case '/':
           // These characters are safe.
-          this->raw_query.push_back(key.p[k]);
+          this->wire_query.push_back(key.p[k]);
           break;
 
         case ' ':
           // This is a special case.
-          this->raw_query.push_back('+');
+          this->wire_query.push_back('+');
           break;
 
         default:
@@ -84,11 +84,11 @@ append_query(chars_view key, chars_view value)
           seq[1] = static_cast<char>(dval + '0' + ((9 - dval) >> 15 & 7));
           dval = static_cast<unsigned char>(key.p[k]) & 0x0F;
           seq[2] = static_cast<char>(dval + '0' + ((9 - dval) >> 15 & 7));
-          this->raw_query.append(seq, 3);
+          this->wire_query.append(seq, 3);
           break;
       }
 
-    this->raw_query.push_back('=');
+    this->wire_query.push_back('=');
 
     for(size_t k = 0;  k != value.n;  ++k)
       switch(value.p[k]) {
@@ -102,12 +102,12 @@ append_query(chars_view key, chars_view value)
         case '/':
         case '=':
           // These characters are safe.
-          this->raw_query.push_back(value.p[k]);
+          this->wire_query.push_back(value.p[k]);
           break;
 
         case ' ':
           // This is a special case.
-          this->raw_query.push_back('+');
+          this->wire_query.push_back('+');
           break;
 
         default:
@@ -116,7 +116,7 @@ append_query(chars_view key, chars_view value)
           seq[1] = static_cast<char>(dval + '0' + ((9 - dval) >> 15 & 7));
           dval = static_cast<unsigned char>(value.p[k]) & 0x0F;
           seq[2] = static_cast<char>(dval + '0' + ((9 - dval) >> 15 & 7));
-          this->raw_query.append(seq, 3);
+          this->wire_query.append(seq, 3);
           break;
       }
   }
@@ -143,13 +143,13 @@ encode_uri(tinyfmt& fmt, const char* scheme_opt) const
 
     if(this->method != http_method_CONNECT) {
       // Write the path, which shall be asterisk-form or absolute.
-      if((this->raw_path != "*") && (this->raw_path[0] != '/'))
-        fmt << '/' << this->raw_path;
+      if((this->wire_path != "*") && (this->wire_path[0] != '/'))
+        fmt << '/' << this->wire_path;
       else
-        fmt << this->raw_path;
+        fmt << this->wire_path;
 
-      if(this->raw_query != "")
-        fmt << '?' << this->raw_query;
+      if(this->wire_query != "")
+        fmt << '?' << this->wire_query;
     }
   }
 

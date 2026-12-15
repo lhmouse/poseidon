@@ -227,7 +227,7 @@ do_on_ws_accepted(HTTP_Request_Headers&& req)
     POSEIDON_LOG_INFO((
         "Accepted WebSocket from `$3`: $4?$5",
         "[WebSocket server session `$1` (class `$2`)]"),
-        this, typeid(*this), this->remote_address(), req.raw_path, req.raw_query);
+        this, typeid(*this), this->remote_address(), req.wire_path, req.wire_query);
   }
 
 void

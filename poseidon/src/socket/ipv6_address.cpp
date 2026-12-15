@@ -197,11 +197,9 @@ parse(chars_view str) noexcept
     size_t acc_len = parse_network_reference(caddr, str);
 
     // The URI string shall only contain the host and port parts.
-    if((caddr.host.n == 0) || (caddr.host.n > 63))
-      return 0;
-
-    if((caddr.port.n == 0) || (caddr.path.n != 0) || (caddr.query.n != 0)
-        || (caddr.fragment.n != 0))
+    if((caddr.host.n == 0) || (caddr.host.n > 63) || (caddr.port.n == 0)
+        || (caddr.wire_path.n != 0) || (caddr.wire_query.n != 0)
+        || (caddr.wire_fragment.n != 0))
       return 0;
 
     // Null-terminate the host name.

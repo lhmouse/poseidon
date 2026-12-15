@@ -129,8 +129,8 @@ HTTP_Request_Parser::s_llhttp_settings =
           if(parse_network_reference(ref, this->m_stash) != this->m_stash.size())
             return -1;
 
-          if((ref.host.n == 0) || (ref.port.n == 0)
-              || (ref.path.n != 0) || (ref.query.n != 0) || (ref.fragment.n != 0))
+          if((ref.host.n == 0) || (ref.port.n == 0) || (ref.wire_path.n != 0)
+              || (ref.wire_query.n != 0) || (ref.wire_fragment.n != 0))
             return -1;
 
           this->m_headers.host.assign(ref.host.p, ref.host.n);
@@ -140,7 +140,7 @@ HTTP_Request_Parser::s_llhttp_settings =
         }
         else if((this->m_headers.method == http_method_OPTIONS) && (this->m_stash == "*")) {
           // This is for OPTIONS.
-          this->m_headers.raw_path = &"*";
+          this->m_headers.wire_path = &"*";
         }
         else {
           // A request target which begins with a scheme is in absolute-form;
@@ -171,10 +171,10 @@ HTTP_Request_Parser::s_llhttp_settings =
             else
               this->m_headers.port = static_cast<uint16_t>(this->m_headers.is_ssl ? 443 : 80);
 
-            if(ref.path.n != 0)
-              this->m_headers.raw_path.assign(ref.path.p, ref.path.n);
+            if(ref.wire_path.n != 0)
+              this->m_headers.wire_path.assign(ref.wire_path.p, ref.wire_path.n);
             else
-              this->m_headers.raw_path = &"/";
+              this->m_headers.wire_path = &"/";
           }
           else {
             // This is a request for the origin server. The path must be absolute.
@@ -187,11 +187,11 @@ HTTP_Request_Parser::s_llhttp_settings =
             if(parse_network_reference(ref, this->m_stash) != this->m_stash.size())
               return -1;
 
-            this->m_headers.raw_path.assign(ref.path.p, ref.path.n);
+            this->m_headers.wire_path.assign(ref.wire_path.p, ref.wire_path.n);
           }
 
-          if(ref.query.n != 0)
-            this->m_headers.raw_query.assign(ref.query.p, ref.query.n);
+          if(ref.wire_query.n != 0)
+            this->m_headers.wire_query.assign(ref.wire_query.p, ref.wire_query.n);
         }
 
         this->m_stash.clear();
@@ -251,7 +251,7 @@ HTTP_Request_Parser::s_llhttp_settings =
           if(parse_network_reference(ref, this->m_stash) != this->m_stash.size())
             return -1;
 
-          if((ref.path.n != 0) || (ref.query.n != 0) || (ref.fragment.n != 0))
+          if((ref.wire_path.n != 0) || (ref.wire_query.n != 0) || (ref.wire_fragment.n != 0))
             return -1;
 
           this->m_headers.host.assign(ref.host.p, ref.host.n);
@@ -347,8 +347,8 @@ HTTP_Request_Parser::
 deallocate() noexcept
   {
     ::asteria::exchange(this->m_headers.host);
-    ::asteria::exchange(this->m_headers.raw_path);
-    ::asteria::exchange(this->m_headers.raw_query);
+    ::asteria::exchange(this->m_headers.wire_path);
+    ::asteria::exchange(this->m_headers.wire_query);
     ::asteria::exchange(this->m_headers.headers);
     ::asteria::exchange(this->m_content);
     ::asteria::exchange(this->m_stash);

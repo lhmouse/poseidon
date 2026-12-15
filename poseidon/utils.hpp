@@ -139,9 +139,9 @@ struct Network_Reference
   {
     chars_view host;
     chars_view port;
-    chars_view path;
-    chars_view query;
-    chars_view fragment;
+    chars_view wire_path;
+    chars_view wire_query;
+    chars_view wire_fragment;
     uint16_t port_num = 0;
     bool is_ipv6 = false;
   };
@@ -159,15 +159,15 @@ struct Network_Reference
 size_t
 parse_network_reference(Network_Reference& caddr, chars_view str) noexcept;
 
-// URL-decodes and then canonicalizes the path (of a network reference). The
-// result path will always start with a slash. If the source path appears to
-// denote a directory, the result path will also end with a slash.
+// URL-decodes and then canonicalizes a path (of a network reference) in wire
+// format. The result path will always start with a slash. If the source path
+// appears to denote a directory, the result path will also end with a slash.
 // An exception is thrown if the path contains an incomplete or malformed
 // percent-encoded sequence, or a sequence that decodes to a NUL octet or a
 // slash, as such octets would change the structure of the path and bypass
 // canonicalization.
 cow_string
-decode_and_canonicalize_uri_path(chars_view path);
+decode_and_canonicalize_uri_path(chars_view wire_path);
 
 }  // namespace poseidon
 #endif

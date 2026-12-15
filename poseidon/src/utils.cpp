@@ -425,8 +425,8 @@ parse_network_reference(Network_Reference& caddr, chars_view str) noexcept
                  || (c == '/');
         });
 
-      caddr.path.p = bptr;
-      caddr.path.n = static_cast<size_t>(mptr - bptr);
+      caddr.wire_path.p = bptr;
+      caddr.wire_path.n = static_cast<size_t>(mptr - bptr);
 
       if(mptr == str.p + str.n)
         return str.n;
@@ -448,8 +448,8 @@ parse_network_reference(Network_Reference& caddr, chars_view str) noexcept
                  || (c == '/') || (c == '?');
         });
 
-      caddr.query.p = bptr;
-      caddr.query.n = static_cast<size_t>(mptr - bptr);
+      caddr.wire_query.p = bptr;
+      caddr.wire_query.n = static_cast<size_t>(mptr - bptr);
 
       if(mptr == str.p + str.n)
         return str.n;
@@ -471,8 +471,8 @@ parse_network_reference(Network_Reference& caddr, chars_view str) noexcept
                  || (c == '/') || (c == '?') || (c == '#');
         });
 
-      caddr.fragment.p = bptr;
-      caddr.fragment.n = static_cast<size_t>(mptr - bptr);
+      caddr.wire_fragment.p = bptr;
+      caddr.wire_fragment.n = static_cast<size_t>(mptr - bptr);
 
       if(mptr == str.p + str.n)
         return str.n;
@@ -483,26 +483,26 @@ parse_network_reference(Network_Reference& caddr, chars_view str) noexcept
   }
 
 cow_string
-decode_and_canonicalize_uri_path(chars_view path)
+decode_and_canonicalize_uri_path(chars_view wire_path)
   {
-    cow_string rs = &"/";
-    const char* bptr = path.p;
-    const char* eptr = path.p + path.n;
+    cow_string path = &"/";
+    const char* bptr = wire_path.p;
+    const char* eptr = wire_path.p + wire_path.n;
 
     while(bptr != eptr) {
       // Canonicalize once.
-      if(rs.ends_with("//"))
-        rs.pop_back(1);
-      else if(rs.ends_with("/./"))
-        rs.pop_back(2);
-      else if(rs.ends_with("/../"))
-        rs.erase(rs.rfind(clamp_cast<size_t>(rs.ssize() - 5, 0, PTRDIFF_MAX), '/') + 1);
+      if(path.ends_with("//"))
+        path.pop_back(1);
+      else if(path.ends_with("/./"))
+        path.pop_back(2);
+      else if(path.ends_with("/../"))
+        path.erase(path.rfind(clamp_cast<size_t>(path.ssize() - 5, 0, PTRDIFF_MAX), '/') + 1);
 
       int ch = static_cast<uint8_t>(*bptr);
       if(ch == '%') {
         // Expect two hexadecimal digits.
         if(eptr - bptr < 3)
-          POSEIDON_THROW(("Incomplete percent-encoded sequence in URI path `$1`"), path);
+          POSEIDON_THROW(("Incomplete percent-encoded sequence in URI path `$1`"), wire_path);
 
         if((bptr[1] >= '0') && (bptr[1] <= '9'))
           ch = (bptr[1] - '0') << 4;
@@ -511,7 +511,7 @@ decode_and_canonicalize_uri_path(chars_view path)
         else if((bptr[1] >= 'a') && (bptr[1] <= 'f'))
           ch = (bptr[1] - 'a' + 10) << 4;
         else
-          POSEIDON_THROW(("Invalid percent-encoded sequence in URI path `$1`"), path);
+          POSEIDON_THROW(("Invalid percent-encoded sequence in URI path `$1`"), wire_path);
 
         if((bptr[2] >= '0') && (bptr[2] <= '9'))
           ch |= (bptr[2] - '0');
@@ -520,41 +520,41 @@ decode_and_canonicalize_uri_path(chars_view path)
         else if((bptr[2] >= 'a') && (bptr[2] <= 'f'))
           ch |= (bptr[2] - 'a' + 10);
         else
-          POSEIDON_THROW(("Invalid percent-encoded sequence in URI path `$1`"), path);
+          POSEIDON_THROW(("Invalid percent-encoded sequence in URI path `$1`"), wire_path);
 
         // Decoded octets that would change the structure of the path are not
         // allowed, as they would bypass canonicalization.
         if(ch == 0)
-          POSEIDON_THROW(("Percent-encoded NUL octet not allowed in URI path `$1`"), path);
+          POSEIDON_THROW(("Percent-encoded NUL octet not allowed in URI path `$1`"), wire_path);
         else if(ch == '/')
-          POSEIDON_THROW(("Percent-encoded slash not allowed in URI path `$1`"), path);
+          POSEIDON_THROW(("Percent-encoded slash not allowed in URI path `$1`"), wire_path);
 
         // Accept this sequence.
-        rs += static_cast<char>(ch);
+        path += static_cast<char>(ch);
         bptr += 3;
         continue;
       }
 
       // Accept this character verbatim.
-      rs += static_cast<char>(ch);
+      path += static_cast<char>(ch);
       bptr ++;
     }
 
     // Canonicalize final segment.
-    if(rs.ends_with("//"))
-      rs.pop_back(1);
-    else if(rs.ends_with("/."))
-      rs.pop_back(1);
-    else if(rs.ends_with("/./"))
-      rs.pop_back(2);
-    else if(rs.ends_with("/.."))
-      rs.erase(rs.rfind(clamp_cast<size_t>(rs.ssize() - 4, 0, PTRDIFF_MAX), '/') + 1);
-    else if(rs.ends_with("/../"))
-      rs.erase(rs.rfind(clamp_cast<size_t>(rs.ssize() - 5, 0, PTRDIFF_MAX), '/') + 1);
+    if(path.ends_with("//"))
+      path.pop_back(1);
+    else if(path.ends_with("/."))
+      path.pop_back(1);
+    else if(path.ends_with("/./"))
+      path.pop_back(2);
+    else if(path.ends_with("/.."))
+      path.erase(path.rfind(clamp_cast<size_t>(path.ssize() - 4, 0, PTRDIFF_MAX), '/') + 1);
+    else if(path.ends_with("/../"))
+      path.erase(path.rfind(clamp_cast<size_t>(path.ssize() - 5, 0, PTRDIFF_MAX), '/') + 1);
 
-    ASTERIA_ASSERT(rs.size() >= 1);
-    ASTERIA_ASSERT(rs[0] == '/');
-    return rs;
+    ASTERIA_ASSERT(path.size() >= 1);
+    ASTERIA_ASSERT(path[0] == '/');
+    return path;
   }
 
 }  // namespace poseidon

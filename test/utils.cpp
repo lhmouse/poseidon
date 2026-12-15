@@ -183,9 +183,9 @@ main()
       POSEIDON_TEST_CHECK(view_equals(ref.host, "example.com"));
       POSEIDON_TEST_CHECK(view_equals(ref.port, "80"));
       POSEIDON_TEST_CHECK(ref.port_num == 80);
-      POSEIDON_TEST_CHECK(view_equals(ref.path, "/a/b"));
-      POSEIDON_TEST_CHECK(view_equals(ref.query, "x=1"));
-      POSEIDON_TEST_CHECK(view_equals(ref.fragment, "frag"));
+      POSEIDON_TEST_CHECK(view_equals(ref.wire_path, "/a/b"));
+      POSEIDON_TEST_CHECK(view_equals(ref.wire_query, "x=1"));
+      POSEIDON_TEST_CHECK(view_equals(ref.wire_fragment, "frag"));
       POSEIDON_TEST_CHECK(ref.is_ipv6 == false);
     }
 
@@ -205,31 +205,31 @@ main()
     // pchar = unreserved / pct-encoded / sub-delims / ":" / "@"
     {
       auto ref = full_parse("example.com/a:b@c!$&'()*+,;=/d");
-      POSEIDON_TEST_CHECK(view_equals(ref.path, "/a:b@c!$&'()*+,;=/d"));
+      POSEIDON_TEST_CHECK(view_equals(ref.wire_path, "/a:b@c!$&'()*+,;=/d"));
     }
 
     // query = *( pchar / "/" / "?" )
     {
       auto ref = full_parse("example.com/?a:b@c!$&'()*+,;=/d?e");
-      POSEIDON_TEST_CHECK(view_equals(ref.query, "a:b@c!$&'()*+,;=/d?e"));
+      POSEIDON_TEST_CHECK(view_equals(ref.wire_query, "a:b@c!$&'()*+,;=/d?e"));
     }
 
     // fragment = *( pchar / "/" / "?" )
     {
       auto ref = full_parse("example.com#a:b@c!$&'()*+,;=/d?e");
-      POSEIDON_TEST_CHECK(view_equals(ref.fragment, "a:b@c!$&'()*+,;=/d?e"));
+      POSEIDON_TEST_CHECK(view_equals(ref.wire_fragment, "a:b@c!$&'()*+,;=/d?e"));
     }
 
     // absent optional parts are left unmodified
     {
       Network_Reference ref;
-      ref.port = chars_view("keep");
-      ref.path = chars_view("keep");
+      ref.port = &"keep";
+      ref.wire_path = &"keep";
       size_t n = parse_network_reference(ref, "example.com");
       POSEIDON_TEST_CHECK(n == 11);
       POSEIDON_TEST_CHECK(view_equals(ref.host, "example.com"));
       POSEIDON_TEST_CHECK(view_equals(ref.port, "keep"));
-      POSEIDON_TEST_CHECK(view_equals(ref.path, "keep"));
+      POSEIDON_TEST_CHECK(view_equals(ref.wire_path, "keep"));
       POSEIDON_TEST_CHECK(ref.port_num == 0);
     }
 
@@ -273,7 +273,7 @@ main()
       auto ref = full_parse("example.com/path");
       POSEIDON_TEST_CHECK(view_equals(ref.host, "example.com"));
       POSEIDON_TEST_CHECK(ref.port.n == 0);
-      POSEIDON_TEST_CHECK(view_equals(ref.path, "/path"));
+      POSEIDON_TEST_CHECK(view_equals(ref.wire_path, "/path"));
     }
     {
       auto ref = full_parse("[::1]");

@@ -47,7 +47,7 @@ execute(const cow_string& stmt, const cow_vector<MySQL_Value>& args)
       cow_string user = &"root";
       cow_string host = &"localhost";
       uint16_t port = 3306;
-      cow_string database = &"";
+      cow_string database;
 
       cow_string uri = this->m_service_uri;
       size_t t = uri.find_of("@/");
@@ -69,8 +69,8 @@ execute(const cow_string& stmt, const cow_vector<MySQL_Value>& args)
       if(ref.port.n != 0)
         port = ref.port_num;
 
-      if(ref.path.n != 0)
-        database.assign(ref.path.p + 1, ref.path.n - 1);
+      if(ref.wire_path.n != 0)
+        database = decode_and_canonicalize_uri_path(ref.wire_path).substr(1);
 
       details_mysql::uniptr_MYSQL mysql;
       if(!mysql.reset(::mysql_init(nullptr)))

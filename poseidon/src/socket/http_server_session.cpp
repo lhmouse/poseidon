@@ -95,7 +95,7 @@ do_on_http_request_headers(HTTP_Request_Headers& req)
     POSEIDON_LOG_DEBUG((
         "HTTP server received request: $3 $4",
         "[HTTP server session `$1` (class `$2`)]"),
-        this, typeid(*this), req.method, req.raw_path);
+        this, typeid(*this), req.method, req.wire_path);
   }
 
 void

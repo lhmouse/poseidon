@@ -69,8 +69,8 @@ execute(const cow_vector<cow_string>& cmd)
       if(ref.port.n != 0)
         port = ref.port_num;
 
-      if(ref.path.n != 0)
-        database.assign(ref.path.p + 1, ref.path.n - 1);
+      if(ref.wire_path.n != 0)
+        database = decode_and_canonicalize_uri_path(ref.wire_path).substr(1);
 
       // Try connecting to the server.
       details_redis::uniptr_context redis;

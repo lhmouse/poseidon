@@ -24,7 +24,7 @@ main()
     proxy_request.is_absolute = true;
     proxy_request.host = &"2001:db8::1";
     proxy_request.port = 8080;
-    proxy_request.raw_path = &"/resource";
+    proxy_request.wire_path = &"/resource";
 
     tinyfmt_str proxy_fmt;
     proxy_request.encode(proxy_fmt);
@@ -38,7 +38,7 @@ main()
     proxy_ssl_request.is_ssl = true;
     proxy_ssl_request.host = &"example.com";
     proxy_ssl_request.port = 8443;
-    proxy_ssl_request.raw_path = &"/resource";
+    proxy_ssl_request.wire_path = &"/resource";
 
     tinyfmt_str proxy_ssl_fmt;
     proxy_ssl_request.encode(proxy_ssl_fmt);
@@ -58,7 +58,7 @@ main()
     // ignored otherwise.
     HTTP_Request_Headers origin_scheme_request;
     origin_scheme_request.method = http_method_GET;
-    origin_scheme_request.raw_path = &"/resource";
+    origin_scheme_request.wire_path = &"/resource";
 
     tinyfmt_str origin_scheme_fmt;
     origin_scheme_request.encode_uri(origin_scheme_fmt, "http");
@@ -66,8 +66,8 @@ main()
 
     HTTP_Request_Headers options_request;
     options_request.method = http_method_OPTIONS;
-    options_request.raw_path = &"/resource";
-    options_request.raw_query = &"q=1";
+    options_request.wire_path = &"/resource";
+    options_request.wire_query = &"q=1";
 
     tinyfmt_str options_fmt;
     options_request.encode(options_fmt);
@@ -80,7 +80,7 @@ main()
     origin_request.method = http_method_GET;
     origin_request.host = &"example.com";
     origin_request.port = 8080;
-    origin_request.raw_path = &"/resource";
+    origin_request.wire_path = &"/resource";
 
     tinyfmt_str origin_fmt;
     origin_request.encode(origin_fmt);
@@ -121,7 +121,7 @@ main()
     options_parser.parse_headers_from_stream(options_data, false);
     POSEIDON_TEST_CHECK(!options_parser.error());
     POSEIDON_TEST_CHECK(options_parser.headers_complete());
-    POSEIDON_TEST_CHECK(options_parser.headers().raw_path == "*");
+    POSEIDON_TEST_CHECK(options_parser.headers().wire_path == "*");
 
     HTTP_Request_Parser invalid_asterisk_parser;
     linear_buffer invalid_asterisk_data;
@@ -157,8 +157,8 @@ main()
     POSEIDON_TEST_CHECK(!origin_slashes_parser.error());
     POSEIDON_TEST_CHECK(origin_slashes_parser.headers_complete());
     POSEIDON_TEST_CHECK(!origin_slashes_parser.headers().is_absolute);
-    POSEIDON_TEST_CHECK(origin_slashes_parser.headers().raw_path == "/r");
-    POSEIDON_TEST_CHECK(origin_slashes_parser.headers().raw_query
+    POSEIDON_TEST_CHECK(origin_slashes_parser.headers().wire_path == "/r");
+    POSEIDON_TEST_CHECK(origin_slashes_parser.headers().wire_query
                         == "u=http://example.com");
 
     // An absolute-form request target, whose scheme is parsed apart.
@@ -173,8 +173,8 @@ main()
     POSEIDON_TEST_CHECK(absolute_parser.headers().is_ssl);
     POSEIDON_TEST_CHECK(absolute_parser.headers().host == "example.com");
     POSEIDON_TEST_CHECK(absolute_parser.headers().port == 8443);
-    POSEIDON_TEST_CHECK(absolute_parser.headers().raw_path == "/a/b");
-    POSEIDON_TEST_CHECK(absolute_parser.headers().raw_query == "q=1");
+    POSEIDON_TEST_CHECK(absolute_parser.headers().wire_path == "/a/b");
+    POSEIDON_TEST_CHECK(absolute_parser.headers().wire_query == "q=1");
 
     // Userinfo is not accepted in a request target (RFC 9110).
     HTTP_Request_Parser userinfo_parser;

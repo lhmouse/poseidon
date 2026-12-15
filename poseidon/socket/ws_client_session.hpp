@@ -26,9 +26,9 @@ class WS_Client_Session
 
   public:
     // Constructs a socket for outgoing connections. The caller shall pass a
-    // URL-encoded path and query in `raw_path` and `raw_query`, respectively.
+    // URL-encoded path and query in `wire_path` and `wire_query`, respectively.
     WS_Client_Session(const cow_string& host_name, uint16_t host_port,
-          const cow_string& raw_path, const cow_string& raw_query);
+          const cow_string& wire_path, const cow_string& wire_query);
 
   private:
     void
