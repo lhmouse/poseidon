@@ -256,6 +256,12 @@ random_uint64_fast() noexcept
     return __builtin_bswap64(static_cast<uint64_t>(next >> 64));
   }
 
+uint32_t
+random_uint32_fast() noexcept
+  {
+    return static_cast<uint32_t>(random_uint64_fast());
+  }
+
 float
 random_float_fast() noexcept
   {

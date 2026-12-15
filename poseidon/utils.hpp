@@ -69,6 +69,11 @@ random_uuid_v7() noexcept;
 uint64_t
 random_uint64_fast() noexcept;
 
+// Generates a 32-bit random number without locking, using a fast but
+// non-cryptographically-secure random number generator.
+uint32_t
+random_uint32_fast() noexcept;
+
 // Generates a random floating-point number within [0,1) without locking,
 // using a fast but non-cryptographically-secure random number generator.
 float
