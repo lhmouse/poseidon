@@ -16,7 +16,7 @@ class WSS_Server_Session
   {
   private:
     WebSocket_Frame_Parser m_parser;
-    shptr<WebSocket_Deflator> m_pmce_opt;
+    uniptr<WebSocket_Deflator> m_pmce_opt;
     linear_buffer m_msg;
     bool m_closure_notified = false;
     WS_Opcode m_msg_opcode = ws_opcode_CONTINUATION;

@@ -80,7 +80,7 @@ do_on_http_response_finish(HTTP_Response_Headers&& resp, linear_buffer&& /*data*
 
     // Initialize extensions.
     if(this->m_parser.pmce_sender_window_bits() != 0)
-      this->m_pmce_opt = new_sh<WebSocket_Deflator>(this->m_parser);
+      this->m_pmce_opt = new_uni<WebSocket_Deflator>(this->m_parser);
 
     this->do_on_ws_connected(move(*(this->m_handshake_req)));
     this->m_handshake_req.reset();

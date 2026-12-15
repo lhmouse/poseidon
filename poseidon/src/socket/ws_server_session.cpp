@@ -280,7 +280,7 @@ do_ws_complete_handshake(HTTP_Request_Headers&& req)
 
     // Initialize extensions.
     if(this->m_parser.pmce_sender_window_bits() != 0)
-      this->m_pmce_opt = new_sh<WebSocket_Deflator>(this->m_parser);
+      this->m_pmce_opt = new_uni<WebSocket_Deflator>(this->m_parser);
 
     this->do_on_ws_accepted(move(req));
   }
