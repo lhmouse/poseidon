@@ -12,7 +12,7 @@ namespace poseidon {
 
 class WS_Client_Session
   :
-    public virtual HTTP_Client_Session
+    public HTTP_Client_Session
   {
   private:
     uniptr<HTTP_Request_Headers> m_handshake_req;
@@ -27,7 +27,8 @@ class WS_Client_Session
   public:
     // Constructs a socket for outgoing connections. The caller shall pass a
     // URL-encoded path and query in `raw_path` and `raw_query`, respectively.
-    WS_Client_Session(const cow_string& raw_path, const cow_string& raw_query);
+    WS_Client_Session(const cow_string& host_name, uint16_t host_port,
+          const cow_string& raw_path, const cow_string& raw_query);
 
   private:
     void

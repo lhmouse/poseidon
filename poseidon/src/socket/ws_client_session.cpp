@@ -8,7 +8,10 @@
 namespace poseidon {
 
 WS_Client_Session::
-WS_Client_Session(const cow_string& raw_path, const cow_string& raw_query)
+WS_Client_Session(const cow_string& host_name, uint16_t host_port,
+      const cow_string& raw_path, const cow_string& raw_query)
+  :
+    HTTP_Client_Session(host_name, host_port)
   {
     this->m_handshake_req = new_uni<HTTP_Request_Headers>();
     this->m_parser.create_handshake_request(*(this->m_handshake_req));

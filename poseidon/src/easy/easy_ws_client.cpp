@@ -122,8 +122,8 @@ struct Easy_WS_Client_Session final
           const shptr<Session_Table>& table, uint64_t serial, const cow_string& host,
           uint16_t port, const cow_string& path, const cow_string& query)
       :
-        HTTP_Client_Session(host, port), WS_Client_Session(path, query),
-        m_callback(callback), m_wtable(table), m_serial(serial)
+        WS_Client_Session(host, port, path, query), m_callback(callback),
+        m_wtable(table), m_serial(serial)
       {
       }
 

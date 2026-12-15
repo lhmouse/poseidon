@@ -122,9 +122,8 @@ struct Easy_WSS_Client_Session final
           const shptr<Session_Table>& table, uint64_t serial, const cow_string& host,
           uint16_t port, const cow_string& path, const cow_string& query)
       :
-        SSL_Socket(network_scheduler, host), HTTPS_Client_Session(host, port),
-        WSS_Client_Session(path, query), m_callback(callback), m_wtable(table),
-        m_serial(serial)
+        SSL_Socket(network_scheduler, host), WSS_Client_Session(host, port, path, query),
+        m_callback(callback), m_wtable(table), m_serial(serial)
       {
       }
 
