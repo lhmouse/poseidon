@@ -12,6 +12,7 @@ namespace poseidon {
 
 struct HTTP_Response_Headers
   {
+  public:
     union {
       uint64_t packed_fields_1 = 0;
       struct {
@@ -24,6 +25,7 @@ struct HTTP_Response_Headers
     cow_string reason;
     cow_bivector<HTTP_Field_Name, HTTP_Value> headers;
 
+  public:
     HTTP_Response_Headers() noexcept = default;
     HTTP_Response_Headers(const HTTP_Response_Headers&) = default;
     HTTP_Response_Headers(HTTP_Response_Headers&&) = default;
@@ -40,6 +42,7 @@ struct HTTP_Response_Headers
         return *this;
       }
 
+  public:
     // Gets a default reason phrase for a status code. The string is allocated
     // statically.
     static ASTERIA_CONST

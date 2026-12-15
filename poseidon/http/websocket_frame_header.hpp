@@ -10,6 +10,7 @@ namespace poseidon {
 
 struct WebSocket_Frame_Header
   {
+  public:
     union {
       uint64_t packed_fields_1 = 0;
       struct {
@@ -29,6 +30,7 @@ struct WebSocket_Frame_Header
     };
     uint64_t payload_len = 0;
 
+  public:
     WebSocket_Frame_Header() noexcept = default;
     WebSocket_Frame_Header(const WebSocket_Frame_Header&) = default;
     WebSocket_Frame_Header(WebSocket_Frame_Header&&) = default;
@@ -44,6 +46,7 @@ struct WebSocket_Frame_Header
         return *this;
       }
 
+  public:
     // Clears all fields.
     void
     clear() noexcept

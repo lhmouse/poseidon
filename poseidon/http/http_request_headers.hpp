@@ -13,6 +13,7 @@ namespace poseidon {
 
 struct HTTP_Request_Headers
   {
+  public:
     HTTP_Method method = http_method_null;
     cow_string host;
     union {
@@ -30,6 +31,7 @@ struct HTTP_Request_Headers
     cow_string wire_query;
     cow_bivector<HTTP_Field_Name, HTTP_Value> headers;
 
+  public:
     HTTP_Request_Headers() noexcept = default;
     HTTP_Request_Headers(const HTTP_Request_Headers&) = default;
     HTTP_Request_Headers(HTTP_Request_Headers&&) = default;
@@ -49,6 +51,7 @@ struct HTTP_Request_Headers
         return *this;
       }
 
+  public:
     // Clears all fields.
     void
     clear() noexcept
