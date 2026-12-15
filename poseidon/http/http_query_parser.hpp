@@ -44,7 +44,7 @@ class HTTP_Query_Parser
 
     // Reloads a new string. All existent contents are destroyed.
     void
-    reload(const cow_string& wire_query);
+    reload(chars_view wire_query);
 
     // Advances to the next element, separated by an ampersand.
     // Returns whether an element has been fetched and no error has occurred.

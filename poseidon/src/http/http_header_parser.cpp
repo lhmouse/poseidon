@@ -29,9 +29,9 @@ clear() noexcept
 
 void
 HTTP_Header_Parser::
-reload(const cow_string& hstr)
+reload(chars_view hstr)
   {
-    this->m_hstr = hstr;
+    this->m_hstr.assign(hstr.p, hstr.n);
     this->m_hpos = SIZE_MAX;
 
     this->m_name.clear();

@@ -29,9 +29,9 @@ clear() noexcept
 
 void
 HTTP_Query_Parser::
-reload(const cow_string& wire_query)
+reload(chars_view wire_query)
   {
-    this->m_hstr = wire_query;
+    this->m_hstr.assign(wire_query.p, wire_query.n);
     this->m_hpos = SIZE_MAX;
 
     this->m_name.clear();
