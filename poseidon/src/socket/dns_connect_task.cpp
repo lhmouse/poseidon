@@ -28,7 +28,7 @@ void
 DNS_Connect_Task::
 do_on_abstract_task_execute()
   {
-    bool connected = false;
+    bool scheduled = false, connected = false;
     ::asteria::unique_ptr<::addrinfo, vfn<::addrinfo*>> guard(::freeaddrinfo);
 
     // Perform DNS query. This will block the worker thread.
@@ -48,43 +48,47 @@ do_on_abstract_task_execute()
     if(!socket)
       return;
 
-    for(res = guard;  !connected && res;  res = res->ai_next)
-      if(res->ai_family == AF_INET) {
-        // IPv4
-        auto sa = reinterpret_cast<::sockaddr_in*>(res->ai_addr);
-        ::sockaddr_in6 v6addr = { };
-        v6addr.sin6_family = AF_INET6;
-        v6addr.sin6_addr.s6_addr16[5] = 0xFFFF;  // v4-mapped `::ffff:0.0.0.0/96`
-        v6addr.sin6_addr.s6_addr32[3] = sa->sin_addr.s_addr;
-        ::asteria::store_be<uint16_t>(&(v6addr.sin6_port), this->m_port);
-        connected = (::connect(socket->fd(),
-                               reinterpret_cast<const ::sockaddr*>(&v6addr),
-                               sizeof(::sockaddr_in6)) == 0)
-                    || (errno == EINPROGRESS);
-      }
-      else if(res->ai_family == AF_INET6) {
-        // IPv6
-        auto sa = reinterpret_cast<::sockaddr_in6*>(res->ai_addr);
-        ::asteria::store_be<uint16_t>(&(sa->sin6_port), this->m_port);
-        connected = (::connect(socket->fd(),
-                               reinterpret_cast<const ::sockaddr*>(sa),
-                               sizeof(::sockaddr_in6)) == 0)
-                    || (errno == EINPROGRESS);
-      }
-
-    if(!connected) {
-      POSEIDON_LOG_WARN(("Could not connect to any address of `$1`"), this->m_host);
-      socket->quick_shut_down();
-    }
-
     try {
-      // Insert the socket, only after `connect()` has been called. Even in
-      // the case of a failure, a closure notification shall be delivered.
+      for(res = guard;  !connected && res;  res = res->ai_next)
+        if(res->ai_family == AF_INET) {
+          // IPv4
+          auto sa = reinterpret_cast<::sockaddr_in*>(res->ai_addr);
+          ::sockaddr_in6 v6addr = { };
+          v6addr.sin6_family = AF_INET6;
+          v6addr.sin6_addr.s6_addr16[5] = 0xFFFF;  // v4-mapped `::ffff:0.0.0.0/96`
+          v6addr.sin6_addr.s6_addr32[3] = sa->sin_addr.s_addr;
+          ::asteria::store_be<uint16_t>(&(v6addr.sin6_port), this->m_port);
+          connected = (::connect(socket->fd(),
+                                 reinterpret_cast<const ::sockaddr*>(&v6addr),
+                                 sizeof(::sockaddr_in6)) == 0)
+                      || (errno == EINPROGRESS);
+        }
+        else if(res->ai_family == AF_INET6) {
+          // IPv6
+          auto sa = reinterpret_cast<::sockaddr_in6*>(res->ai_addr);
+          ::asteria::store_be<uint16_t>(&(sa->sin6_port), this->m_port);
+          connected = (::connect(socket->fd(),
+                                 reinterpret_cast<const ::sockaddr*>(sa),
+                                 sizeof(::sockaddr_in6)) == 0)
+                      || (errno == EINPROGRESS);
+        }
+
+      if(!connected) {
+        POSEIDON_LOG_WARN(("Could not connect to any address of `$1`"), this->m_host);
+        socket->quick_shut_down();
+      }
+
       this->m_scheduler->insert_weak(socket);
+      scheduled = true;
     }
     catch(exception& stdex) {
-      POSEIDON_LOG_ERROR(("Could not insert socket: $1"), stdex);
+      POSEIDON_LOG_ERROR((
+          "Could not insert socket: $3",
+          "[Socket `$1` (class `$2`)]"),
+          socket, typeid(*socket), stdex);
+    }
 
+    if(!scheduled) {
       // FIXME: Entering emergency mode... This is not the correct thread for
       // this callback!
       socket->quick_shut_down();
