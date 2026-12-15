@@ -17,7 +17,7 @@ my_server_callback(const shptr<WSS_Server_Session>& session,
     switch(event) {
       case Easy_HWSS_Server::event_http: {
         POSEIDON_LOG_INFO(("example HTTPS/WSS server received HTTP from `$1`: $2 $3:$4$5?$6"),
-                          session->remote_address(), http_req.method, http_req.raw_host,
+                          session->remote_address(), http_req.method, http_req.host,
                           http_req.port, http_req.raw_path, http_req.raw_query);
 
         HTTP_Response_Headers resp;
@@ -29,7 +29,7 @@ my_server_callback(const shptr<WSS_Server_Session>& session,
 
       case Easy_HWSS_Server::event_ws_open:
         POSEIDON_LOG_INFO(("example HTTPS/WSS server accepted connection from `$1`: $2:$3$4?$5"),
-                          session->remote_address(), http_req.raw_host, http_req.port,
+                          session->remote_address(), http_req.host, http_req.port,
                           http_req.raw_path, http_req.raw_query);
         break;
 

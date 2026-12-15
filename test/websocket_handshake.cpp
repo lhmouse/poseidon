@@ -221,7 +221,7 @@ main()
     for(const char* host : { "localhost", "LocalHost", "127.0.0.1", "::1" }) {
       WebSocket_Frame_Parser cli;
       req.clear();
-      req.raw_host = cow_string(host);
+      req.host = cow_string(host);
       cli.create_handshake_request(req);
       POSEIDON_TEST_CHECK(get_extension(req.headers).empty());
     }
@@ -229,7 +229,7 @@ main()
     for(const char* host : { "example.com", "192.0.2.1", "2001:db8::1" }) {
       WebSocket_Frame_Parser cli;
       req.clear();
-      req.raw_host = cow_string(host);
+      req.host = cow_string(host);
       cli.create_handshake_request(req);
       POSEIDON_TEST_CHECK(get_extension(req.headers) ==
           "permessage-deflate; client_max_window_bits");

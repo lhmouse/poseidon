@@ -130,10 +130,10 @@ encode_uri(tinyfmt& fmt, const char* scheme_opt) const
 
     if(this->is_absolute || (this->method == http_method_CONNECT)) {
       // Write the host; if it is an IPv6 address, write it in brackets.
-      if(this->raw_host.find(':') != this->raw_host.npos)
-        fmt << '[' << this->raw_host << ']';
+      if(this->host.find(':') != this->host.npos)
+        fmt << '[' << this->host << ']';
       else
-        fmt << this->raw_host;
+        fmt << this->host;
 
       // Add a port if a non-default one is specified. For a CONNECT request,
       // the port is mandatory and shall be supplied by the user.

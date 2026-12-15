@@ -11,7 +11,7 @@ main()
   {
     HTTP_Request_Headers request;
     request.method = http_method_CONNECT;
-    request.raw_host = &"2001:db8::1";
+    request.host = &"2001:db8::1";
     request.port = 443;
 
     tinyfmt_str fmt;
@@ -22,7 +22,7 @@ main()
     HTTP_Request_Headers proxy_request;
     proxy_request.method = http_method_GET;
     proxy_request.is_absolute = true;
-    proxy_request.raw_host = &"2001:db8::1";
+    proxy_request.host = &"2001:db8::1";
     proxy_request.port = 8080;
     proxy_request.raw_path = &"/resource";
 
@@ -36,7 +36,7 @@ main()
     proxy_ssl_request.method = http_method_GET;
     proxy_ssl_request.is_absolute = true;
     proxy_ssl_request.is_ssl = true;
-    proxy_ssl_request.raw_host = &"example.com";
+    proxy_ssl_request.host = &"example.com";
     proxy_ssl_request.port = 8443;
     proxy_ssl_request.raw_path = &"/resource";
 
@@ -78,7 +78,7 @@ main()
     // `port` has been set.
     HTTP_Request_Headers origin_request;
     origin_request.method = http_method_GET;
-    origin_request.raw_host = &"example.com";
+    origin_request.host = &"example.com";
     origin_request.port = 8080;
     origin_request.raw_path = &"/resource";
 
@@ -90,7 +90,7 @@ main()
     // An empty path is encoded as `/`.
     HTTP_Request_Headers empty_path_request;
     empty_path_request.method = http_method_GET;
-    empty_path_request.raw_host = &"example.com";
+    empty_path_request.host = &"example.com";
 
     tinyfmt_str empty_path_fmt;
     empty_path_request.encode(empty_path_fmt);
@@ -105,7 +105,7 @@ main()
     POSEIDON_TEST_CHECK(!parser.error());
     POSEIDON_TEST_CHECK(parser.headers_complete());
     POSEIDON_TEST_CHECK(parser.headers().method == http_method_CONNECT);
-    POSEIDON_TEST_CHECK(parser.headers().raw_host == "2001:db8::1");
+    POSEIDON_TEST_CHECK(parser.headers().host == "2001:db8::1");
     POSEIDON_TEST_CHECK(parser.headers().port == 443);
     POSEIDON_TEST_CHECK(parser.headers().is_absolute);
 
@@ -171,7 +171,7 @@ main()
     POSEIDON_TEST_CHECK(absolute_parser.headers_complete());
     POSEIDON_TEST_CHECK(absolute_parser.headers().is_absolute);
     POSEIDON_TEST_CHECK(absolute_parser.headers().is_ssl);
-    POSEIDON_TEST_CHECK(absolute_parser.headers().raw_host == "example.com");
+    POSEIDON_TEST_CHECK(absolute_parser.headers().host == "example.com");
     POSEIDON_TEST_CHECK(absolute_parser.headers().port == 8443);
     POSEIDON_TEST_CHECK(absolute_parser.headers().raw_path == "/a/b");
     POSEIDON_TEST_CHECK(absolute_parser.headers().raw_query == "q=1");
@@ -185,7 +185,7 @@ main()
     POSEIDON_TEST_CHECK(userinfo_parser.error());
     POSEIDON_TEST_CHECK(userinfo_parser.status_from_error() == http_status_bad_request);
 
-    // An explicit port in `Host:` is parsed apart, so `raw_host` contains the
+    // An explicit port in `Host:` is parsed apart, so `host` contains the
     // host only.
     HTTP_Request_Parser host_port_parser;
     linear_buffer host_port_data;
@@ -194,7 +194,7 @@ main()
     POSEIDON_TEST_CHECK(!host_port_parser.error());
     POSEIDON_TEST_CHECK(host_port_parser.headers_complete());
     POSEIDON_TEST_CHECK(!host_port_parser.headers().is_absolute);
-    POSEIDON_TEST_CHECK(host_port_parser.headers().raw_host == "example.com");
+    POSEIDON_TEST_CHECK(host_port_parser.headers().host == "example.com");
     POSEIDON_TEST_CHECK(host_port_parser.headers().port == 8080);
 
     HTTP_Request_Headers host_port_headers = host_port_parser.headers();
@@ -205,14 +205,14 @@ main()
     POSEIDON_TEST_CHECK(host_port_fmt.extract_string()
                         == "scheme://example.com:8080/resource");
 
-    // Brackets around an IPv6 address in `Host:` are not part of `raw_host`.
+    // Brackets around an IPv6 address in `Host:` are not part of `host`.
     HTTP_Request_Parser host_v6_parser;
     linear_buffer host_v6_data;
     host_v6_data.puts("GET /resource HTTP/1.1\r\nHost: [2001:db8::1]:8443\r\n\r\n");
     host_v6_parser.parse_headers_from_stream(host_v6_data, false);
     POSEIDON_TEST_CHECK(!host_v6_parser.error());
     POSEIDON_TEST_CHECK(host_v6_parser.headers_complete());
-    POSEIDON_TEST_CHECK(host_v6_parser.headers().raw_host == "2001:db8::1");
+    POSEIDON_TEST_CHECK(host_v6_parser.headers().host == "2001:db8::1");
     POSEIDON_TEST_CHECK(host_v6_parser.headers().port == 8443);
 
     HTTP_Request_Headers host_v6_headers = host_v6_parser.headers();

@@ -14,6 +14,7 @@ namespace poseidon {
 struct HTTP_Request_Headers
   {
     HTTP_Method method = http_method_null;
+    cow_string host;
     union {
       uint64_t packed_fields_1 = 0;
       struct {
@@ -25,7 +26,6 @@ struct HTTP_Request_Headers
         uint8_t close_after_content : 1;
       };
     };
-    cow_string raw_host;
     cow_string raw_path;
     cow_string raw_query;
     cow_bivector<HTTP_Field_Name, HTTP_Value> headers;
@@ -41,8 +41,8 @@ struct HTTP_Request_Headers
     swap(HTTP_Request_Headers& other) noexcept
       {
         ::std::swap(this->method, other.method);
+        this->host.swap(other.host);
         ::std::swap(this->packed_fields_1, other.packed_fields_1);
-        this->raw_host.swap(other.raw_host);
         this->raw_path.swap(other.raw_path);
         this->raw_query.swap(other.raw_query);
         this->headers.swap(other.headers);
@@ -54,8 +54,8 @@ struct HTTP_Request_Headers
     clear() noexcept
       {
         this->method = http_method_null;
+        this->host.clear();
         this->packed_fields_1 = 0;
-        this->raw_host.clear();
         this->raw_path.clear();
         this->raw_query.clear();
         this->headers.clear();

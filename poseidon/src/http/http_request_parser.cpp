@@ -133,7 +133,7 @@ HTTP_Request_Parser::s_llhttp_settings =
               || (ref.path.n != 0) || (ref.query.n != 0) || (ref.fragment.n != 0))
             return -1;
 
-          this->m_headers.raw_host.assign(ref.host.p, ref.host.n);
+          this->m_headers.host.assign(ref.host.p, ref.host.n);
           this->m_headers.port = ref.port_num;
           this->m_headers.is_absolute = true;
           this->m_headers.host_set = true;
@@ -162,7 +162,7 @@ HTTP_Request_Parser::s_llhttp_settings =
             if(parse_network_reference(ref, this->m_stash) != this->m_stash.size())
               return -1;
 
-            this->m_headers.raw_host.assign(ref.host.p, ref.host.n);
+            this->m_headers.host.assign(ref.host.p, ref.host.n);
             this->m_headers.is_absolute = true;
             this->m_headers.host_set = true;
 
@@ -254,7 +254,7 @@ HTTP_Request_Parser::s_llhttp_settings =
           if((ref.path.n != 0) || (ref.query.n != 0) || (ref.fragment.n != 0))
             return -1;
 
-          this->m_headers.raw_host.assign(ref.host.p, ref.host.n);
+          this->m_headers.host.assign(ref.host.p, ref.host.n);
           this->m_headers.port = ref.port_num;
           this->m_headers.host_set = true;
         }
@@ -346,7 +346,7 @@ void
 HTTP_Request_Parser::
 deallocate() noexcept
   {
-    ::asteria::exchange(this->m_headers.raw_host);
+    ::asteria::exchange(this->m_headers.host);
     ::asteria::exchange(this->m_headers.raw_path);
     ::asteria::exchange(this->m_headers.raw_query);
     ::asteria::exchange(this->m_headers.headers);

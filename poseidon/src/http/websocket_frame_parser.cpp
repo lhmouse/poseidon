@@ -211,9 +211,9 @@ create_handshake_request(HTTP_Request_Headers& req)
     req.headers.emplace_back(&"Sec-WebSocket-Key", cow_string(sec_ws.key_str, 24));
 
     if((this->m_default_compression_level != 0)
-        && !(::asteria::ascii_ci_equal(req.raw_host.data(), req.raw_host.size(), "localhost", 9)
-             || (req.raw_host == "127.0.0.1")
-             || (req.raw_host == "::1")))
+        && !(::asteria::ascii_ci_equal(req.host.data(), req.host.size(), "localhost", 9)
+             || (req.host == "127.0.0.1")
+             || (req.host == "::1")))
       req.headers.emplace_back(&"Sec-WebSocket-Extensions",
                                &"permessage-deflate; client_max_window_bits");
 
