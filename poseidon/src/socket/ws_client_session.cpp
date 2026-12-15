@@ -76,12 +76,10 @@ void
 WS_Client_Session::
 do_on_http_response_finish(HTTP_Response_Headers&& /*resp*/, linear_buffer&& /*data*/)
   {
-    if(!this->m_handshake_req) {
-      // ???
-      this->do_call_on_ws_close_once(ws_status_unexpected_error, "no handshake sent?");
+    if(!this->m_parser.is_client_mode())
       return;
-    }
 
+    POSEIDON_CHECK(this->m_handshake_req);
     this->do_on_ws_connected(move(*(this->m_handshake_req)));
     this->m_handshake_req.reset();
   }
