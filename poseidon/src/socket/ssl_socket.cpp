@@ -22,7 +22,7 @@ SSL_Socket(const Network_Scheduler& scheduler, unique_posix_fd&& fd)
           "[`SSL_new()` failed: $1]"),
           ::ERR_reason_error_string(::ERR_get_error()));
 
-    if(!::SSL_set_fd(this->m_ssl, this->do_socket_fd()))
+    if(!::SSL_set_fd(this->m_ssl, this->fd()))
       POSEIDON_THROW((
           "Could not allocate SSL BIO",
           "[`SSL_set_fd()` failed: $1]"),
@@ -42,7 +42,7 @@ SSL_Socket(const Network_Scheduler& scheduler, const cow_string& host_name)
           "[`SSL_new()` failed: $1]"),
           ::ERR_reason_error_string(::ERR_get_error()));
 
-    if(!::SSL_set_fd(this->m_ssl, this->do_socket_fd()))
+    if(!::SSL_set_fd(this->m_ssl, this->fd()))
       POSEIDON_THROW((
           "Could not allocate SSL BIO",
           "[`SSL_set_fd()` failed: $1]"),
@@ -203,7 +203,7 @@ do_abstract_socket_on_writeable()
         // the connection.
         POSEIDON_LOG_DEBUG(("Sending EOF to `$1`"), this->remote_address());
         ::SSL_shutdown(this->m_ssl);
-        ::shutdown(this->do_socket_fd(), SHUT_RDWR);
+        ::shutdown(this->fd(), SHUT_RDWR);
         return;
       }
 
@@ -250,7 +250,7 @@ max_segment_size() const
   {
     int optval;
     ::socklen_t optlen = sizeof(optval);
-    if(::getsockopt(this->do_socket_fd(), IPPROTO_TCP, TCP_MAXSEG, &optval, &optlen) != 0)
+    if(::getsockopt(this->fd(), IPPROTO_TCP, TCP_MAXSEG, &optval, &optlen) != 0)
       POSEIDON_THROW((
           "Could not get MSS value",
           "[`getsockopt()` failed: ${errno:full}]",

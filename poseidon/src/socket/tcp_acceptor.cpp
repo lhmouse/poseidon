@@ -15,19 +15,19 @@ TCP_Acceptor(const IPv6_Address& addr)
     Abstract_Socket(SOCK_STREAM, IPPROTO_TCP)
   {
     static constexpr int one = 1;
-    ::setsockopt(this->do_socket_fd(), SOL_SOCKET, SO_REUSEADDR, &one, sizeof(one));
+    ::setsockopt(this->fd(), SOL_SOCKET, SO_REUSEADDR, &one, sizeof(one));
 
     ::sockaddr_in6 sa = { };
     sa.sin6_family = AF_INET6;
     sa.sin6_addr = addr.addr();
     ::asteria::store_be<uint16_t>(&(sa.sin6_port), addr.port());
-    if(::bind(this->do_socket_fd(), reinterpret_cast<::sockaddr*>(&sa), sizeof(sa)) != 0)
+    if(::bind(this->fd(), reinterpret_cast<::sockaddr*>(&sa), sizeof(sa)) != 0)
       POSEIDON_THROW((
           "Could not bind TCP socket to address `$1`",
           "[`bind()` failed: ${errno:full}]"),
           addr);
 
-    if(::listen(this->do_socket_fd(), SOMAXCONN) != 0)
+    if(::listen(this->fd(), SOMAXCONN) != 0)
       POSEIDON_THROW((
           "Could not set TCP to accept mode on `$1`",
           "[`listen()` failed: ${errno:full}]"),
@@ -65,7 +65,7 @@ do_abstract_socket_on_readable()
     for(;;) {
       ::sockaddr_in6 sa;
       ::socklen_t salen = sizeof(sa);
-      unique_posix_fd fd(::accept4(this->do_socket_fd(), reinterpret_cast<::sockaddr*>(&sa),
+      unique_posix_fd fd(::accept4(this->fd(), reinterpret_cast<::sockaddr*>(&sa),
                                    &salen, SOCK_NONBLOCK));
       if(fd == -1) {
         if(is_any_of(errno, { EAGAIN, EWOULDBLOCK, ENFILE, EMFILE }))
@@ -135,7 +135,7 @@ TCP_Acceptor::
 defer_accept(seconds timeout)
   {
     int iv = clamp_cast<int>(timeout.count(), 0, INT_MAX);
-    if(::setsockopt(this->do_socket_fd(), IPPROTO_TCP, TCP_DEFER_ACCEPT, &iv, sizeof(iv)) != 0)
+    if(::setsockopt(this->fd(), IPPROTO_TCP, TCP_DEFER_ACCEPT, &iv, sizeof(iv)) != 0)
       POSEIDON_THROW((
           "Could not set TCP deferred accept timeout to `$3`",
           "[`setsockopt()` failed: ${errno:full}]",

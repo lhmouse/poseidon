@@ -46,7 +46,7 @@ do_abstract_socket_on_readable()
 
     for(;;) {
       queue.reserve_after_end(0xFFFF);
-      ::ssize_t ior = ::recv(this->do_socket_fd(), queue.mut_end(),
+      ::ssize_t ior = ::recv(this->fd(), queue.mut_end(),
                              queue.capacity_after_end(), 0);
       if(ior < 0) {
         if(is_any_of(errno, { EAGAIN, EWOULDBLOCK }))
@@ -121,11 +121,11 @@ do_abstract_socket_on_writeable()
         // The socket state has been changed from CLOSING to CLOSED, so close
         // the connection.
         POSEIDON_LOG_DEBUG(("Sending EOF to `$1`"), this->remote_address());
-        ::shutdown(this->do_socket_fd(), SHUT_RDWR);
+        ::shutdown(this->fd(), SHUT_RDWR);
         return;
       }
 
-      ::ssize_t ior = ::send(this->do_socket_fd(), queue.begin(), queue.size(), 0);
+      ::ssize_t ior = ::send(this->fd(), queue.begin(), queue.size(), 0);
       if(ior < 0) {
         if(is_any_of(errno, { EAGAIN, EWOULDBLOCK }))
           return;
@@ -163,7 +163,7 @@ max_segment_size() const
   {
     int optval;
     ::socklen_t optlen = sizeof(optval);
-    if(::getsockopt(this->do_socket_fd(), IPPROTO_TCP, TCP_MAXSEG, &optval, &optlen) != 0)
+    if(::getsockopt(this->fd(), IPPROTO_TCP, TCP_MAXSEG, &optval, &optlen) != 0)
       POSEIDON_THROW((
           "Could not get MSS value",
           "[`getsockopt()` failed: ${errno:full}]",
@@ -194,7 +194,7 @@ tcp_send(chars_view data)
         if(window.n == 0)
           return true;
 
-        ::ssize_t ior = ::send(this->do_socket_fd(), window.p, window.n, 0);
+        ::ssize_t ior = ::send(this->fd(), window.p, window.n, 0);
         if(ior < 0) {
           if(is_any_of(errno, { EAGAIN, EWOULDBLOCK })) {
             // Stash remaining data, and wait for the next writability

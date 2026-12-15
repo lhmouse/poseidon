@@ -15,13 +15,13 @@ UDP_Socket(const IPv6_Address& addr)
     Abstract_Socket(SOCK_DGRAM, IPPROTO_UDP)
   {
     static constexpr int one = 1;
-    ::setsockopt(this->do_socket_fd(), SOL_SOCKET, SO_REUSEADDR, &one, sizeof(one));
+    ::setsockopt(this->fd(), SOL_SOCKET, SO_REUSEADDR, &one, sizeof(one));
 
     ::sockaddr_in6 sa = { };
     sa.sin6_family = AF_INET6;
     sa.sin6_addr = addr.addr();
     ::asteria::store_be<uint16_t>(&(sa.sin6_port), addr.port());
-    if(::bind(this->do_socket_fd(), reinterpret_cast<::sockaddr*>(&sa), sizeof(sa)) != 0)
+    if(::bind(this->fd(), reinterpret_cast<::sockaddr*>(&sa), sizeof(sa)) != 0)
       POSEIDON_THROW((
           "Could not bind UDP socket to address `$1`",
           "[`bind()` failed: ${errno:full}]"),
@@ -68,7 +68,7 @@ do_abstract_socket_on_readable()
       queue.reserve_after_end(0xFFFF);
       ::sockaddr_in6 sa;
       ::socklen_t salen = sizeof(sa);
-      ::ssize_t ior = ::recvfrom(this->do_socket_fd(), queue.mut_end(),
+      ::ssize_t ior = ::recvfrom(this->fd(), queue.mut_end(),
                                  queue.capacity_after_end(), 0,
                                  reinterpret_cast<::sockaddr*>(&sa), &salen);
       if(ior < 0) {
@@ -132,7 +132,7 @@ join_multicast_group(const IPv6_Address& maddr,
       ::memcpy(&(mr.imr_multiaddr.s_addr), maddr.data() + 12, 4);
       mr.imr_address.s_addr = INADDR_ANY;
       mr.imr_ifindex = static_cast<int>(ifindex);
-      if(::setsockopt(this->do_socket_fd(), IPPROTO_IP,
+      if(::setsockopt(this->fd(), IPPROTO_IP,
                       IP_ADD_MEMBERSHIP, &mr, sizeof(mr)) != 0)
         POSEIDON_THROW((
             "Could not join IPv4 multicast group `$3`",
@@ -141,7 +141,7 @@ join_multicast_group(const IPv6_Address& maddr,
             this, typeid(*this), maddr);
 
       int iv = ttl;
-      if(::setsockopt(this->do_socket_fd(), IPPROTO_IP,
+      if(::setsockopt(this->fd(), IPPROTO_IP,
                       IP_MULTICAST_TTL, &iv, sizeof(iv)) != 0)
         POSEIDON_THROW((
             "Could not set IPv4 multicast TTL to `$3`",
@@ -150,7 +150,7 @@ join_multicast_group(const IPv6_Address& maddr,
             this, typeid(*this), static_cast<int>(ttl));
 
       iv = loopback;
-      if(::setsockopt(this->do_socket_fd(), IPPROTO_IP,
+      if(::setsockopt(this->fd(), IPPROTO_IP,
                       IP_MULTICAST_LOOP, &iv, sizeof(iv)) != 0)
         POSEIDON_THROW((
             "Could not set IPv4 multicast loopback to `$3`",
@@ -163,7 +163,7 @@ join_multicast_group(const IPv6_Address& maddr,
       ::ipv6_mreq mr;
       mr.ipv6mr_multiaddr = maddr.addr();
       mr.ipv6mr_interface = ifindex;
-      if(::setsockopt(this->do_socket_fd(), IPPROTO_IPV6,
+      if(::setsockopt(this->fd(), IPPROTO_IPV6,
                       IPV6_ADD_MEMBERSHIP, &mr, sizeof(mr)) != 0)
         POSEIDON_THROW((
             "Could not join IPv6 multicast group `$3`",
@@ -172,7 +172,7 @@ join_multicast_group(const IPv6_Address& maddr,
             this, typeid(*this), maddr);
 
       int iv = ttl;
-      if(::setsockopt(this->do_socket_fd(), IPPROTO_IPV6,
+      if(::setsockopt(this->fd(), IPPROTO_IPV6,
                       IPV6_MULTICAST_HOPS, &iv, sizeof(iv)) != 0)
         POSEIDON_THROW((
             "Could not set IPv6 multicast TTL to `$3`",
@@ -181,7 +181,7 @@ join_multicast_group(const IPv6_Address& maddr,
             this, typeid(*this), static_cast<int>(ttl));
 
       iv = loopback;
-      if(::setsockopt(this->do_socket_fd(), IPPROTO_IPV6,
+      if(::setsockopt(this->fd(), IPPROTO_IPV6,
                       IPV6_MULTICAST_LOOP, &iv, sizeof(iv)) != 0)
         POSEIDON_THROW((
             "Could not set IPv6 multicast loopback to `$3`",
@@ -214,7 +214,7 @@ leave_multicast_group(const IPv6_Address& maddr, const cow_string& ifname)
       ::memcpy(&(mr.imr_multiaddr.s_addr), maddr.data() + 12, 4);
       mr.imr_address.s_addr = INADDR_ANY;
       mr.imr_ifindex = static_cast<int>(ifindex);
-      if(::setsockopt(this->do_socket_fd(), IPPROTO_IP,
+      if(::setsockopt(this->fd(), IPPROTO_IP,
                       IP_DROP_MEMBERSHIP, &mr, sizeof(mr)) != 0)
         POSEIDON_THROW((
             "Could not leave IPv4 multicast group `$3`",
@@ -227,7 +227,7 @@ leave_multicast_group(const IPv6_Address& maddr, const cow_string& ifname)
       ::ipv6_mreq mr;
       mr.ipv6mr_multiaddr = maddr.addr();
       mr.ipv6mr_interface = ifindex;
-      if(::setsockopt(this->do_socket_fd(), IPPROTO_IPV6,
+      if(::setsockopt(this->fd(), IPPROTO_IPV6,
                       IPV6_DROP_MEMBERSHIP, &mr, sizeof(mr)) != 0)
         POSEIDON_THROW((
             "Could not leave IPv6 multicast group `$3`",
@@ -253,7 +253,7 @@ udp_send(const IPv6_Address& addr, chars_view data)
     sa.sin6_family = AF_INET6;
     sa.sin6_addr = addr.addr();
     ::asteria::store_be<uint16_t>(&(sa.sin6_port), addr.port());
-    ::ssize_t ior = ::sendto(this->do_socket_fd(), data.p, data.n, 0,
+    ::ssize_t ior = ::sendto(this->fd(), data.p, data.n, 0,
                              reinterpret_cast<::sockaddr*>(&sa), sizeof(sa));
     if(ior < 0) {
       POSEIDON_LOG_DEBUG((

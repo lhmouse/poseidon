@@ -40,15 +40,6 @@ class Abstract_Socket
     Abstract_Socket(int type, int protocol);
 
   protected:
-    // Returns the file descriptor. Generally speaking, native handle getters
-    // should not be `const`. This function exists for convenience for derived
-    // classes.
-    int
-    do_socket_fd() const noexcept
-      {
-        return this->m_fd.get();
-      }
-
     // Transitions the connection state from `from` to `to` if it currently
     // equals `from`, and returns `true` on success.
     bool
@@ -101,7 +92,7 @@ class Abstract_Socket
 
     // Returns the file descriptor.
     int
-    fd() noexcept
+    fd() const noexcept
       {
         return this->m_fd.get();
       }
