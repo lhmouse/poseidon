@@ -137,15 +137,11 @@ do_classify_ipv6_generic(const char* addr) noexcept
     __m128i value;
     value = _mm_loadu_si128(reinterpret_cast<const __m128i*>(addr));
 
-    for(const auto& rule : s_rules) {
-      __m128i cmp = _mm_cmpeq_epi8(_mm_and_si128(value, rule.mask.x), rule.addr.x);
-      ptrdiff_t xoff = rule.v4_offset;
-      bool match = _mm_movemask_epi8(cmp) == 0xFFFF;
-      if(match && (xoff >= 0))
-        return do_classify_ipv4_generic(addr + xoff);
-      else if(match)
-        return rule.cls;
-    }
+    for(const auto& rule : s_rules)
+      if(_mm_movemask_epi8(_mm_cmpeq_epi8(_mm_and_si128(value, rule.mask.x),
+                                          rule.addr.x)) == 0xFFFF)
+        return (rule.v4_offset < 0) ? rule.cls
+               : do_classify_ipv4_generic(addr + rule.v4_offset);
 
     return ip_address_public;
   }
