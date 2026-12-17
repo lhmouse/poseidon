@@ -642,7 +642,6 @@ parse_git_partial(const char* str, size_t n)
     const char* rptr = str;
     const char* eptr = str + n;
     struct tm tm;
-    int gmtoff = INT_MAX;
     tm.tm_year = do_parse_integer_lz2(rptr, eptr) * 100 - 1900;
     tm.tm_year += do_parse_integer_lz2(rptr, eptr);
     do_parse_char(rptr, eptr, '-');
@@ -656,33 +655,32 @@ parse_git_partial(const char* str, size_t n)
     do_parse_char(rptr, eptr, ':');
     tm.tm_sec = do_parse_integer_lz2(rptr, eptr);
 
-    // Time zone offset is optional.
-    if(do_parse_char(rptr, eptr, ' ')) {
-      int mult;
-      if(do_parse_char(rptr, eptr, '+'))
-        mult = 1;
-      else if(do_parse_char(rptr, eptr, '-'))
-        mult = -1;
-      else
-        return 0;
-
-      gmtoff = do_parse_integer_lz2(rptr, eptr) * 3600 * mult;
-      gmtoff += do_parse_integer_lz2(rptr, eptr) * 60 * mult;
+    if(rptr == eptr) {
+      // Time is local.
+      tm.tm_isdst = -1;
+      this->m_tp = system_clock::from_time_t(::mktime(&tm));
+      return static_cast<size_t>(rptr - str);
     }
+
+    int mult;
+    do_parse_char(rptr, eptr, ' ');
+    if(do_parse_char(rptr, eptr, '+'))
+      mult = 1;
+    else if(do_parse_char(rptr, eptr, '-'))
+      mult = -1;
+    else
+      return 0;
+
+    int gmtoff = do_parse_integer_lz2(rptr, eptr) * 3600 * mult;
+    do_parse_char(rptr, eptr, ':');
+    gmtoff += do_parse_integer_lz2(rptr, eptr) * 60 * mult;
 
     if(rptr != eptr)
       return 0;
 
-    if(gmtoff == INT_MAX) {
-      // Time is local.
-      tm.tm_isdst = -1;
-      this->m_tp = system_clock::from_time_t(::mktime(&tm));
-    }
-    else {
-      // GMT is not subject to DST.
-      tm.tm_isdst = 0;
-      this->m_tp = system_clock::from_time_t(::timegm(&tm) - gmtoff);
-    }
+    // GMT is not subject to DST.
+    tm.tm_isdst = 0;
+    this->m_tp = system_clock::from_time_t(::timegm(&tm) - gmtoff);
     return static_cast<size_t>(rptr - str);
   }
 
