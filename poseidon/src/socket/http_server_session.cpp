@@ -65,8 +65,10 @@ do_on_tcp_stream(linear_buffer& data, bool eof)
           return;
         }
 
-        if(is_none_of(req.method, { http_method_GET, http_method_HEAD,
-                                    http_method_DELETE, http_method_CONNECT }))
+        if(is_any_of(req.method, { http_method_GET, http_method_HEAD,
+                                   http_method_DELETE, http_method_CONNECT }))
+          content.clear();
+        else
           this->do_on_http_request_content_stream(content);
 
         if(!this->m_req_parser.content_complete())
