@@ -145,6 +145,26 @@ main()
       POSEIDON_TEST_CHECK(parsed.parse(chars_view(rfc850_buf, sizeof(rfc850_buf))) == sizeof(rfc850_buf));
     }
 
+    constexpr struct
+      {
+        const char* str;
+        ::time_t ts;
+      }
+    rfc850_year_tests[] =
+      {
+        { "Saturday, 01-Jan-00 00:00:00 GMT", 946684800 },
+        { "Monday, 31-Dec-68 23:59:59 GMT", 3124223999 },
+        { "Tuesday, 01-Jan-69 00:00:00 GMT", 3124224000 },
+        { "Friday, 31-Dec-99 23:59:59 GMT", 946684799 },
+      };
+
+    for(const auto& r : rfc850_year_tests) {
+      DateTime parsed;
+      size_t len = ::strlen(r.str);
+      POSEIDON_TEST_CHECK(parsed.parse_rfc850_partial(r.str, len) == len);
+      POSEIDON_TEST_CHECK(system_clock::to_time_t(parsed.as_system_time()) == r.ts);
+    }
+
     for(const auto& r : tests) {
       dt.set_system_time({});
       POSEIDON_TEST_CHECK(dt.parse_rfc1123_partial(r.rfc1123) == ::strlen(r.rfc1123));
