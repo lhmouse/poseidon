@@ -257,13 +257,12 @@ struct vector2
     vector2
     unit() const noexcept
       {
-        if((y == 0) || (y != y))
+        if(ASTERIA_CONSTANT_P(::std::hypot(x, y)))
+          return vector2(x / ::std::hypot(x, y), y / ::std::hypot(x, y));
+        else if((y == 0) || (y != y))
           return vector2(::std::signbit(x) ? -1 : 1, 0);
         else if((x == 0) || (x != x))
           return vector2(0, ::std::signbit(y) ? -1 : 1);
-
-        if(ASTERIA_CONSTANT_P(::std::hypot(x, y)))
-          return vector2(x / ::std::hypot(x, y), y / ::std::hypot(x, y));
         else {
           __m128 ps = _mm_castsi128_ps(_mm_loadu_si64(this));
           __m128 r2 = _mm_hadd_ps(_mm_mul_ps(ps, ps), _mm_setzero_ps());
