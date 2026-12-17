@@ -267,9 +267,9 @@ struct vector2
           __m128 ps = _mm_castsi128_ps(_mm_loadu_si64(this));
           __m128 r2 = _mm_hadd_ps(_mm_mul_ps(ps, ps), _mm_setzero_ps());
           ps = _mm_mul_ps(ps, _mm_rsqrt_ps(_mm_unpacklo_ps(r2, r2)));
-          alignas(16) vector2 rv[2];
-          _mm_store_ps(reinterpret_cast<float*>(rv), ps);
-          return rv[0];
+          float rv[2] = { };
+          _mm_storeu_si64(rv, _mm_castps_si128(ps));
+          return vector2(rv[0], rv[1]);
         }
       }
 
