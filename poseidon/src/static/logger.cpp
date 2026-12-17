@@ -22,12 +22,12 @@ struct Level_Config
 
 struct Message
   {
-    uint32_t level : 8;
-    uint32_t thrd_lwpid : 24;
     char thrd_name[16];
     const char* func;
     const char* file;
     uint32_t line;
+    uint32_t level : 3;
+    uint32_t thrd_lwpid : 29;
     cow_string text;
   };
 
@@ -310,8 +310,8 @@ enqueue(uint8_t level, const char* func, const char* file, uint32_t line, const 
   {
     // Fill in the name and LWP ID of the calling thread.
     X_Message msg;
-    msg.level = level;
-    msg.thrd_lwpid = static_cast<uint32_t>(::syscall(SYS_gettid)) & 0xFFFFFFU;
+    msg.level = level & 0x07U;
+    msg.thrd_lwpid = static_cast<uint32_t>(::syscall(SYS_gettid)) & 0x1FFFFFFFU;
 
     if(::pthread_getname_np(::pthread_self(), msg.thrd_name, sizeof(msg.thrd_name)) != 0)
       ::strcpy(msg.thrd_name, "unknown");
