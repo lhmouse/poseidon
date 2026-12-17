@@ -6,6 +6,42 @@
 #include "../../utils.hpp"
 #include <time.h>
 namespace poseidon {
+namespace {
+
+
+// TODO remove this
+::locale_t
+do_create_c_locale()
+  {
+    ::locale_t loc = ::newlocale(0, "C.UTF-8", nullptr);
+    if(!loc)
+      loc = ::newlocale(0, "C", nullptr);
+    if(!loc)
+      ASTERIA_TERMINATE(("Could not initialize C locale: ${errno:full}"));
+    return loc;
+  }
+
+// TODO remove this
+const ::locale_t c_locale = do_create_c_locale();
+
+constexpr char s_weekdays_short[][4] =
+  {
+    "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"
+  };
+
+constexpr char s_weekdays_full[][12] =
+  {
+    "Sunday", "Monday", "Tuesday", "Wednesday",
+    "Thursday", "Friday", "Saturday"
+  };
+
+constexpr char s_months_short[][4] =
+  {
+    "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+    "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
+  };
+
+}  // namespace
 
 DateTime::
 DateTime(chars_view str)

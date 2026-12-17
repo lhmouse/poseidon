@@ -13,22 +13,10 @@
 #include "../static/mongo_connector.hpp"
 #include "../static/redis_connector.hpp"
 #include <asteria/utils.hpp>
-#include <locale.h>
 #define UNW_LOCAL_ONLY  1
 #include <libunwind.h>
 namespace poseidon {
 namespace {
-
-::locale_t
-do_create_c_locale()
-  {
-    ::locale_t loc = ::newlocale(0, "C.UTF-8", nullptr);
-    if(!loc)
-      loc = ::newlocale(0, "C", nullptr);
-    if(!loc)
-      ASTERIA_TERMINATE(("Could not initialize C locale: ${errno:full}"));
-    return loc;
-  }
 
 cow_string
 do_get_hostname()
@@ -41,7 +29,6 @@ do_get_hostname()
 
 }  // namespace
 
-const ::locale_t c_locale = do_create_c_locale();
 const cow_string hostname = do_get_hostname();
 const cow_string empty_cow_string;
 const phcow_string empty_phcow_string;
