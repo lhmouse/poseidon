@@ -14,8 +14,8 @@ WS_Client_Session(const cow_string& host_name, uint16_t host_port,
     HTTP_Client_Session(host_name, host_port)
   {
     this->m_handshake_req = new_uni<HTTP_Request_Headers>();
-    this->m_handshake_req->host = this->http_default_host_name();
-    this->m_handshake_req->port = this->http_default_host_port();
+    this->m_handshake_req->host = host_name;
+    this->m_handshake_req->port = host_port;
     this->m_handshake_req->is_ssl = false;
     this->m_handshake_req->wire_path = wire_path;
     this->m_handshake_req->wire_query = wire_query;
