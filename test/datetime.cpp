@@ -148,21 +148,45 @@ main()
     constexpr struct
       {
         const char* str;
-        ::time_t ts;
+        int yy;
+        int mon;
+        int mday;
+        int hour;
+        int min;
+        int sec;
       }
     rfc850_year_tests[] =
       {
-        { "Saturday, 01-Jan-00 00:00:00 GMT", 946684800 },
-        { "Monday, 31-Dec-68 23:59:59 GMT", 3124223999 },
-        { "Tuesday, 01-Jan-69 00:00:00 GMT", 3124224000 },
-        { "Friday, 31-Dec-99 23:59:59 GMT", 946684799 },
+        { "Saturday, 01-Jan-00 00:00:00 GMT", 0, 0, 1, 0, 0, 0 },
+        { "Monday, 31-Dec-68 23:59:59 GMT", 68, 11, 31, 23, 59, 59 },
+        { "Tuesday, 01-Jan-69 00:00:00 GMT", 69, 0, 1, 0, 0, 0 },
+        { "Friday, 31-Dec-99 23:59:59 GMT", 99, 11, 31, 23, 59, 59 },
       };
 
+    ::time_t now = ::time(nullptr);
+    struct tm now_tm;
+    ::gmtime_r(&now, &now_tm);
+    int current_year = now_tm.tm_year + 1900;
+
     for(const auto& r : rfc850_year_tests) {
+      int year = current_year / 100 * 100 + r.yy;
+      if(year > current_year + 50)
+        year -= 100;
+
+      struct tm exp_tm;
+      ::memset(&exp_tm, 0, sizeof(exp_tm));
+      exp_tm.tm_year = year - 1900;
+      exp_tm.tm_mon = r.mon;
+      exp_tm.tm_mday = r.mday;
+      exp_tm.tm_hour = r.hour;
+      exp_tm.tm_min = r.min;
+      exp_tm.tm_sec = r.sec;
+      ::time_t expected = ::timegm(&exp_tm);
+
       DateTime parsed;
       size_t len = ::strlen(r.str);
       POSEIDON_TEST_CHECK(parsed.parse_rfc850_partial(r.str, len) == len);
-      POSEIDON_TEST_CHECK(system_clock::to_time_t(parsed.as_system_time()) == r.ts);
+      POSEIDON_TEST_CHECK(system_clock::to_time_t(parsed.as_system_time()) == expected);
     }
 
     constexpr struct
@@ -205,6 +229,76 @@ main()
 
       ::setenv("TZ", "TEST+01", true);
       ::tzset();
+    }
+
+    {
+      // Short input and zero length must not be accepted.
+      POSEIDON_TEST_CHECK(dt.parse_rfc1123_partial("Sun") == 0);
+      POSEIDON_TEST_CHECK(dt.parse_rfc850_partial("Sun", 3) == 0);
+      POSEIDON_TEST_CHECK(dt.parse_asctime_partial("Sun") == 0);
+      POSEIDON_TEST_CHECK(dt.parse_cookie_partial("Sun") == 0);
+      POSEIDON_TEST_CHECK(dt.parse_git_partial("", 0) == 0);
+      POSEIDON_TEST_CHECK(dt.parse_iso8601_partial("", 0) == 0);
+
+      // Separators and time zone formats are strict.
+      constexpr char git_with_colon[] = "2016-07-05 04:55:07 +08:00";
+      POSEIDON_TEST_CHECK(dt.parse_git_partial(git_with_colon, ::strlen(git_with_colon)) == 0);
+      constexpr char git_no_colon[] = "2016-07-05 04:55:07 +0800";
+      POSEIDON_TEST_CHECK(dt.parse_git_partial(git_no_colon, ::strlen(git_no_colon)) == 25);
+
+      constexpr char iso_no_colon[] = "2016-07-05T13:55:07+0800";
+      POSEIDON_TEST_CHECK(dt.parse_iso8601_partial(iso_no_colon, ::strlen(iso_no_colon)) == 0);
+      constexpr char iso_colon[] = "2016-07-05T13:55:07+08:00";
+      POSEIDON_TEST_CHECK(dt.parse_iso8601_partial(iso_colon, ::strlen(iso_colon)) == 25);
+
+      POSEIDON_TEST_CHECK(dt.parse_rfc1123_partial("Sun, 06 Nov 1994 08-49-37 GMT") == 0);
+
+      constexpr char cookie_str[] = "Tue, 05-Jul-2016 05:55:07 GMT";
+      POSEIDON_TEST_CHECK(dt.parse_cookie_partial(cookie_str) == 29);
+      POSEIDON_TEST_CHECK(system_clock::to_time_t(dt.as_system_time()) == 1467698107);
+
+      // Out-of-range fields must be rejected.
+      constexpr const char* invalid_iso8601[] =
+        {
+          "2016-13-05T04:55:07Z",
+          "2016-07-32T04:55:07Z",
+          "2016-07-05T24:55:07Z",
+          "2016-07-05T04:60:07Z",
+          "2016-07-05T04:55:61Z",
+          "2016-07-05T04:55:07+24:00",
+          "2016-07-05T04:55:07+08:60",
+        };
+
+      for(const char* str : invalid_iso8601) {
+        DateTime parsed;
+        size_t len = ::strlen(str);
+        POSEIDON_TEST_CHECK(parsed.parse_iso8601_partial(str, len) == 0);
+        POSEIDON_TEST_CHECK(parsed.parse(str) == 0);
+      }
+
+      constexpr const char* invalid_git[] =
+        {
+          "2016-13-05 04:55:07",
+          "2016-07-32 04:55:07",
+          "2016-07-05 24:55:07",
+          "2016-07-05 04:60:07",
+          "2016-07-05 04:55:61",
+          "2016-07-05 04:55:07 +2400",
+          "2016-07-05 04:55:07 +0860",
+        };
+
+      for(const char* str : invalid_git) {
+        DateTime parsed;
+        size_t len = ::strlen(str);
+        POSEIDON_TEST_CHECK(parsed.parse_git_partial(str, len) == 0);
+        POSEIDON_TEST_CHECK(parsed.parse(str) == 0);
+      }
+
+      POSEIDON_TEST_CHECK(dt.parse_rfc1123_partial("Sun, 32 Nov 1994 08:49:37 GMT") == 0);
+      POSEIDON_TEST_CHECK(dt.parse_rfc1123_partial("Sun, 06 Nov 1994 24:49:37 GMT") == 0);
+      POSEIDON_TEST_CHECK(dt.parse_rfc850_partial("Sunday, 32-Nov-94 08:49:37 GMT", 31) == 0);
+      POSEIDON_TEST_CHECK(dt.parse_asctime_partial("Sun Nov 32 08:49:37 1994") == 0);
+      POSEIDON_TEST_CHECK(dt.parse_cookie_partial("Sun, 32-Nov-1994 08:49:37 GMT") == 0);
     }
 
     for(const auto& r : tests) {

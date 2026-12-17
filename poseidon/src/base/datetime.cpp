@@ -8,17 +8,28 @@
 namespace poseidon {
 namespace {
 
-int
-do_parse_integer_lz2(const char*& rptr, const char* eptr)
+struct Parser_Context
   {
-    if(eptr - rptr < 2)
+    const char* rptr;
+    const char* eptr;
+    bool locked = false;
+  };
+
+int
+do_parse_integer_lz2(Parser_Context& c)
+  {
+    if(::std::exchange(c.locked, true) == true)
       return -1;
 
-    switch(rptr[0]) {
+    if(c.eptr - c.rptr < 2)
+      return -1;
+
+    switch(c.rptr[0]) {
       case '0' ... '9':
-        if((rptr[1] >= '0') && (rptr[1] <= '9')) {
-          rptr += 2;
-          return (rptr[-2] - '0') * 10 + (rptr[-1] - '0');
+        if((c.rptr[1] >= '0') && (c.rptr[1] <= '9')) {
+          c.rptr += 2;
+          c.locked = false;
+          return (c.rptr[-2] - '0') * 10 + (c.rptr[-1] - '0');
         }
         else
           return -1;
@@ -38,24 +49,29 @@ do_format_integer_lz2(char*& wptr, int value)
   }
 
 int
-do_parse_integer_sp2(const char*& rptr, const char* eptr)
+do_parse_integer_sp2(Parser_Context& c)
   {
-    if(eptr - rptr < 2)
+    if(::std::exchange(c.locked, true) == true)
       return -1;
 
-    switch(rptr[0]) {
+    if(c.eptr - c.rptr < 2)
+      return -1;
+
+    switch(c.rptr[0]) {
       case ' ':
-        if((rptr[1] >= '0') && (rptr[1] <= '9')) {
-          rptr += 2;
-          return rptr[-1] - '0';
+        if((c.rptr[1] >= '0') && (c.rptr[1] <= '9')) {
+          c.rptr += 2;
+          c.locked = false;
+          return c.rptr[-1] - '0';
         }
         else
           return -1;
 
       case '0' ... '9':
-        if((rptr[1] >= '0') && (rptr[1] <= '9')) {
-          rptr += 2;
-          return (rptr[-2] - '0') * 10 + (rptr[-1] - '0');
+        if((c.rptr[1] >= '0') && (c.rptr[1] <= '9')) {
+          c.rptr += 2;
+          c.locked = false;
+          return (c.rptr[-2] - '0') * 10 + (c.rptr[-1] - '0');
         }
         else
           return -1;
@@ -75,55 +91,65 @@ do_format_integer_sp2(char*& wptr, int value)
   }
 
 int
-do_parse_weekday_short(const char*& rptr, const char* eptr)
+do_parse_weekday_short(Parser_Context& c)
   {
-    if(eptr - rptr < 3)
+    if(::std::exchange(c.locked, true) == true)
       return -1;
 
-    switch(rptr[0]) {
+    if(c.eptr - c.rptr < 3)
+      return -1;
+
+    switch(c.rptr[0]) {
       case 'S':
-        if((rptr[1] == 'u') && (rptr[2] == 'n')) {
-          rptr += 3;
+        if((c.rptr[1] == 'u') && (c.rptr[2] == 'n')) {
+          c.rptr += 3;
+          c.locked = false;
           return 0;
         }
-        else if((rptr[1] == 'a') && (rptr[2] == 't')) {
-          rptr += 3;
+        else if((c.rptr[1] == 'a') && (c.rptr[2] == 't')) {
+          c.rptr += 3;
+          c.locked = false;
           return 6;
         }
         else
           return -1;
 
       case 'M':
-        if((rptr[1] == 'o') && (rptr[2] == 'n')) {
-          rptr += 3;
+        if((c.rptr[1] == 'o') && (c.rptr[2] == 'n')) {
+          c.rptr += 3;
+          c.locked = false;
           return 1;
         }
         else
           return -1;
 
       case 'T':
-        if((rptr[1] == 'u') && (rptr[2] == 'e')) {
-          rptr += 3;
+        if((c.rptr[1] == 'u') && (c.rptr[2] == 'e')) {
+          c.rptr += 3;
+          c.locked = false;
           return 2;
         }
-        else if((rptr[1] == 'h') && (rptr[2] == 'u')) {
-          rptr += 3;
+        else if((c.rptr[1] == 'h') && (c.rptr[2] == 'u')) {
+          c.rptr += 3;
+          c.locked = false;
           return 4;
         }
         else
           return -1;
 
       case 'W':
-        if((rptr[1] == 'e') && (rptr[2] == 'd')) {
-          rptr += 3;
+        if((c.rptr[1] == 'e') && (c.rptr[2] == 'd')) {
+          c.rptr += 3;
+          c.locked = false;
           return 3;
         }
         else
           return -1;
 
       case 'F':
-        if((rptr[1] == 'r') && (rptr[2] == 'i')) {
-          rptr += 3;
+        if((c.rptr[1] == 'r') && (c.rptr[2] == 'i')) {
+          c.rptr += 3;
+          c.locked = false;
           return 5;
         }
         else
@@ -179,66 +205,76 @@ do_format_weekday_short(char*& wptr, int weekday)
   }
 
 int
-do_parse_weekday_full(const char*& rptr, const char* eptr)
+do_parse_weekday_full(Parser_Context& c)
   {
-    if(eptr - rptr < 6)
+    if(::std::exchange(c.locked, true) == true)
       return -1;
 
-    switch(rptr[0]) {
+    if(c.eptr - c.rptr < 6)
+      return -1;
+
+    switch(c.rptr[0]) {
       case 'S':
-        if((rptr[1] == 'u') && (rptr[2] == 'n') && (rptr[3] == 'd')
-            && (rptr[4] == 'a') && (rptr[5] == 'y')) {
-          rptr += 6;
+        if((c.rptr[1] == 'u') && (c.rptr[2] == 'n') && (c.rptr[3] == 'd')
+            && (c.rptr[4] == 'a') && (c.rptr[5] == 'y')) {
+          c.rptr += 6;
+          c.locked = false;
           return 0;
         }
-        else if((eptr - rptr >= 8) && (rptr[1] == 'a') && (rptr[2] == 't')
-            && (rptr[3] == 'u') && (rptr[4] == 'r') && (rptr[5] == 'd')
-            && (rptr[6] == 'a') && (rptr[7] == 'y')) {
-          rptr += 8;
+        else if((c.eptr - c.rptr >= 8) && (c.rptr[1] == 'a') && (c.rptr[2] == 't')
+            && (c.rptr[3] == 'u') && (c.rptr[4] == 'r') && (c.rptr[5] == 'd')
+            && (c.rptr[6] == 'a') && (c.rptr[7] == 'y')) {
+          c.rptr += 8;
+          c.locked = false;
           return 6;
         }
         else
           return -1;
 
       case 'M':
-        if((rptr[1] == 'o') && (rptr[2] == 'n') && (rptr[3] == 'd')
-            && (rptr[4] == 'a') && (rptr[5] == 'y')) {
-          rptr += 6;
+        if((c.rptr[1] == 'o') && (c.rptr[2] == 'n') && (c.rptr[3] == 'd')
+            && (c.rptr[4] == 'a') && (c.rptr[5] == 'y')) {
+          c.rptr += 6;
+          c.locked = false;
           return 1;
         }
         else
           return -1;
 
       case 'T':
-        if((eptr - rptr >= 7) && (rptr[1] == 'u') && (rptr[2] == 'e')
-            && (rptr[3] == 's') && (rptr[4] == 'd') && (rptr[5] == 'a')
-            && (rptr[6] == 'y')) {
-          rptr += 7;
+        if((c.eptr - c.rptr >= 7) && (c.rptr[1] == 'u') && (c.rptr[2] == 'e')
+            && (c.rptr[3] == 's') && (c.rptr[4] == 'd') && (c.rptr[5] == 'a')
+            && (c.rptr[6] == 'y')) {
+          c.rptr += 7;
+          c.locked = false;
           return 2;
         }
-        else if((eptr - rptr >= 8) && (rptr[1] == 'h') && (rptr[2] == 'u')
-            && (rptr[3] == 'r') && (rptr[4] == 's') && (rptr[5] == 'd')
-            && (rptr[6] == 'a') && (rptr[7] == 'y')) {
-          rptr += 8;
+        else if((c.eptr - c.rptr >= 8) && (c.rptr[1] == 'h') && (c.rptr[2] == 'u')
+            && (c.rptr[3] == 'r') && (c.rptr[4] == 's') && (c.rptr[5] == 'd')
+            && (c.rptr[6] == 'a') && (c.rptr[7] == 'y')) {
+          c.rptr += 8;
+          c.locked = false;
           return 4;
         }
         else
           return -1;
 
       case 'W':
-        if((eptr - rptr >= 9) && (rptr[1] == 'e') && (rptr[2] == 'd')
-            && (rptr[3] == 'n') && (rptr[4] == 'e') && (rptr[5] == 's')
-            && (rptr[6] == 'd') && (rptr[7] == 'a') && (rptr[8] == 'y')) {
-          rptr += 9;
+        if((c.eptr - c.rptr >= 9) && (c.rptr[1] == 'e') && (c.rptr[2] == 'd')
+            && (c.rptr[3] == 'n') && (c.rptr[4] == 'e') && (c.rptr[5] == 's')
+            && (c.rptr[6] == 'd') && (c.rptr[7] == 'a') && (c.rptr[8] == 'y')) {
+          c.rptr += 9;
+          c.locked = false;
           return 3;
         }
         else
           return -1;
 
       case 'F':
-        if((eptr - rptr >= 6) && (rptr[1] == 'r') && (rptr[2] == 'i')
-            && (rptr[3] == 'd') && (rptr[4] == 'a') && (rptr[5] == 'y')) {
-          rptr += 6;
+        if((c.eptr - c.rptr >= 6) && (c.rptr[1] == 'r') && (c.rptr[2] == 'i')
+            && (c.rptr[3] == 'd') && (c.rptr[4] == 'a') && (c.rptr[5] == 'y')) {
+          c.rptr += 6;
+          c.locked = false;
           return 5;
         }
         else
@@ -294,87 +330,102 @@ do_format_weekday_full(char*& wptr, int weekday)
   }
 
 int
-do_parse_month_short(const char*& rptr, const char* eptr)
+do_parse_month_short(Parser_Context& c)
   {
-    if(eptr - rptr < 3)
+    if(::std::exchange(c.locked, true) == true)
       return -1;
 
-    switch(rptr[0]) {
+    if(c.eptr - c.rptr < 3)
+      return -1;
+
+    switch(c.rptr[0]) {
       case 'J':
-        if((rptr[1] == 'a') && (rptr[2] == 'n')) {
-          rptr += 3;
+        if((c.rptr[1] == 'a') && (c.rptr[2] == 'n')) {
+          c.rptr += 3;
+          c.locked = false;
           return 0;
         }
-        else if((rptr[1] == 'u') && (rptr[2] == 'n')) {
-          rptr += 3;
+        else if((c.rptr[1] == 'u') && (c.rptr[2] == 'n')) {
+          c.rptr += 3;
+          c.locked = false;
           return 5;
         }
-        else if((rptr[1] == 'u') && (rptr[2] == 'l')) {
-          rptr += 3;
+        else if((c.rptr[1] == 'u') && (c.rptr[2] == 'l')) {
+          c.rptr += 3;
+          c.locked = false;
           return 6;
         }
         else
           return -1;
 
       case 'F':
-        if((rptr[1] == 'e') && (rptr[2] == 'b')) {
-          rptr += 3;
+        if((c.rptr[1] == 'e') && (c.rptr[2] == 'b')) {
+          c.rptr += 3;
+          c.locked = false;
           return 1;
         }
         else
           return -1;
 
       case 'M':
-        if((rptr[1] == 'a') && (rptr[2] == 'r')) {
-          rptr += 3;
+        if((c.rptr[1] == 'a') && (c.rptr[2] == 'r')) {
+          c.rptr += 3;
+          c.locked = false;
           return 2;
         }
-        else if((rptr[1] == 'a') && (rptr[2] == 'y')) {
-          rptr += 3;
+        else if((c.rptr[1] == 'a') && (c.rptr[2] == 'y')) {
+          c.rptr += 3;
+          c.locked = false;
           return 4;
         }
         else
           return -1;
 
       case 'A':
-        if((rptr[1] == 'p') && (rptr[2] == 'r')) {
-          rptr += 3;
+        if((c.rptr[1] == 'p') && (c.rptr[2] == 'r')) {
+          c.rptr += 3;
+          c.locked = false;
           return 3;
         }
-        else if((rptr[1] == 'u') && (rptr[2] == 'g')) {
-          rptr += 3;
+        else if((c.rptr[1] == 'u') && (c.rptr[2] == 'g')) {
+          c.rptr += 3;
+          c.locked = false;
           return 7;
         }
         else
           return -1;
 
       case 'S':
-        if((rptr[1] == 'e') && (rptr[2] == 'p')) {
-          rptr += 3;
+        if((c.rptr[1] == 'e') && (c.rptr[2] == 'p')) {
+          c.rptr += 3;
+          c.locked = false;
           return 8;
         }
         else
           return -1;
 
       case 'O':
-        if((rptr[1] == 'c') && (rptr[2] == 't')) {
-          rptr += 3;
+        if((c.rptr[1] == 'c') && (c.rptr[2] == 't')) {
+          c.rptr += 3;
+          c.locked = false;
           return 9;
         }
         else
           return -1;
 
       case 'N':
-        if((rptr[1] == 'o') && (rptr[2] == 'v')) {
-          rptr += 3;
+        if((c.rptr[1] == 'o') && (c.rptr[2] == 'v')) {
+          c.rptr += 3;
+          c.locked = false;
           return 10;
         }
         else
           return -1;
 
       case 'D':
-        if((rptr[1] == 'e') && (rptr[2] == 'c')) {
-          rptr += 3;
+        if((c.rptr[1] == 'e') && (c.rptr[2] == 'c')) {
+          c.rptr += 3;
+          c.locked = false;
           return 11;
         }
         else
@@ -454,21 +505,35 @@ do_format_month_short(char*& wptr, int month)
     }
   }
 
-bool
-do_parse_char(const char*& rptr, const char* eptr, char c)
+int
+do_parse_char(Parser_Context& c, char ch)
   {
-    if((rptr != eptr) && (*rptr == c)) {
-      rptr ++;
-      return true;
+    if(::std::exchange(c.locked, true) == true)
+      return -1;
+
+    if((c.rptr != c.eptr) && (c.rptr[0] == ch)) {
+      c.rptr ++;
+      c.locked = false;
+      return static_cast<unsigned char>(ch);
     }
     else
-      return false;
+      return -1;
   }
 
 void
 do_format_char(char*& wptr, char c)
   {
     *(wptr ++) = c;
+  }
+
+bool
+do_validate_datetime(const struct tm& tm)
+  {
+    return (tm.tm_mon >= 0) && (tm.tm_mon <= 11)
+        && (tm.tm_mday >= 1) && (tm.tm_mday <= 31)
+        && (tm.tm_hour >= 0) && (tm.tm_hour <= 23)
+        && (tm.tm_min >= 0) && (tm.tm_min <= 59)
+        && (tm.tm_sec >= 0) && (tm.tm_sec <= 60);
   }
 
 }  // namespace
@@ -484,67 +549,73 @@ size_t
 DateTime::
 parse_rfc1123_partial(const char* str)
   {
-    // `Sun, 06 Nov 1994 08:49:37 GMT`
-    const char* rptr = str;
-    const char* eptr = str + 29;
-    struct tm tm;
-    tm.tm_wday = do_parse_weekday_short(rptr, eptr);
-    do_parse_char(rptr, eptr, ',');
-    do_parse_char(rptr, eptr, ' ');
-    tm.tm_mday = do_parse_integer_lz2(rptr, eptr);
-    do_parse_char(rptr, eptr, ' ');
-    tm.tm_mon = do_parse_month_short(rptr, eptr);
-    do_parse_char(rptr, eptr, ' ');
-    tm.tm_year = do_parse_integer_lz2(rptr, eptr) * 100 - 1900;
-    tm.tm_year += do_parse_integer_lz2(rptr, eptr);
-    do_parse_char(rptr, eptr, ' ');
-    tm.tm_hour = do_parse_integer_lz2(rptr, eptr);
-    do_parse_char(rptr, eptr, ':');
-    tm.tm_min = do_parse_integer_lz2(rptr, eptr);
-    do_parse_char(rptr, eptr, ':');
-    tm.tm_sec = do_parse_integer_lz2(rptr, eptr);
-    do_parse_char(rptr, eptr, ' ');
-    do_parse_char(rptr, eptr, 'G');
-    do_parse_char(rptr, eptr, 'M');
-    do_parse_char(rptr, eptr, 'T');
+    // Set the source string. The length is fixed.
+    Parser_Context c = { };
+    c.rptr = str;
+    c.eptr = str + 29;
 
-    if(rptr != eptr)
+    // `Sun, 06 Nov 1994 08:49:37 GMT`
+    struct tm tm;
+    tm.tm_wday = do_parse_weekday_short(c);
+    do_parse_char(c, ',');
+    do_parse_char(c, ' ');
+    tm.tm_mday = do_parse_integer_lz2(c);
+    do_parse_char(c, ' ');
+    tm.tm_mon = do_parse_month_short(c);
+    do_parse_char(c, ' ');
+    tm.tm_year = do_parse_integer_lz2(c) * 100 - 1900;
+    tm.tm_year += do_parse_integer_lz2(c);
+    do_parse_char(c, ' ');
+    tm.tm_hour = do_parse_integer_lz2(c);
+    do_parse_char(c, ':');
+    tm.tm_min = do_parse_integer_lz2(c);
+    do_parse_char(c, ':');
+    tm.tm_sec = do_parse_integer_lz2(c);
+    do_parse_char(c, ' ');
+    do_parse_char(c, 'G');
+    do_parse_char(c, 'M');
+    do_parse_char(c, 'T');
+
+    if(c.locked || (c.rptr != c.eptr) || !do_validate_datetime(tm))
       return 0;
 
     // GMT is not subject to DST.
     tm.tm_isdst = 0;
     this->m_tp = system_clock::from_time_t(::timegm(&tm));
-    return static_cast<size_t>(rptr - str);
+    return static_cast<size_t>(c.rptr - str);
   }
 
 size_t
 DateTime::
 parse_rfc850_partial(const char* str, size_t n)
   {
-    // `Sunday, 06-Nov-94 08:49:37 GMT`
-    const char* rptr = str;
-    const char* eptr = str + n;
-    struct tm tm;
-    tm.tm_wday = do_parse_weekday_full(rptr, eptr);
-    do_parse_char(rptr, eptr, ',');
-    do_parse_char(rptr, eptr, ' ');
-    tm.tm_mday = do_parse_integer_lz2(rptr, eptr);
-    do_parse_char(rptr, eptr, '-');
-    tm.tm_mon = do_parse_month_short(rptr, eptr);
-    do_parse_char(rptr, eptr, '-');
-    tm.tm_year = do_parse_integer_lz2(rptr, eptr);
-    do_parse_char(rptr, eptr, ' ');
-    tm.tm_hour = do_parse_integer_lz2(rptr, eptr);
-    do_parse_char(rptr, eptr, ':');
-    tm.tm_min = do_parse_integer_lz2(rptr, eptr);
-    do_parse_char(rptr, eptr, ':');
-    tm.tm_sec = do_parse_integer_lz2(rptr, eptr);
-    do_parse_char(rptr, eptr, ' ');
-    do_parse_char(rptr, eptr, 'G');
-    do_parse_char(rptr, eptr, 'M');
-    do_parse_char(rptr, eptr, 'T');
+    // Set the source string. The length shall be within [30,33].
+    Parser_Context c = { };
+    c.rptr = str;
+    c.eptr = str + n;
 
-    if(rptr != eptr)
+    // `Sunday, 06-Nov-94 08:49:37 GMT`
+    struct tm tm;
+    tm.tm_wday = do_parse_weekday_full(c);
+    do_parse_char(c, ',');
+    do_parse_char(c, ' ');
+    tm.tm_mday = do_parse_integer_lz2(c);
+    do_parse_char(c, '-');
+    tm.tm_mon = do_parse_month_short(c);
+    do_parse_char(c, '-');
+    tm.tm_year = do_parse_integer_lz2(c);
+    do_parse_char(c, ' ');
+    tm.tm_hour = do_parse_integer_lz2(c);
+    do_parse_char(c, ':');
+    tm.tm_min = do_parse_integer_lz2(c);
+    do_parse_char(c, ':');
+    tm.tm_sec = do_parse_integer_lz2(c);
+    do_parse_char(c, ' ');
+    do_parse_char(c, 'G');
+    do_parse_char(c, 'M');
+    do_parse_char(c, 'T');
+
+    if(c.locked || (c.rptr != c.eptr) || !do_validate_datetime(tm))
       return 0;
 
     // RFC 9110 5.6.7: A two-digit year that appears to be more than 50 years
@@ -562,180 +633,210 @@ parse_rfc850_partial(const char* str, size_t n)
     // GMT is not subject to DST.
     tm.tm_isdst = 0;
     this->m_tp = system_clock::from_time_t(::timegm(&tm));
-    return static_cast<size_t>(rptr - str);
+    return static_cast<size_t>(c.rptr - str);
   }
 
 size_t
 DateTime::
 parse_asctime_partial(const char* str)
   {
-    // `Sun Nov  6 08:49:37 1994`
-    const char* rptr = str;
-    const char* eptr = str + 24;
-    struct tm tm;
-    tm.tm_wday = do_parse_weekday_short(rptr, eptr);
-    do_parse_char(rptr, eptr, ' ');
-    tm.tm_mon = do_parse_month_short(rptr, eptr);
-    do_parse_char(rptr, eptr, ' ');
-    tm.tm_mday = do_parse_integer_sp2(rptr, eptr);
-    do_parse_char(rptr, eptr, ' ');
-    tm.tm_hour = do_parse_integer_lz2(rptr, eptr);
-    do_parse_char(rptr, eptr, ':');
-    tm.tm_min = do_parse_integer_lz2(rptr, eptr);
-    do_parse_char(rptr, eptr, ':');
-    tm.tm_sec = do_parse_integer_lz2(rptr, eptr);
-    do_parse_char(rptr, eptr, ' ');
-    tm.tm_year = do_parse_integer_lz2(rptr, eptr) * 100 - 1900;
-    tm.tm_year += do_parse_integer_lz2(rptr, eptr);
+    // Set the source string. The length shall be 24.
+    Parser_Context c = { };
+    c.rptr = str;
+    c.eptr = str + 24;
 
-    if(rptr != eptr)
+    // `Sun Nov  6 08:49:37 1994`
+    struct tm tm;
+    tm.tm_wday = do_parse_weekday_short(c);
+    do_parse_char(c, ' ');
+    tm.tm_mon = do_parse_month_short(c);
+    do_parse_char(c, ' ');
+    tm.tm_mday = do_parse_integer_sp2(c);
+    do_parse_char(c, ' ');
+    tm.tm_hour = do_parse_integer_lz2(c);
+    do_parse_char(c, ':');
+    tm.tm_min = do_parse_integer_lz2(c);
+    do_parse_char(c, ':');
+    tm.tm_sec = do_parse_integer_lz2(c);
+    do_parse_char(c, ' ');
+    tm.tm_year = do_parse_integer_lz2(c) * 100 - 1900;
+    tm.tm_year += do_parse_integer_lz2(c);
+
+    if(c.locked || (c.rptr != c.eptr) || !do_validate_datetime(tm))
       return 0;
 
     // GMT is not subject to DST.
     tm.tm_isdst = 0;
     this->m_tp = system_clock::from_time_t(::timegm(&tm));
-    return static_cast<size_t>(rptr - str);
+    return static_cast<size_t>(c.rptr - str);
   }
 
 size_t
 DateTime::
 parse_cookie_partial(const char* str)
   {
-    // `Sun, 06-Nov-1994 08:49:37 GMT`
-    const char* rptr = str;
-    const char* eptr = str + 29;
-    struct tm tm;
-    tm.tm_wday = do_parse_weekday_short(rptr, eptr);
-    do_parse_char(rptr, eptr, ',');
-    do_parse_char(rptr, eptr, ' ');
-    tm.tm_mday = do_parse_integer_lz2(rptr, eptr);
-    do_parse_char(rptr, eptr, '-');
-    tm.tm_mon = do_parse_month_short(rptr, eptr);
-    do_parse_char(rptr, eptr, '-');
-    tm.tm_year = do_parse_integer_lz2(rptr, eptr) * 100 - 1900;
-    tm.tm_year += do_parse_integer_lz2(rptr, eptr);
-    do_parse_char(rptr, eptr, ' ');
-    tm.tm_hour = do_parse_integer_lz2(rptr, eptr);
-    do_parse_char(rptr, eptr, ':');
-    tm.tm_min = do_parse_integer_lz2(rptr, eptr);
-    do_parse_char(rptr, eptr, ':');
-    tm.tm_sec = do_parse_integer_lz2(rptr, eptr);
-    do_parse_char(rptr, eptr, ' ');
-    do_parse_char(rptr, eptr, 'G');
-    do_parse_char(rptr, eptr, 'M');
-    do_parse_char(rptr, eptr, 'T');
+    // Set the source string. The length shall be 29.
+    Parser_Context c = { };
+    c.rptr = str;
+    c.eptr = str + 29;
 
-    if(rptr != eptr)
+    // `Sun, 06-Nov-1994 08:49:37 GMT`
+    struct tm tm;
+    tm.tm_wday = do_parse_weekday_short(c);
+    do_parse_char(c, ',');
+    do_parse_char(c, ' ');
+    tm.tm_mday = do_parse_integer_lz2(c);
+    do_parse_char(c, '-');
+    tm.tm_mon = do_parse_month_short(c);
+    do_parse_char(c, '-');
+    tm.tm_year = do_parse_integer_lz2(c) * 100 - 1900;
+    tm.tm_year += do_parse_integer_lz2(c);
+    do_parse_char(c, ' ');
+    tm.tm_hour = do_parse_integer_lz2(c);
+    do_parse_char(c, ':');
+    tm.tm_min = do_parse_integer_lz2(c);
+    do_parse_char(c, ':');
+    tm.tm_sec = do_parse_integer_lz2(c);
+    do_parse_char(c, ' ');
+    do_parse_char(c, 'G');
+    do_parse_char(c, 'M');
+    do_parse_char(c, 'T');
+
+    if(c.locked || (c.rptr != c.eptr) || !do_validate_datetime(tm))
       return 0;
 
     // GMT is not subject to DST.
     tm.tm_isdst = 0;
     this->m_tp = system_clock::from_time_t(::timegm(&tm));
-    return static_cast<size_t>(rptr - str);
+    return static_cast<size_t>(c.rptr - str);
   }
 
 size_t
 DateTime::
 parse_git_partial(const char* str, size_t n)
   {
-    // `1994-11-06 16:49:37 +0800`
-    const char* rptr = str;
-    const char* eptr = str + n;
-    struct tm tm;
-    tm.tm_year = do_parse_integer_lz2(rptr, eptr) * 100 - 1900;
-    tm.tm_year += do_parse_integer_lz2(rptr, eptr);
-    do_parse_char(rptr, eptr, '-');
-    tm.tm_mon = do_parse_integer_lz2(rptr, eptr) - 1;
-    do_parse_char(rptr, eptr, '-');
-    tm.tm_mday = do_parse_integer_lz2(rptr, eptr);
-    do_parse_char(rptr, eptr, ' ');
-    tm.tm_hour = do_parse_integer_lz2(rptr, eptr);
-    do_parse_char(rptr, eptr, ':');
-    tm.tm_min = do_parse_integer_lz2(rptr, eptr);
-    do_parse_char(rptr, eptr, ':');
-    tm.tm_sec = do_parse_integer_lz2(rptr, eptr);
+    // Set the source string. The length shall be within [19, 25].
+    Parser_Context c = { };
+    c.rptr = str;
+    c.eptr = str + n;
 
-    if(rptr == eptr) {
+    // `1994-11-06 16:49:37 +0800`
+    struct tm tm;
+    tm.tm_year = do_parse_integer_lz2(c) * 100 - 1900;
+    tm.tm_year += do_parse_integer_lz2(c);
+    do_parse_char(c, '-');
+    tm.tm_mon = do_parse_integer_lz2(c) - 1;
+    do_parse_char(c, '-');
+    tm.tm_mday = do_parse_integer_lz2(c);
+    do_parse_char(c, ' ');
+    tm.tm_hour = do_parse_integer_lz2(c);
+    do_parse_char(c, ':');
+    tm.tm_min = do_parse_integer_lz2(c);
+    do_parse_char(c, ':');
+    tm.tm_sec = do_parse_integer_lz2(c);
+
+    if(c.locked || !do_validate_datetime(tm))
+      return 0;
+
+    if(c.rptr == c.eptr) {
       // Time is local.
       tm.tm_isdst = -1;
       this->m_tp = system_clock::from_time_t(::mktime(&tm));
-      return static_cast<size_t>(rptr - str);
+      return static_cast<size_t>(c.rptr - str);
     }
 
-    int mult;
-    do_parse_char(rptr, eptr, ' ');
-    if(do_parse_char(rptr, eptr, '+'))
-      mult = 1;
-    else if(do_parse_char(rptr, eptr, '-'))
-      mult = -1;
-    else
-      return 0;
+    int gmtoff_mult = 0, gmtoff_hh = 0, gmtoff_mm = 0;
+    c.locked = true;
+    if((c.eptr - c.rptr >= 6) && (c.rptr[0] == ' ') && (c.rptr[1] == '+')) {
+      c.rptr += 2;
+      c.locked = false;
+      gmtoff_mult = 1;
+      gmtoff_hh = do_parse_integer_lz2(c);
+      gmtoff_mm = do_parse_integer_lz2(c);
+    }
+    else if((c.eptr - c.rptr >= 6) && (c.rptr[0] == ' ') && (c.rptr[1] == '-')) {
+      c.rptr += 2;
+      c.locked = false;
+      gmtoff_mult = -1;
+      gmtoff_hh = do_parse_integer_lz2(c);
+      gmtoff_mm = do_parse_integer_lz2(c);
+    }
 
-    int gmtoff = do_parse_integer_lz2(rptr, eptr) * 3600 * mult;
-    do_parse_char(rptr, eptr, ':');
-    gmtoff += do_parse_integer_lz2(rptr, eptr) * 60 * mult;
-
-    if(rptr != eptr)
+    if(c.locked || (c.rptr != c.eptr) || (gmtoff_hh > 23) || (gmtoff_mm > 59))
       return 0;
 
     // GMT is not subject to DST.
     tm.tm_isdst = 0;
+    time_t gmtoff = gmtoff_mult * (gmtoff_hh * 3600 + gmtoff_mm * 60);
     this->m_tp = system_clock::from_time_t(::timegm(&tm) - gmtoff);
-    return static_cast<size_t>(rptr - str);
+    return static_cast<size_t>(c.rptr - str);
   }
 
 size_t
 DateTime::
 parse_iso8601_partial(const char* str, size_t n)
   {
-    // `1994-11-06T16:49:37+08:00`
-    const char* rptr = str;
-    const char* eptr = str + n;
-    struct tm tm;
-    tm.tm_year = do_parse_integer_lz2(rptr, eptr) * 100 - 1900;
-    tm.tm_year += do_parse_integer_lz2(rptr, eptr);
-    do_parse_char(rptr, eptr, '-');
-    tm.tm_mon = do_parse_integer_lz2(rptr, eptr) - 1;
-    do_parse_char(rptr, eptr, '-');
-    tm.tm_mday = do_parse_integer_lz2(rptr, eptr);
-    do_parse_char(rptr, eptr, 'T');
-    tm.tm_hour = do_parse_integer_lz2(rptr, eptr);
-    do_parse_char(rptr, eptr, ':');
-    tm.tm_min = do_parse_integer_lz2(rptr, eptr);
-    do_parse_char(rptr, eptr, ':');
-    tm.tm_sec = do_parse_integer_lz2(rptr, eptr);
+    // Set the source string. The length shall be within [19, 25].
+    Parser_Context c = { };
+    c.rptr = str;
+    c.eptr = str + n;
 
-    if(rptr == eptr) {
+    // `1994-11-06T16:49:37+08:00`
+    struct tm tm;
+    tm.tm_year = do_parse_integer_lz2(c) * 100 - 1900;
+    tm.tm_year += do_parse_integer_lz2(c);
+    do_parse_char(c, '-');
+    tm.tm_mon = do_parse_integer_lz2(c) - 1;
+    do_parse_char(c, '-');
+    tm.tm_mday = do_parse_integer_lz2(c);
+    do_parse_char(c, 'T');
+    tm.tm_hour = do_parse_integer_lz2(c);
+    do_parse_char(c, ':');
+    tm.tm_min = do_parse_integer_lz2(c);
+    do_parse_char(c, ':');
+    tm.tm_sec = do_parse_integer_lz2(c);
+
+    if(c.locked || !do_validate_datetime(tm))
+      return 0;
+
+    if(c.rptr == c.eptr) {
       // Time is local.
       tm.tm_isdst = -1;
       this->m_tp = system_clock::from_time_t(::mktime(&tm));
-      return static_cast<size_t>(rptr - str);
+      return static_cast<size_t>(c.rptr - str);
     }
 
-    int gmtoff;
-    if(do_parse_char(rptr, eptr, 'Z'))
-      gmtoff = 0;
-    else {
-      int mult;
-      if(do_parse_char(rptr, eptr, '+'))
-        mult = 1;
-      else if(do_parse_char(rptr, eptr, '-'))
-        mult = -1;
-      else
-        return 0;
-
-      gmtoff = do_parse_integer_lz2(rptr, eptr) * 3600 * mult;
-      do_parse_char(rptr, eptr, ':');
-      gmtoff += do_parse_integer_lz2(rptr, eptr) * 60 * mult;
+    int gmtoff_mult = 0, gmtoff_hh = 0, gmtoff_mm = 0;
+    c.locked = true;
+    if((c.eptr - c.rptr >= 1) && (c.rptr[0] == 'Z')) {
+      c.rptr += 1;
+      c.locked = false;
+    }
+    else if((c.eptr - c.rptr >= 6) && (c.rptr[0] == '+')) {
+      c.rptr += 1;
+      c.locked = false;
+      gmtoff_mult = 1;
+      gmtoff_hh = do_parse_integer_lz2(c);
+      do_parse_char(c, ':');
+      gmtoff_mm = do_parse_integer_lz2(c);
+    }
+    else if((c.eptr - c.rptr >= 6) && (c.rptr[0] == '-')) {
+      c.rptr += 1;
+      c.locked = false;
+      gmtoff_mult = -1;
+      gmtoff_hh = do_parse_integer_lz2(c);
+      do_parse_char(c, ':');
+      gmtoff_mm = do_parse_integer_lz2(c);
     }
 
-    if(rptr != eptr)
+    if(c.locked || (c.rptr != c.eptr) || (gmtoff_hh > 23) || (gmtoff_mm > 59))
       return 0;
 
     // GMT is not subject to DST.
     tm.tm_isdst = 0;
+    time_t gmtoff = gmtoff_mult * (gmtoff_hh * 3600 + gmtoff_mm * 60);
     this->m_tp = system_clock::from_time_t(::timegm(&tm) - gmtoff);
-    return static_cast<size_t>(rptr - str);
+    return static_cast<size_t>(c.rptr - str);
   }
 
 size_t
@@ -804,6 +905,7 @@ print_rfc1123_partial(char* str) const noexcept
     do_format_char(wptr, 'M');
     do_format_char(wptr, 'T');
 
+    // Terminate the string and return its length.
     *wptr = 0;
     return static_cast<size_t>(wptr - str);
   }
@@ -840,6 +942,7 @@ print_rfc850_partial(char* str) const noexcept
     do_format_char(wptr, 'M');
     do_format_char(wptr, 'T');
 
+    // Terminate the string and return its length.
     *wptr = 0;
     return static_cast<size_t>(wptr - str);
   }
@@ -872,6 +975,7 @@ print_asctime_partial(char* str) const noexcept
     do_format_integer_lz2(wptr, 19 + tm.tm_year / 100);
     do_format_integer_lz2(wptr, tm.tm_year % 100);
 
+    // Terminate the string and return its length.
     *wptr = 0;
     return static_cast<size_t>(wptr - str);
   }
@@ -909,6 +1013,7 @@ print_cookie_partial(char* str) const noexcept
     do_format_char(wptr, 'M');
     do_format_char(wptr, 'T');
 
+    // Terminate the string and return its length.
     *wptr = 0;
     return static_cast<size_t>(wptr - str);
   }
@@ -943,6 +1048,7 @@ print_git_partial(char* str) const noexcept
     do_format_integer_lz2(wptr, ::std::abs(static_cast<int>(tm.tm_gmtoff)) / 3600);
     do_format_integer_lz2(wptr, ::std::abs(static_cast<int>(tm.tm_gmtoff)) / 60 % 60);
 
+    // Terminate the string and return its length.
     *wptr = 0;
     return static_cast<size_t>(wptr - str);
   }
@@ -977,6 +1083,7 @@ print_iso8601_partial(char* str) const noexcept
     do_format_char(wptr, ':');
     do_format_integer_lz2(wptr, ::std::abs(static_cast<int>(tm.tm_gmtoff)) / 60 % 60);
 
+    // Terminate the string and return its length.
     *wptr = 0;
     return static_cast<size_t>(wptr - str);
   }
