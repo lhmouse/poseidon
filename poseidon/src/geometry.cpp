@@ -373,29 +373,11 @@ constexpr Trigonometric s_trig_table[360] =
 int
 do_reduced_arctan(float slope)
   {
-    // Binary-search for the closest `theta` where `tan(theta) > slope`. As
-    // the tangent function is monotonic, the closest angle must be either
-    // `theta` or `theta - 1`. In order to prevent out-of-bound access, we
-    // search from 1 rather than 0.
+    // Approximate `arctan(slope)` in degrees with a minimax polynomial.
     ASTERIA_ASSERT((slope >= 0) && (slope <= 1));
-    uint32_t lower = 1;
-    uint32_t theta = 45;
-
-    while(lower != theta) {
-      uint32_t mid = (lower + theta) / 2;
-      if(slope < s_trig_table[mid].tan)
-        theta = mid;
-      else
-        lower = mid + 1;
-    }
-
-    lower --;
-    ASTERIA_ASSERT((s_trig_table[theta].tan > slope) || (slope == 1));
-    ASTERIA_ASSERT(s_trig_table[lower].tan <= slope);
-
-    return (s_trig_table[theta].tan - slope < slope - s_trig_table[lower].tan)
-           ? static_cast<int>(theta)
-           : static_cast<int>(lower);
+    float u = slope * slope;
+    float deg = slope * (57.1918404F + u * (-17.150483F + u * 5.01911701F));
+    return static_cast<int>(deg + 0.5F);
   }
 
 }  // namespace
