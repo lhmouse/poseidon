@@ -688,6 +688,60 @@ parse_git_partial(const char* str, size_t n)
 
 size_t
 DateTime::
+parse_iso8601_partial(const char* str, size_t n)
+  {
+    // `1994-11-06T16:49:37+08:00`
+    const char* rptr = str;
+    const char* eptr = str + n;
+    struct tm tm;
+    tm.tm_year = do_parse_integer_lz2(rptr, eptr) * 100 - 1900;
+    tm.tm_year += do_parse_integer_lz2(rptr, eptr);
+    do_parse_char(rptr, eptr, '-');
+    tm.tm_mon = do_parse_integer_lz2(rptr, eptr) - 1;
+    do_parse_char(rptr, eptr, '-');
+    tm.tm_mday = do_parse_integer_lz2(rptr, eptr);
+    do_parse_char(rptr, eptr, 'T');
+    tm.tm_hour = do_parse_integer_lz2(rptr, eptr);
+    do_parse_char(rptr, eptr, ':');
+    tm.tm_min = do_parse_integer_lz2(rptr, eptr);
+    do_parse_char(rptr, eptr, ':');
+    tm.tm_sec = do_parse_integer_lz2(rptr, eptr);
+
+    if(rptr == eptr) {
+      // Time is local.
+      tm.tm_isdst = -1;
+      this->m_tp = system_clock::from_time_t(::mktime(&tm));
+      return static_cast<size_t>(rptr - str);
+    }
+
+    int gmtoff;
+    if(do_parse_char(rptr, eptr, 'Z'))
+      gmtoff = 0;
+    else {
+      int mult;
+      if(do_parse_char(rptr, eptr, '+'))
+        mult = 1;
+      else if(do_parse_char(rptr, eptr, '-'))
+        mult = -1;
+      else
+        return 0;
+
+      gmtoff = do_parse_integer_lz2(rptr, eptr) * 3600 * mult;
+      do_parse_char(rptr, eptr, ':');
+      gmtoff += do_parse_integer_lz2(rptr, eptr) * 60 * mult;
+    }
+
+    if(rptr != eptr)
+      return 0;
+
+    // GMT is not subject to DST.
+    tm.tm_isdst = 0;
+    this->m_tp = system_clock::from_time_t(::timegm(&tm) - gmtoff);
+    return static_cast<size_t>(rptr - str);
+  }
+
+size_t
+DateTime::
 parse(chars_view str)
   {
     // A string with an erroneous length will not be accepted, so we just need to
@@ -710,6 +764,10 @@ parse(chars_view str)
 
     if(str.n >= 19)
       if(size_t acc_len = this->parse_git_partial(str.p, str.n))
+        return acc_len;
+
+    if(str.n >= 19)
+      if(size_t acc_len = this->parse_iso8601_partial(str.p, str.n))
         return acc_len;
 
     return 0;
@@ -885,6 +943,40 @@ print_git_partial(char* str) const noexcept
     do_format_char(wptr, ' ');
     do_format_char(wptr, (tm.tm_gmtoff >= 0) ? '+' : '-');
     do_format_integer_lz2(wptr, ::std::abs(static_cast<int>(tm.tm_gmtoff)) / 3600);
+    do_format_integer_lz2(wptr, ::std::abs(static_cast<int>(tm.tm_gmtoff)) / 60 % 60);
+
+    *wptr = 0;
+    return static_cast<size_t>(wptr - str);
+  }
+
+size_t
+DateTime::
+print_iso8601_partial(char* str) const noexcept
+  {
+    // Clamp the timestamp so it will not overflow.
+    struct timespec ts;
+    timespec_from_system_time(ts, this->m_tp);
+    ts.tv_sec = clamp_cast<::time_t>(ts.tv_sec, -2208988800, 253402300799);
+    struct tm tm;
+    ::localtime_r(&(ts.tv_sec), &tm);
+
+    // `1994-11-06T16:49:37+08:00`
+    char* wptr = str;
+    do_format_integer_lz2(wptr, 19 + tm.tm_year / 100);
+    do_format_integer_lz2(wptr, tm.tm_year % 100);
+    do_format_char(wptr, '-');
+    do_format_integer_lz2(wptr, tm.tm_mon + 1);
+    do_format_char(wptr, '-');
+    do_format_integer_lz2(wptr, tm.tm_mday);
+    do_format_char(wptr, 'T');
+    do_format_integer_lz2(wptr, tm.tm_hour);
+    do_format_char(wptr, ':');
+    do_format_integer_lz2(wptr, tm.tm_min);
+    do_format_char(wptr, ':');
+    do_format_integer_lz2(wptr, tm.tm_sec);
+    do_format_char(wptr, (tm.tm_gmtoff >= 0) ? '+' : '-');
+    do_format_integer_lz2(wptr, ::std::abs(static_cast<int>(tm.tm_gmtoff)) / 3600);
+    do_format_char(wptr, ':');
     do_format_integer_lz2(wptr, ::std::abs(static_cast<int>(tm.tm_gmtoff)) / 60 % 60);
 
     *wptr = 0;

@@ -165,6 +165,48 @@ main()
       POSEIDON_TEST_CHECK(system_clock::to_time_t(parsed.as_system_time()) == r.ts);
     }
 
+    constexpr struct
+      {
+        const char* str;
+        ::time_t ts;
+      }
+    iso8601_parse_tests[] =
+      {
+        { "2016-07-05T04:55:07", 1467698107 },
+        { "2016-07-05T05:55:07Z", 1467698107 },
+        { "2016-07-05T13:55:07+08:00", 1467698107 },
+        { "2016-07-05T04:55:07-01:00", 1467698107 },
+      };
+
+    for(const auto& r : iso8601_parse_tests) {
+      DateTime parsed;
+      size_t len = ::strlen(r.str);
+      POSEIDON_TEST_CHECK(parsed.parse_iso8601_partial(r.str, len) == len);
+      POSEIDON_TEST_CHECK(system_clock::to_time_t(parsed.as_system_time()) == r.ts);
+
+      parsed.set_system_time({});
+      POSEIDON_TEST_CHECK(parsed.parse(r.str) == len);
+      POSEIDON_TEST_CHECK(system_clock::to_time_t(parsed.as_system_time()) == r.ts);
+    }
+
+    {
+      DateTime parsed;
+      parsed.set_system_time(system_clock::from_time_t(1467698107));
+
+      ::memset(temp, '*', sizeof(temp));
+      POSEIDON_TEST_CHECK(parsed.print_iso8601_partial(temp) == 25);
+      POSEIDON_TEST_CHECK(::strcmp(temp, "2016-07-05T04:55:07-01:00") == 0);
+
+      ::setenv("TZ", "TEST-08", true);
+      ::tzset();
+      ::memset(temp, '*', sizeof(temp));
+      POSEIDON_TEST_CHECK(parsed.print_iso8601_partial(temp) == 25);
+      POSEIDON_TEST_CHECK(::strcmp(temp, "2016-07-05T13:55:07+08:00") == 0);
+
+      ::setenv("TZ", "TEST+01", true);
+      ::tzset();
+    }
+
     for(const auto& r : tests) {
       dt.set_system_time({});
       POSEIDON_TEST_CHECK(dt.parse_rfc1123_partial(r.rfc1123) == ::strlen(r.rfc1123));

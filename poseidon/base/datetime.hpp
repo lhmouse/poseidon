@@ -99,6 +99,14 @@ class DateTime
     size_t
     parse_git_partial(const char* str, size_t n);
 
+    // Tries parsing a general date/time in strict ISO 8601 format. An example is
+    // `1994-11-06T16:49:37+08:00`. An optional time zone specification may be
+    // specified, and if it's not, it's assumed to be the local time zone of the
+    // current process. This function returns the number of characters that have
+    // been accepted, which is within [19,25] upon success, and 0 upon failure.
+    size_t
+    parse_iso8601_partial(const char* str, size_t n);
+
     // Tries parsing an HTTP date/time in any of the formats above. If a date/time
     // string has been parsed, the number of characters that have been consumed
     // is returned. If zero is returned or an exception is thrown, the contents
@@ -141,6 +149,14 @@ class DateTime
     // terminator, which is always 25.
     size_t
     print_git_partial(char* str) const noexcept;
+
+    // Converts this timestamp to its ISO 8601 format, with a null terminator.
+    // There shall be at least 26 characters in the buffer that `str` points to.
+    // A time zone specification is always appended. This function returns the
+    // number of characters that have been written, excluding the null
+    // terminator, which is always 25.
+    size_t
+    print_iso8601_partial(char* str) const noexcept;
 
     // Converts this timestamp to its Git format.
     tinyfmt&
