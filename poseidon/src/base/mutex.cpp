@@ -97,8 +97,8 @@ do_lock() noexcept
           sp_budget --;
 
           // Wait for my turn.
-          steady_clock::time_point t0 = steady_clock::now();
-          steady_clock::time_point t1 = t0 + 4us;
+          steady_time t0 = steady_clock::now();
+          steady_time t1 = t0 + 4us;
           while(t0 < t1) {
 #if defined __x86_64__
             __asm__ volatile ("pause" : : : "memory");
