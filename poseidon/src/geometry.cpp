@@ -402,9 +402,9 @@ arctan_degrees(float y, float x) noexcept
       case 0b11110000:  // (x == 0) && (y == 0)
         return 0;
 
-      case 0b10001000:  // (y != y) && (x > 0)
-      case 0b10111100:  // (y == 0) && (x > 0)
-      case 0b11000000:  // (y != y) && (x == 0)
+      case 0b10001000:  // (x > 0) && (y != y)
+      case 0b10111100:  // (x > 0) && (y == 0)
+      case 0b11000000:  // (x == 0) && (y != y)
         return 0;
 
       case 0b10101110:  // x > y > 0 > -x
