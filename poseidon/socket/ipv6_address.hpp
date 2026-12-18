@@ -198,13 +198,11 @@ struct IPv6_Address::hash
     using result_type    = size_t;
     using argument_type  = IPv6_Address;
 
+    constexpr
     result_type
-    operator()(const IPv6_Address& addr) const noexcept
+    operator()(const IPv6_Address& r) const noexcept
       {
-        __m128i tv = _mm_loadu_si128(reinterpret_cast<const __m128i*>(&(addr.m_bytes)));
-        tv = _mm_hadd_epi32(tv, _mm_bsrli_si128(tv, 8));
-        tv = _mm_hadd_epi32(tv, tv);
-        return static_cast<size_t>(_mm_cvtsi128_si64(tv)) + addr.m_port;
+        return r.m_quads.hi * 0x7FEB352D ^ r.m_quads.lo * 0x045D9F3B ^ r.m_port;
       }
   };
 
