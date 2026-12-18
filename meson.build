@@ -19,6 +19,9 @@ project('poseidon',
         default_options: [ 'cpp_std=c++17', 'warning_level=2' ],
         meson_version: '>= 1.10.0')
 
+project_url = 'https://github.com/lhmouse/poseidon'
+project_bugs = 'lh_mouse@126.com'
+
 #===========================================================
 # List of files
 #===========================================================
@@ -198,7 +201,9 @@ dep_sasl2 = dependency('libsasl2')
 
 ver = { 'abi_major': meson.project_version().split('.')[0],
         'abi_minor': meson.project_version().split('.')[1],
-        'abi_string': meson.project_version() }
+        'abi_string': meson.project_version(),
+        'project_url': project_url,
+        'project_bugs': project_bugs }
 
 version_h = configure_file(output: 'version.h',
                            input: 'poseidon/version.h.in',
@@ -227,7 +232,7 @@ libposeidon = shared_library('poseidon',
 
 import('pkgconfig').generate(libposeidon,
       name: 'poseidon',
-      url: 'https://github.com/lhmouse/poseidon',
+      url: project_url,
       description: 'The Poseidon Server Framework is a modern framework for '
                    + 'game server development, with support for plain TCP, '
                    + 'TCP over SSL/TLS, UDP, HTTP, WebSocket, MySQL, MongoDB, '

@@ -25,10 +25,6 @@
 namespace {
 using namespace poseidon;
 
-#define PACKAGE_STRING      "poseidon master"
-#define PACKAGE_URL         "https://github.com/lhmouse/poseidon"
-#define PACKAGE_BUGREPORT   "lh_mouse@126.com"
-
 [[noreturn]]
 int
 do_print_help_and_exit(const char* self)
@@ -62,8 +58,8 @@ Report bugs to <%s>.
 // 3456789012345678901234567890123456789012345678901234567890123456789012345|
 //        1         2         3         4         5         6         7     |
       self,
-      PACKAGE_URL,
-      PACKAGE_BUGREPORT);
+      POSEIDON_PROJECT_URL,
+      POSEIDON_PROJECT_BUG_REPORT);
 
     ::fflush(nullptr);
     ::quick_exit(0);
@@ -77,16 +73,16 @@ do_print_version_and_exit()
 //        1         2         3         4         5         6         7     |
 // 3456789012345678901234567890123456789012345678901234567890123456789012345|
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""" R"'''''''''''''''(
-%s (internal %s)
+Poseidon (version %s)
 
 Visit the homepage at <%s>.
 Report bugs to <%s>.
 )'''''''''''''''" """"""""""""""""""""""""""""""""""""""""""""""""""""""""+1,
 // 3456789012345678901234567890123456789012345678901234567890123456789012345|
 //        1         2         3         4         5         6         7     |
-      PACKAGE_STRING, POSEIDON_ABI_VERSION_STRING,
-      PACKAGE_URL,
-      PACKAGE_BUGREPORT);
+      POSEIDON_ABI_VERSION_STRING,
+      POSEIDON_PROJECT_URL,
+      POSEIDON_PROJECT_BUG_REPORT);
 
     ::fflush(nullptr);
     ::quick_exit(0);
@@ -530,7 +526,7 @@ main(int argc, char** argv)
     // Do global initialization.
     logger.reload(main_config.copy(), !cmdline.has_config || cmdline.verbose);
     do_daemonize_start();
-    POSEIDON_LOG_INFO(("Starting up: $1"), PACKAGE_STRING);
+    POSEIDON_LOG_INFO(("Starting up: Poseidon (version $1)"), POSEIDON_ABI_VERSION_STRING);
 
     do_check_ulimits();
     do_init_signal_handlers();
@@ -546,7 +542,7 @@ main(int argc, char** argv)
     do_create_threads();
     do_load_modules();
 
-    POSEIDON_LOG_INFO(("Startup complete: $1"), PACKAGE_STRING);
+    POSEIDON_LOG_INFO(("Startup complete: Poseidon (version $1)"), POSEIDON_ABI_VERSION_STRING);
     do_daemonize_finish();
 
     // Schedule fibers until a stop signal has been received.
