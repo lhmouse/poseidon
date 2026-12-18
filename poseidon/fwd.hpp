@@ -440,6 +440,11 @@ class Abstract_Log_Composer
       {
       }
 
+  private:
+    virtual
+    void
+    vtable_key_function_b5PcHBq8();
+
   public:
     Abstract_Log_Composer(const Abstract_Log_Composer&) = delete;
     Abstract_Log_Composer& operator=(const Abstract_Log_Composer&) & = delete;

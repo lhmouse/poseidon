@@ -44,6 +44,12 @@ alignas(::std::hardware_constructive_interference_size) MySQL_Connector mysql_co
 alignas(::std::hardware_constructive_interference_size) Mongo_Connector mongo_connector;
 alignas(::std::hardware_constructive_interference_size) Redis_Connector redis_connector;
 
+void
+Abstract_Log_Composer::
+vtable_key_function_b5PcHBq8()
+  {
+  }
+
 bool
 is_log_enabled(uint8_t level) noexcept
   {
