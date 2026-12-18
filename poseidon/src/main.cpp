@@ -102,6 +102,7 @@ struct Command_Line_Options
   };
 
 // They are declared here for convenience.
+::sigset_t signals_to_block;
 atomic_relaxed<int> exit_signal;
 Command_Line_Options cmdline;
 unique_posix_fd daemon_pipe_wfd;
@@ -339,14 +340,6 @@ template<class xObject>
 void
 do_create_resident_thread(xObject& obj, const char* name)
   {
-    static ::sigset_t s_blocked_signals[1];
-
-    // Initialize the list of signals to block. This is done only once.
-    if(::sigismember(s_blocked_signals, SIGINT) == 0)
-      for(int sig : { SIGINT, SIGTERM, SIGHUP, SIGALRM, SIGQUIT })
-        ::sigaddset(s_blocked_signals, sig);
-
-    // Create the thread now.
     ::pthread_t thrd;
     int err = ::pthread_create(
       &thrd,
@@ -356,7 +349,7 @@ do_create_resident_thread(xObject& obj, const char* name)
         auto& xobj = *static_cast<xObject*>(thread_param);
 
         ::pthread_setcancelstate(PTHREAD_CANCEL_DISABLE, nullptr);
-        ::pthread_sigmask(SIG_BLOCK, s_blocked_signals, nullptr);
+        ::pthread_sigmask(SIG_BLOCK, &signals_to_block, nullptr);
 
         for(;;)
           try {
@@ -385,6 +378,9 @@ ASTERIA_NEVER_INLINE
 void
 do_create_threads()
   {
+    for(int sig : { SIGINT, SIGTERM, SIGHUP, SIGALRM, SIGQUIT })
+      ::sigaddset(&signals_to_block, sig);
+
     do_create_resident_thread(logger, "logger");
     do_create_resident_thread(timer_scheduler, "timer");
     do_create_resident_thread(task_scheduler, "task_0");
