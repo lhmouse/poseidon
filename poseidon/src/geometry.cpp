@@ -375,8 +375,7 @@ constexpr Trigonometric s_trig_table[360] =
 const Trigonometric&
 trig_degrees(int theta) noexcept
   {
-    uint32_t t0 = (static_cast<uint32_t>(theta) + 2147483160) % 360;
-    return s_trig_table[t0];
+    return s_trig_table[(static_cast<uint32_t>(theta) + 2147483160) % 360];
   }
 
 int
