@@ -370,16 +370,6 @@ constexpr Trigonometric s_trig_table[360] =
     { -0.0174524064F,  0.9998476952F, -0.017455065F },  // 359
   };
 
-int
-do_reduced_arctan(float slope)
-  {
-    // Approximate `arctan(slope)` in degrees with a minimax polynomial.
-    ASTERIA_ASSERT((slope >= 0) && (slope <= 1));
-    float u = slope * slope;
-    float deg = slope * (57.1918404F + u * (-17.150483F + u * 5.01911701F));
-    return static_cast<int>(deg + 0.5F);
-  }
-
 }  // namespace
 
 const Trigonometric&
@@ -392,59 +382,31 @@ trig_degrees(int theta) noexcept
 int
 arctan_degrees(float y, float x) noexcept
   {
-    // Determine the octant of this angle, counterclockwise.
-    switch(_mm_movemask_ps(_mm_cmpeq_ps(_mm_set_ps(x, x, y, y),
-               _mm_set_ps(x, 0, y, 0))) << 4  // { x = x, x =  0, y = y, y = 0 }
-           | _mm_movemask_ps(_mm_cmpgt_ps(_mm_set_ps(x, x, y, y),
-               _mm_set_ps(0, -y, 0, x)))      // { x > 0, x > -y, y > 0, y > x }
-        ) {
-      case 0b00000000:  // (x != x) && (y != y)
-      case 0b11110000:  // (x == 0) && (y == 0)
-      case 0b10001000:  // (x > 0) && (y != y)
-      case 0b11000000:  // (x == 0) && (y != y)
-      case 0b10111100:  // (x > 0) && (y == 0)
-        return 0;
+    __m128 absmask = _mm_castsi128_ps(_mm_set1_epi32(0x7FFFFFFF));
+    __m128 vx = _mm_set_ss(x), vy = _mm_set_ss(y);
+    __m128 ax = _mm_and_ps(vx, absmask), ay = _mm_and_ps(vy, absmask);
 
-      case 0b10101110:  // x > y > 0 > -x
-        return do_reduced_arctan(y / x);
+    // Compute the slope in the first octant. 0/0 yields a NaN, which is
+    // then zeroed.
+    __m128 mx = _mm_max_ss(ax, ay), mn = _mm_min_ss(ay, ax);
+    __m128 slope = _mm_div_ss(mn, mx);
+    slope = _mm_andnot_ps(_mm_cmpunord_ss(slope, slope), slope);
 
-      case 0b10101111:  // y > x > 0 > -x
-        return 90 - do_reduced_arctan(x / y);
+    // Approximate `arctan(slope)` in degrees with a minimax polynomial:
+    //   u = slope * slope;
+    //   deg = slope * (57.1918404F + u * (-17.150483F + u * 5.01911701F))
+    __m128 u = _mm_mul_ss(slope, slope);
+    int deg = _mm_cvtss_si32(_mm_mul_ss(slope,
+                _mm_add_ss(_mm_set_ss(57.1918404F),
+                  _mm_mul_ss(u, _mm_add_ss(_mm_set_ss(-17.150483F),
+                    _mm_mul_ss(u, _mm_set_ss(5.01911701F)))))));
 
-      case 0b00100010:  // (x != x) && (y > 0)
-      case 0b00110000:  // (x != x) && (y == 0)
-      case 0b11100111:  // (x == 0) && (y > 0)
-        return 90;
-
-      case 0b10100111:  // y > -x > 0 > x
-        return 90 + do_reduced_arctan(x / -y);
-
-      case 0b10100011:  // -x > y > 0 > x
-        return 180 - do_reduced_arctan(-y / x);
-
-      case 0b10000000:  // (x < 0) && (y != y)
-      case 0b10110001:  // (x < 0) && (y == 0)
-        return 180;
-
-      case 0b10100001:  // -x > 0 > y > x
-        return 180 + do_reduced_arctan(y / x);
-
-      case 0b10100000:  // -x > 0 > x > y
-        return 270 - do_reduced_arctan(x / y);
-
-      case 0b00100000:  // (x != x) && (y < 0)
-      case 0b11100000:  // (x == 0) && (y < 0)
-        return 270;
-
-      case 0b10101000:  // x > 0 > -x > y
-        return 270 + do_reduced_arctan(x / -y);
-
-      case 0b10101100:  // x > 0 > y > -x
-        return 360 - do_reduced_arctan(-y / x);
-
-      default:
-        ASTERIA_UNREACHABLE();
-    }
+    // Determine the quadrant.
+    //   quadrant = { 0: (+,+) 1: (-,+) 2: (-,-) 3: (+,-) }
+    int neg_x = _mm_movemask_ps(vx) & 1, neg_y = _mm_movemask_ps(vy) & 1;
+    int quadrant = (neg_y << 1) | (neg_x ^ neg_y);
+    int swapped = _mm_comilt_ss(ax, ay);
+    return quadrant * 90 + deg + (swapped ^ (quadrant & 1)) * (90 - 2 * deg);
   }
 
 }  // namespace poseidon
