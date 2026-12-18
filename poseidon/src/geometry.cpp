@@ -400,11 +400,9 @@ arctan_degrees(float y, float x) noexcept
         ) {
       case 0b00000000:  // (x != x) && (y != y)
       case 0b11110000:  // (x == 0) && (y == 0)
-        return 0;
-
       case 0b10001000:  // (x > 0) && (y != y)
-      case 0b10111100:  // (x > 0) && (y == 0)
       case 0b11000000:  // (x == 0) && (y != y)
+      case 0b10111100:  // (x > 0) && (y == 0)
         return 0;
 
       case 0b10101110:  // x > y > 0 > -x
@@ -424,8 +422,8 @@ arctan_degrees(float y, float x) noexcept
       case 0b10100011:  // -x > y > 0 > x
         return 180 - do_reduced_arctan(-y / x);
 
-      case 0b10000000:  // (y != y) && (x < 0)
-      case 0b10110001:  // (y == 0) && (x < 0)
+      case 0b10000000:  // (x < 0) && (y != y)
+      case 0b10110001:  // (x < 0) && (y == 0)
         return 180;
 
       case 0b10100001:  // -x > 0 > y > x
