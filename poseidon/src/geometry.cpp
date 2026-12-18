@@ -405,8 +405,8 @@ arctan_degrees(float y, float x) noexcept
     //   quadrant = { 0: (+,+) 1: (-,+) 2: (-,-) 3: (+,-) }
     int neg_x = _mm_movemask_ps(vx) & 1, neg_y = _mm_movemask_ps(vy) & 1;
     int quadrant = (neg_y << 1) | (neg_x ^ neg_y);
-    int swapped = _mm_comilt_ss(ax, ay);
-    return quadrant * 90 + deg + (swapped ^ (quadrant & 1)) * (90 - 2 * deg);
+    int neg = _mm_comilt_ss(ax, ay) ^ neg_x ^ neg_y;
+    return (quadrant + neg) * 90 + (deg ^ -neg) + neg;
   }
 
 }  // namespace poseidon
