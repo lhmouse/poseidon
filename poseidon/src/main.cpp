@@ -104,9 +104,9 @@ struct Command_Line_Options
 // They are declared here for convenience.
 ::sigset_t signals_to_block;
 atomic_relaxed<int> exit_signal;
-Command_Line_Options cmdline;
 unique_posix_fd daemon_pipe_wfd;
 unique_posix_fd pid_file_fd;
+Command_Line_Options cmdline;
 
 // These are process exit status codes.
 enum
