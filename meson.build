@@ -150,7 +150,7 @@ add_project_arguments(
     '-D_FILE_OFFSET_BITS=64', '-D_POSIX_C_SOURCE=200809', '-D_GNU_SOURCE',
     '-fstack-protector-strong', '-fvisibility-inlines-hidden',
     '-fstrict-aliasing', '-fstrict-overflow', '-fmerge-all-constants',
-    '-frounding-math', '-fno-math-errno', '-fno-trapping-math',
+    '-fno-rounding-math', '-fno-math-errno', '-fno-trapping-math',
     '-fno-semantic-interposition', '-fno-plt',
     '-fno-omit-frame-pointer', '-momit-leaf-frame-pointer',
     '-Werror=conversion', '-Werror=sign-compare', '-Werror=sign-conversion',
