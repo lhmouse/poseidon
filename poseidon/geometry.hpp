@@ -446,7 +446,7 @@ class vector2
       {
         if(__builtin_is_constant_evaluated())
           return degrees(static_cast<int>(
-              ::std::lrint(::std::atan2(this->m_y, this->m_x) * 57.2957795F))).reduce360();
+              (::std::lrint(::std::atan2(this->m_y, this->m_x) * 57.2957795F) + 360) % 360));
         else
           return degrees(do_atan2_degrees(this->m_y, this->m_x));
       }
