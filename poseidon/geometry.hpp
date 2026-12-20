@@ -76,7 +76,7 @@ class degrees
     float
     sin() const noexcept
       {
-        if(ASTERIA_CONSTANT_P(::std::sin(static_cast<float>(this->m_val) * 0.0174532925F)))
+        if(__builtin_is_constant_evaluated())
           return ::std::sin(static_cast<float>(this->m_val) * 0.0174532925F);
         else
           return do_sin_cos_tan(this->m_val)[0];
@@ -86,7 +86,7 @@ class degrees
     float
     cos() const noexcept
       {
-        if(ASTERIA_CONSTANT_P(::std::cos(static_cast<float>(this->m_val) * 0.0174532925F)))
+        if(__builtin_is_constant_evaluated())
           return ::std::cos(static_cast<float>(this->m_val) * 0.0174532925F);
         else
           return do_sin_cos_tan(this->m_val)[1];
@@ -96,7 +96,7 @@ class degrees
     float
     tan() const noexcept
       {
-        if(ASTERIA_CONSTANT_P(::std::tan(static_cast<float>(this->m_val) * 0.0174532925F)))
+        if(__builtin_is_constant_evaluated())
           return ::std::tan(static_cast<float>(this->m_val) * 0.0174532925F);
         else
           return do_sin_cos_tan(this->m_val)[2];
@@ -431,7 +431,7 @@ class vector2
     float
     magnitude() const noexcept
       {
-        if(ASTERIA_CONSTANT_P(::std::hypot(this->m_x, this->m_y)))
+        if(__builtin_is_constant_evaluated())
           return ::std::hypot(this->m_x, this->m_y);
         else {
           __m128 ps = _mm_castsi128_ps(_mm_loadu_si64(this));
@@ -444,9 +444,9 @@ class vector2
     degrees
     direction() const noexcept
       {
-        if(ASTERIA_CONSTANT_P(::std::lrint(::std::atan2(this->m_y, this->m_x) * 57.2957795F)))
+        if(__builtin_is_constant_evaluated())
           return degrees(static_cast<int>(
-              ::std::lrint(::std::atan2(this->m_y, this->m_x) * 57.2957795F)));
+              ::std::lrint(::std::atan2(this->m_y, this->m_x) * 57.2957795F))).reduce360();
         else
           return degrees(do_atan2_degrees(this->m_y, this->m_x));
       }
@@ -455,7 +455,7 @@ class vector2
     vector2
     unit() const noexcept
       {
-        if(ASTERIA_CONSTANT_P(::std::hypot(this->m_x, this->m_y)))
+        if(__builtin_is_constant_evaluated())
           return vector2(this->m_x / ::std::hypot(this->m_x, this->m_y),
                          this->m_y / ::std::hypot(this->m_x, this->m_y));
         else if((this->m_y == 0) || (this->m_y != this->m_y))
