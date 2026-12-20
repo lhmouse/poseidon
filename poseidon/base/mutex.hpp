@@ -77,7 +77,7 @@ class Mutex
     bool
     locked() const noexcept
       {
-        return m_bits.load().locked;
+        return this->m_bits.load().locked;
       }
 
     // This isn't quite the same as `std::unique_lock`, but more close to an

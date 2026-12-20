@@ -33,7 +33,7 @@ class Once
     Once*
     do_try_lock_opt() noexcept
       {
-        return (!m_bits.load().done && this->do_try_lock()) ? this : nullptr;
+        return (!this->m_bits.load().done && this->do_try_lock()) ? this : nullptr;
       }
 
     void
@@ -48,7 +48,7 @@ class Once
     bool
     completed() const noexcept
       {
-        return m_bits.load().done;
+        return this->m_bits.load().done;
       }
 
     // User code should construct a sentry from a once object to check whether
