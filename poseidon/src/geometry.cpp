@@ -6,7 +6,8 @@
 namespace poseidon {
 namespace {
 
-constexpr Trigonometric s_trig_table[360] =
+// sin, cos, tan
+constexpr float s_trigonometric[360][3] =
   {
     {  0.0000000000F,  1.0000000000F,  0.000000000F },  //   0
     {  0.0174524064F,  0.9998476952F,  0.017455065F },  //   1
@@ -372,17 +373,19 @@ constexpr Trigonometric s_trig_table[360] =
 
 }  // namespace
 
-const Trigonometric&
-trig_degrees(int theta) noexcept
+const float*
+degrees::
+do_sin_cos_tan(int theta) noexcept
   {
-    return s_trig_table[(static_cast<uint32_t>(theta) + 2147483160) % 360];
+    return s_trigonometric[(static_cast<uint32_t>(theta) + 2147483160) % 360];
   }
 
 int
-arctan_degrees(float y, float x) noexcept
+vector2::
+do_atan2_degrees(float y1, float x1) noexcept
   {
     __m128 absmask = _mm_castsi128_ps(_mm_set1_epi32(0x7FFFFFFF));
-    __m128 vx = _mm_set_ss(x), vy = _mm_set_ss(y);
+    __m128 vx = _mm_set_ss(x1), vy = _mm_set_ss(y1);
     __m128 ax = _mm_and_ps(vx, absmask), ay = _mm_and_ps(vy, absmask);
 
     // Compute the slope in the first octant. 0/0 yields a NaN, which is
@@ -404,8 +407,8 @@ arctan_degrees(float y, float x) noexcept
     //   quadrant = { 0: (+,+) 1: (-,+) 2: (-,-) 3: (+,-) }
     int neg_x = _mm_movemask_ps(vx) & 1, neg_y = _mm_movemask_ps(vy) & 1;
     int quadrant = (neg_y << 1) | (neg_x ^ neg_y);
-    int neg = _mm_comilt_ss(ax, ay) ^ neg_x ^ neg_y;
-    return (quadrant + neg) * 90 + (deg ^ -neg) + neg;
+    int negtive = _mm_comilt_ss(ax, ay) ^ neg_x ^ neg_y;
+    return (quadrant + negtive) * 90 + (deg ^ -negtive) + negtive;
   }
 
 }  // namespace poseidon
