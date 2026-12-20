@@ -177,14 +177,16 @@ constexpr
 degrees
 operator*(degrees lhs, float rhs) noexcept
   {
-    return degrees(static_cast<int>(::std::lrint(static_cast<float>(lhs.to_int()) * rhs)));
+    return degrees(static_cast<int>(
+        ::std::lrint(static_cast<float>(lhs.to_int()) * rhs)));
   }
 
 constexpr
 degrees
 operator*(float lhs, degrees rhs) noexcept
   {
-    return degrees(static_cast<int>(::std::lrint(lhs * static_cast<float>(rhs.to_int()))));
+    return degrees(static_cast<int>(
+        ::std::lrint(lhs * static_cast<float>(rhs.to_int()))));
   }
 
 constexpr
@@ -198,7 +200,8 @@ constexpr
 degrees
 operator/(degrees lhs, float rhs) noexcept
   {
-    return degrees(static_cast<int>(::std::lrint(static_cast<float>(lhs.to_int()) / rhs)));
+    return degrees(static_cast<int>(
+        ::std::lrint(static_cast<float>(lhs.to_int()) / rhs)));
   }
 
 constexpr
@@ -446,7 +449,8 @@ class vector2
       {
         if(__builtin_is_constant_evaluated())
           return degrees(static_cast<int>(
-              (::std::lrint(::std::atan2(this->m_y, this->m_x) * 57.2957795F) + 360) % 360));
+              (::std::lrint(::std::atan2(this->m_y, this->m_x) * 57.2957795F) + 360)
+              % 360));
         else
           return degrees(do_atan2_degrees(this->m_y, this->m_x));
       }
@@ -476,8 +480,8 @@ class vector2
     vector2
     rotate(degrees theta) const noexcept
       {
-        float ct = theta.cos(), st = theta.sin();
-        return vector2(this->m_x * ct - this->m_y * st, this->m_x * st + this->m_y * ct);
+        float c = theta.cos(), s = theta.sin();
+        return vector2(this->m_x * c - this->m_y * s, this->m_x * s + this->m_y * c);
       }
 
     constexpr
@@ -625,14 +629,16 @@ constexpr
 vector2
 operator*(vector2 lhs, int rhs) noexcept
   {
-    return vector2(lhs.x() * static_cast<float>(rhs), lhs.y() * static_cast<float>(rhs));
+    float f_rhs = static_cast<float>(rhs);
+    return vector2(lhs.x() * f_rhs, lhs.y() * f_rhs);
   }
 
 constexpr
 vector2
 operator*(int lhs, vector2 rhs) noexcept
   {
-    return vector2(static_cast<float>(lhs) * rhs.x(), static_cast<float>(lhs) * rhs.y());
+    float f_lhs = static_cast<float>(lhs);
+    return vector2(f_lhs * rhs.x(), f_lhs * rhs.y());
   }
 
 constexpr
@@ -653,7 +659,8 @@ constexpr
 vector2
 operator/(vector2 lhs, int rhs) noexcept
   {
-    return vector2(lhs.x() / static_cast<float>(rhs), lhs.y() / static_cast<float>(rhs));
+    float f_rhs = static_cast<float>(rhs);
+    return vector2(lhs.x() / f_rhs, lhs.y() / f_rhs);
   }
 
 constexpr
