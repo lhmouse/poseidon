@@ -97,6 +97,25 @@ main()
     POSEIDON_TEST_CHECK(empty_path_fmt.extract_string()
               == "GET / HTTP/1.1\r\n\r\n");
 
+    // Header values that have no string representation shall be printed in
+    // their own forms.
+    HTTP_Request_Headers typed_request;
+    typed_request.method = http_method_GET;
+    typed_request.wire_path = &"/resource";
+    typed_request.headers.emplace_back(&"Content-Length", 123);
+    typed_request.headers.emplace_back(&"Date", system_clock::from_time_t(1469118411));
+    typed_request.headers.emplace_back(&"X-Double", 42.5);
+    typed_request.headers.emplace_back(&"X-String", &"meow");
+
+    tinyfmt_str typed_fmt;
+    typed_request.encode(typed_fmt);
+    POSEIDON_TEST_CHECK(typed_fmt.extract_string()
+              == "GET /resource HTTP/1.1\r\n"
+                 "Content-Length: 123\r\n"
+                 "Date: Thu, 21 Jul 2016 16:26:51 GMT\r\n"
+                 "X-Double: 42.5\r\n"
+                 "X-String: meow\r\n\r\n");
+
     HTTP_Request_Parser parser;
     linear_buffer data;
     data.puts("CONNECT [2001:db8::1]:443 HTTP/1.1\r\n"

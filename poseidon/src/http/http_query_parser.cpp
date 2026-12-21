@@ -140,7 +140,7 @@ next_element()
 
     if(name_len != SIZE_MAX) {
       // Split the string.
-      this->m_value.set(this->m_name.c_str() + name_len, this->m_name.size() - name_len);
+      this->m_value.parse(chars_view(this->m_name) >> name_len);
       this->m_name.erase(name_len);
     }
 

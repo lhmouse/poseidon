@@ -331,7 +331,7 @@ accept_handshake_request(HTTP_Response_Headers& resp,
       }
       else if(hr.first == "Sec-WebSocket-Version") {
         // Sec-WebSocket-Version: 13
-        if(hr.second.as_string() == "13")
+        if(hr.second.is_integer() && (hr.second.as_integer() == 13))
           websocket_version = true;
       }
       else if(hr.first == "Sec-WebSocket-Key") {

@@ -335,7 +335,7 @@ encode(tinyfmt& fmt) const
     // Write response headers. Empty headers are ignored.
     for(const auto& hr : this->headers)
       if(hr.first != "")
-        fmt << "\r\n" << hr.first << ": " << hr.second.as_string();
+        fmt << "\r\n" << hr.first << ": " << hr.second;
 
     // Terminate the response with an empty line.
     fmt << "\r\n\r\n";

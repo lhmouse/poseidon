@@ -13,184 +13,159 @@ class HTTP_Value
   private:
     enum : uint8_t
       {
-        vm_str_valid  = 0b00000001,
-        vm_int_valid  = 0b00000010,
-        vm_dbl_valid  = 0b00000100,
-        vm_dt_valid   = 0b00001000,
+        value_mask_str  = 0b00000001,
+        value_mask_int  = 0b00000010,
+        value_mask_dbl  = 0b00000100,
+        value_mask_dt   = 0b00001000,
       };
 
+    uint8_t m_value_mask = 0;
     cow_string m_str;
     int64_t m_int = 0;
     double m_dbl = 0;
     DateTime m_dt;
-    uint8_t m_vm = 0;
-
-  private:
-    void
-    do_update_variants();
 
   public:
     // Initializes a value from the given argument. It's important that all fields
     // are updated accordingly, so users may read this value in any format.
     HTTP_Value() noexcept = default;
 
-    HTTP_Value(const cow_string& str)
+    HTTP_Value(const cow_string& str) noexcept
       :
-        m_str(str),
-        m_vm(vm_str_valid)
+        m_value_mask(value_mask_str), m_str(str)
       {
-        this->do_update_variants();
       }
 
     HTTP_Value&
-    operator=(const cow_string& str) &
+    operator=(const cow_string& str) & noexcept
       {
+        this->m_value_mask = value_mask_str;
         this->m_str = str;
-        this->m_vm = vm_str_valid;
-        this->do_update_variants();
         return *this;
       }
 
     HTTP_Value&
-    operator=(cow_string&& str) &
+    operator=(cow_string&& str) & noexcept
       {
+        this->m_value_mask = value_mask_str;
         this->m_str = move(str);
-        this->m_vm = vm_str_valid;
-        this->do_update_variants();
         return *this;
       }
 
     template<size_t N>
-    HTTP_Value(const char (*ps)[N])
+    HTTP_Value(const char (*ps)[N]) noexcept
       :
-        m_str(ps),
-        m_vm(vm_str_valid)
+        m_value_mask(value_mask_str), m_str(ps)
       {
-        this->do_update_variants();
       }
 
     template<size_t N>
     HTTP_Value&
-    operator=(const char (*ps)[N]) &
+    operator=(const char (*ps)[N]) & noexcept
       {
+        this->m_value_mask = value_mask_str;
         this->m_str = ps;
-        this->m_vm = vm_str_valid;
-        this->do_update_variants();
         return *this;
       }
 
-    HTTP_Value(int num)
+    HTTP_Value(int num) noexcept
       :
-        m_int(num),
-        m_vm(vm_int_valid)
+        m_value_mask(value_mask_int), m_int(num)
       {
-        this->do_update_variants();
       }
 
     HTTP_Value&
-    operator=(int num) &
+    operator=(int num) & noexcept
       {
+        this->m_value_mask = value_mask_int;
         this->m_int = num;
-        this->m_vm = vm_int_valid;
-        this->do_update_variants();
         return *this;
       }
 
-    HTTP_Value(long num)
+    HTTP_Value(long num) noexcept
       :
-        m_int(num),
-        m_vm(vm_int_valid)
+        m_value_mask(value_mask_int), m_int(num)
       {
-        this->do_update_variants();
       }
 
     HTTP_Value&
-    operator=(long num) &
+    operator=(long num) & noexcept
       {
+        this->m_value_mask = value_mask_int;
         this->m_int = num;
-        this->m_vm = vm_int_valid;
-        this->do_update_variants();
         return *this;
       }
 
-    HTTP_Value(long long num)
+    HTTP_Value(long long num) noexcept
       :
-        m_int(num),
-        m_vm(vm_int_valid)
+        m_value_mask(value_mask_int), m_int(num)
       {
-        this->do_update_variants();
       }
 
     HTTP_Value&
-    operator=(long long num) &
+    operator=(long long num) & noexcept
       {
+        this->m_value_mask = value_mask_int;
         this->m_int = num;
-        this->m_vm = vm_int_valid;
-        this->do_update_variants();
         return *this;
       }
 
-    HTTP_Value(double num)
+    HTTP_Value(double num) noexcept
       :
-        m_dbl(num),
-        m_vm(vm_dbl_valid)
+        m_value_mask(value_mask_dbl), m_dbl(num)
       {
-        this->do_update_variants();
       }
 
     HTTP_Value&
-    operator=(double num) &
+    operator=(double num) & noexcept
       {
+        this->m_value_mask = value_mask_dbl;
         this->m_dbl = num;
-        this->m_vm = vm_dbl_valid;
-        this->do_update_variants();
         return *this;
       }
 
-    HTTP_Value(const DateTime& dt)
+    HTTP_Value(const DateTime& dt) noexcept
       :
-        m_dt(dt),
-        m_vm(vm_dt_valid)
+        m_value_mask(value_mask_dt), m_dt(dt)
       {
-        this->do_update_variants();
       }
 
     HTTP_Value&
-    operator=(const DateTime& dt) &
+    operator=(const DateTime& dt) & noexcept
       {
-        this->m_vm = vm_dt_valid;
+        this->m_value_mask = value_mask_dt;
         this->m_dt = dt;
-        this->do_update_variants();
         return *this;
       }
 
-    HTTP_Value(const system_time& tm)
+    HTTP_Value(const system_time& dt) noexcept
       :
-        m_dt(tm),
-        m_vm(vm_dt_valid)
+        m_value_mask(value_mask_dt), m_dt(dt)
       {
-        this->do_update_variants();
       }
 
     HTTP_Value&
-    operator=(const system_time& tm) &
+    operator=(const system_time& dt) & noexcept
       {
-        this->m_dt = tm;
-        this->m_vm = vm_dt_valid;
-        this->do_update_variants();
+        this->m_value_mask = value_mask_dt;
+        this->m_dt = dt;
         return *this;
       }
 
     HTTP_Value&
     swap(HTTP_Value& other) noexcept
       {
-        ::std::swap(this->m_int, other.m_int);
+        ::std::swap(this->m_value_mask, other.m_value_mask);
         this->m_str.swap(other.m_str);
+        ::std::swap(this->m_int, other.m_int);
         ::std::swap(this->m_dbl, other.m_dbl);
         this->m_dt.swap(other.m_dt);
-        ::std::swap(this->m_vm, other.m_vm);
         return *this;
       }
+
+  private:
+    void
+    do_guess_nonstring_values() noexcept;
 
   public:
     HTTP_Value(const HTTP_Value&) = default;
@@ -203,21 +178,29 @@ class HTTP_Value
     void
     clear() noexcept
       {
-        this->m_int = 0;
+        this->m_value_mask = 0;
         this->m_str.clear();
+        this->m_int = 0;
         this->m_dbl = 0;
         this->m_dt = system_time();
-        this->m_vm = 0;
       }
 
-    // Returns `true` if this value does not contain a string, i.e. it is null.
+    // Returns `true` if no value is set.
     bool
     is_null() const noexcept
       {
-        return !(this->m_vm & vm_str_valid);
+        return this->m_value_mask == 0;
       }
 
-    // Returns the string contained in this value.
+    // Returns `true` if this value has a string representation.
+    bool
+    is_string() const noexcept
+      {
+        return this->m_value_mask & value_mask_str;
+      }
+
+    // Returns the string contained in this value. If this value does not have
+    // a string representation, the result is unspecified.
     const cow_string&
     as_string() const noexcept
       {
@@ -225,27 +208,32 @@ class HTTP_Value
       }
 
     // Returns a pointer to the null-terminated string contained in this value.
+    // If this value does not have a string representation, the result is
+    // unspecified.
     const char*
     as_string_c_str() const noexcept
       {
         return this->m_str.c_str();
       }
 
-    // Returns the length of the string contained in this value.
+    // Returns the length of the string contained in this value. If this value
+    // does not have a string representation, the result is unspecified.
     size_t
     as_string_length() const noexcept
       {
         return this->m_str.length();
       }
 
-    // Returns `true` if this value has an integer representation.
+    // Returns `true` if this value has an integer representation. If this value
+    // does not have an integer representation, the result is unspecified.
     bool
     is_integer() const noexcept
       {
-        return this->m_vm & vm_int_valid;
+        return this->m_value_mask & value_mask_int;
       }
 
-    // Returns the integer representation of this value.
+    // Returns the integer representation of this value. If this value does not
+    // have an integer representation, the result is unspecified.
     int64_t
     as_integer() const noexcept
       {
@@ -256,10 +244,11 @@ class HTTP_Value
     bool
     is_double() const noexcept
       {
-        return this->m_vm & vm_dbl_valid;
+        return this->m_value_mask & value_mask_dbl;
       }
 
-    // Returns the floating-point representation of this value.
+    // Returns the floating-point representation of this value. If this value
+    // does not have a floating-point representation, the result is unspecified.
     double
     as_double() const noexcept
       {
@@ -270,10 +259,11 @@ class HTTP_Value
     bool
     is_datetime() const noexcept
       {
-        return this->m_vm & vm_dt_valid;
+        return this->m_value_mask & value_mask_dt;
       }
 
-    // Returns the date/time representation of this value.
+    // Returns the date/time representation of this value. If this value does
+    // not have a date/time representation, the result is unspecified.
     const DateTime&
     as_datetime() const noexcept
       {
@@ -281,26 +271,20 @@ class HTTP_Value
       }
 
     // Returns the date/time representation of this value as a `system_time`.
+    // If this value does not have a date/time representation, the result is
+    // unspecified.
     system_time
     as_system_time() const noexcept
       {
         return this->m_dt.as_system_time();
       }
 
-    // Returns the date/time contained in this value as a duration.
+    // Returns the date/time contained in this value as a duration. If this
+    // value does not have a date/time representation, the result is unspecified.
     system_time::duration
     as_time_since_epoch() const
       {
         return this->m_dt.as_system_time().time_since_epoch();
-      }
-
-    // Sets raw data.
-    void
-    set(const char* str, size_t len)
-      {
-        this->m_vm = vm_str_valid;
-        this->m_str.assign(str, len);
-        this->do_update_variants();
       }
 
     // Tries parsing a quoted string. Upon success, the number of characters that
@@ -337,8 +321,8 @@ class HTTP_Value
     // * an HTTP unquoted string
     //
     // Numeric representations are derived from the parsed string afterwards (see
-    // `do_update_variants()`), so a numeric string is accepted as an unquoted
-    // string and remains readable as an integer or floating-point number.
+    // `do_guess_nonstring_values()`), so a numeric string is accepted as an
+    // unquoted string and remains readable as an integer or floating-point number.
     //
     // If a match is found and parsed accordingly, the number of characters that have
     // been consumed is returned. Otherwise zero is  returned, and the contents of
