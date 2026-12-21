@@ -60,7 +60,6 @@ do_next_attribute_from_separator()
     }
 
     // Parse the name of an attribute, and initialize its value to null.
-    this->m_value.clear();
     size_t acc_len = this->m_value.parse_unquoted_partial(sptr);
     if(acc_len == 0) {
       POSEIDON_LOG_DEBUG(("Invalid attribute name at `$1`"), snview(sptr, 40));
