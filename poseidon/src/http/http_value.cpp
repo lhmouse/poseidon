@@ -55,20 +55,22 @@ do_guess_nonstring_values() noexcept
 
     const char* tptr = this->m_str.data() + pos;
     size_t tlen = this->m_str.rfind_not_of(" \t") - pos + 1;
+
+    // Try parsing the string as a number. If the string does not contain a
+    // decimal point, then it is cast to both an integer and a floating-point
+    // number.
     ::asteria::ascii_numget numg;
-
-    // For each variant of non-string values, try parsing the string as that
-    // type, and if one is parsed, set the corresponding value mask.
-    if(numg.parse_I(tptr, tlen) == tlen) {
+    if(numg.parse_DI(tptr, tlen) == tlen) {
       numg.cast_I(this->m_int, INT64_MIN, INT64_MAX);
-      this->m_value_mask |= value_mask_int;
+      numg.cast_D(this->m_dbl, -HUGE_VAL, HUGE_VAL);
+      this->m_value_mask |= value_mask_int | value_mask_dbl;
     }
-
-    if(numg.parse_D(tptr, tlen) == tlen) {
+    else if(numg.parse_DD(tptr, tlen) == tlen) {
       numg.cast_D(this->m_dbl, -HUGE_VAL, HUGE_VAL);
       this->m_value_mask |= value_mask_dbl;
     }
 
+    // Try parsing the string as a date-time value.
     if(this->m_dt.parse(chars_view(tptr, tlen)) == tlen)
       this->m_value_mask |= value_mask_dt;
   }
@@ -99,7 +101,6 @@ parse_quoted_string_partial(chars_view str)
     }
 
     this->m_value_mask = value_mask_str;
-    this->do_guess_nonstring_values();
     return static_cast<size_t>(curp + 1 - str.p);
   }
 
@@ -178,8 +179,8 @@ print_to(tinyfmt& fmt) const
 
     if(this->m_value_mask & value_mask_str) {
       // Check whether the string has to be quoted.
-      auto eptr = this->m_str.data() + this->m_str.size();
-      auto pos = ::std::find_if(this->m_str.data(), eptr, do_is_ctl_or_sep);
+      const char* eptr = this->m_str.data() + this->m_str.size();
+      const char* pos = ::std::find_if(this->m_str.data(), eptr, do_is_ctl_or_sep);
       if(pos == eptr)
         fmt.putn(this->m_str.data(), this->m_str.size());
       else {
@@ -200,8 +201,9 @@ print_to(tinyfmt& fmt) const
           }
           else {
             // Write this sequence verbatim.
-            auto from = ::std::exchange(pos, ::std::find_if(pos + 1, eptr, do_is_ctl_or_sep));
-            fmt.putn(&*from, static_cast<size_t>(pos - from));
+            const char* next_pos = ::std::find_if(pos + 1, eptr, do_is_ctl_or_sep);
+            fmt.putn(pos, static_cast<size_t>(next_pos - pos));
+            pos = next_pos;
           }
         } while(pos != eptr);
         fmt.putc('"');
