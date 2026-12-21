@@ -77,9 +77,6 @@ size_t
 HTTP_Value::
 parse_quoted_string_partial(chars_view str)
   {
-    this->clear();
-
-    // Get a quoted string. Zero shall be returned in case of any errors.
     if((str.n < 2) || (str[0] != '"'))
       return 0;
 
@@ -110,14 +107,11 @@ size_t
 HTTP_Value::
 parse_datetime_partial(chars_view str)
   {
-    this->clear();
-
     size_t acc_len = this->m_dt.parse(str);
     if(acc_len == 0)
       return 0;
 
-    this->m_str.assign(str.p, acc_len);
-    this->m_value_mask = value_mask_str | value_mask_dt;
+    this->m_value_mask = value_mask_dt;
     return acc_len;
   }
 
@@ -125,8 +119,6 @@ size_t
 HTTP_Value::
 parse_token_partial(chars_view str)
   {
-    this->clear();
-
     if(str.n == 0)
       return 0;
 
@@ -141,8 +133,6 @@ size_t
 HTTP_Value::
 parse_unquoted_partial(chars_view str)
   {
-    this->clear();
-
     if(str.n == 0)
       return 0;
 

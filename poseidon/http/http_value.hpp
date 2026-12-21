@@ -199,44 +199,50 @@ class HTTP_Value
         return this->m_value_mask & value_mask_str;
       }
 
-    // Returns the string contained in this value. If this value does not have
-    // a string representation, the result is unspecified.
+    // Returns the string contained in this value.
     const cow_string&
-    as_string() const noexcept
+    as_string() const
       {
+        if(!(this->m_value_mask & value_mask_str))
+          ::asteria::sprintf_and_throw<::std::invalid_argument>(
+                "HTTP_Value has no string representation");
         return this->m_str;
       }
 
     // Returns a pointer to the null-terminated string contained in this value.
-    // If this value does not have a string representation, the result is
-    // unspecified.
     const char*
-    as_string_c_str() const noexcept
+    as_string_c_str() const
       {
+        if(!(this->m_value_mask & value_mask_str))
+          ::asteria::sprintf_and_throw<::std::invalid_argument>(
+                "HTTP_Value has no string representation");
         return this->m_str.c_str();
       }
 
-    // Returns the length of the string contained in this value. If this value
-    // does not have a string representation, the result is unspecified.
+    // Returns the length of the string contained in this value.
     size_t
-    as_string_length() const noexcept
+    as_string_length() const
       {
+        if(!(this->m_value_mask & value_mask_str))
+          ::asteria::sprintf_and_throw<::std::invalid_argument>(
+                "HTTP_Value has no string representation");
         return this->m_str.length();
       }
 
-    // Returns `true` if this value has an integer representation. If this value
-    // does not have an integer representation, the result is unspecified.
+    // Returns `true` if this value has an integer representation.
     bool
     is_integer() const noexcept
       {
         return this->m_value_mask & value_mask_int;
       }
 
-    // Returns the integer representation of this value. If this value does not
-    // have an integer representation, the result is unspecified.
+    // Returns the integer representation of this value.
     int64_t
-    as_integer() const noexcept
+    as_integer() const
       {
+        if(!(this->m_value_mask & value_mask_int))
+          ::asteria::sprintf_and_throw<::std::invalid_argument>(
+                "HTTP_Value has no integer representation");
         return this->m_int;
       }
 
@@ -247,11 +253,13 @@ class HTTP_Value
         return this->m_value_mask & value_mask_dbl;
       }
 
-    // Returns the floating-point representation of this value. If this value
-    // does not have a floating-point representation, the result is unspecified.
+    // Returns the floating-point representation of this value.
     double
-    as_double() const noexcept
+    as_double() const
       {
+        if(!(this->m_value_mask & value_mask_dbl))
+          ::asteria::sprintf_and_throw<::std::invalid_argument>(
+                "HTTP_Value has no floating-point representation");
         return this->m_dbl;
       }
 
@@ -262,28 +270,33 @@ class HTTP_Value
         return this->m_value_mask & value_mask_dt;
       }
 
-    // Returns the date/time representation of this value. If this value does
-    // not have a date/time representation, the result is unspecified.
+    // Returns the date/time representation of this value.
     const DateTime&
-    as_datetime() const noexcept
+    as_datetime() const
       {
+        if(!(this->m_value_mask & value_mask_dt))
+          ::asteria::sprintf_and_throw<::std::invalid_argument>(
+                "HTTP_Value has no date/time representation");
         return this->m_dt;
       }
 
     // Returns the date/time representation of this value as a `system_time`.
-    // If this value does not have a date/time representation, the result is
-    // unspecified.
     system_time
-    as_system_time() const noexcept
+    as_system_time() const
       {
+        if(!(this->m_value_mask & value_mask_dt))
+          ::asteria::sprintf_and_throw<::std::invalid_argument>(
+                "HTTP_Value has no date/time representation");
         return this->m_dt.as_system_time();
       }
 
-    // Returns the date/time contained in this value as a duration. If this
-    // value does not have a date/time representation, the result is unspecified.
+    // Returns the date/time contained in this value as a duration.
     system_time::duration
     as_time_since_epoch() const
       {
+        if(!(this->m_value_mask & value_mask_dt))
+          ::asteria::sprintf_and_throw<::std::invalid_argument>(
+                "HTTP_Value has no date/time representation");
         return this->m_dt.as_system_time().time_since_epoch();
       }
 

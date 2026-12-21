@@ -33,12 +33,11 @@ main()
 
     POSEIDON_TEST_CHECK(parser.next_element() == true);
     POSEIDON_TEST_CHECK(parser.current_name() == "empty");
-    POSEIDON_TEST_CHECK(parser.current_value().as_string() == "");
+    POSEIDON_TEST_CHECK(parser.current_value().is_null());
 
     POSEIDON_TEST_CHECK(parser.next_element() == true);
     POSEIDON_TEST_CHECK(parser.current_name() == "novalue");
     POSEIDON_TEST_CHECK(parser.current_value().is_null());
-    POSEIDON_TEST_CHECK(parser.current_value().as_string() == "");
 
     POSEIDON_TEST_CHECK(parser.next_element() == true);
     POSEIDON_TEST_CHECK(parser.current_name() == "ABC");

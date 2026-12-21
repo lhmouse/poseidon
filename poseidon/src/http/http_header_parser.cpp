@@ -60,14 +60,15 @@ do_next_attribute_from_separator()
     }
 
     // Parse the name of an attribute, and initialize its value to null.
-    size_t tlen = this->m_value.parse_unquoted_partial(sptr);
-    if(tlen == 0) {
+    this->m_value.clear();
+    size_t acc_len = this->m_value.parse_unquoted_partial(sptr);
+    if(acc_len == 0) {
       POSEIDON_LOG_DEBUG(("Invalid attribute name at `$1`"), snview(sptr, 40));
       this->m_hpos = error_hpos;
       return -1;
     }
 
-    sptr += tlen;
+    sptr += acc_len;
     this->m_name = this->m_value.as_string();
     this->m_value.clear();
 
@@ -82,12 +83,12 @@ do_next_attribute_from_separator()
       while((*sptr == ' ') || (*sptr == '\t'))
         sptr ++;
 
-      tlen = this->m_value.parse(sptr);
-      sptr += tlen;
+      acc_len = this->m_value.parse(sptr);
+      sptr += acc_len;
 
       // Ensure the value is not null in this case, so it's distinguishable
       // from not having a value.
-      if(tlen == 0)
+      if(acc_len == 0)
         this->m_value = &"";
     }
 
