@@ -29,7 +29,7 @@ class MySQL_Value
       }
 
     MySQL_Value&
-    operator=(nullptr_t) &
+    operator=(nullptr_t) & noexcept
       {
         this->clear();
         return *this;
@@ -41,7 +41,7 @@ class MySQL_Value
       }
 
     MySQL_Value&
-    operator=(bool value) &
+    operator=(bool value) & noexcept
       {
         this->m_stor = static_cast<int64_t>(value);
         return *this;
@@ -53,7 +53,7 @@ class MySQL_Value
       }
 
     MySQL_Value&
-    operator=(int num) &
+    operator=(int num) & noexcept
       {
         this->m_stor = static_cast<int64_t>(num);
         return *this;
@@ -65,7 +65,7 @@ class MySQL_Value
       }
 
     MySQL_Value&
-    operator=(int64_t num) &
+    operator=(int64_t num) & noexcept
       {
         this->m_stor = num;
         return *this;
@@ -77,7 +77,7 @@ class MySQL_Value
       }
 
     MySQL_Value&
-    operator=(double num) &
+    operator=(double num) & noexcept
       {
         this->m_stor = num;
         return *this;
@@ -89,7 +89,7 @@ class MySQL_Value
       }
 
     MySQL_Value&
-    operator=(const cow_string& str) &
+    operator=(const cow_string& str) & noexcept
       {
         this->m_stor = str;
         return *this;
@@ -103,7 +103,7 @@ class MySQL_Value
 
     template<size_t N>
     MySQL_Value&
-    operator=(const char (*ps)[N]) &
+    operator=(const char (*ps)[N]) & noexcept
       {
         this->open_blob() = ps;
         return *this;
@@ -115,7 +115,7 @@ class MySQL_Value
       }
 
     MySQL_Value&
-    operator=(const DateTime& dt) &
+    operator=(const DateTime& dt) & noexcept
       {
         this->open_datetime() = dt;
         return *this;
@@ -127,7 +127,7 @@ class MySQL_Value
       }
 
     MySQL_Value&
-    operator=(system_time tm) &
+    operator=(system_time tm) & noexcept
       {
         this->open_datetime() = tm;
         return *this;

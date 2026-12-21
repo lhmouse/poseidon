@@ -35,7 +35,7 @@ class Mongo_Value
       }
 
     Mongo_Value&
-    operator=(bool value) &
+    operator=(bool value) & noexcept
       {
         this->m_stor = value;
         return *this;
@@ -47,7 +47,7 @@ class Mongo_Value
       }
 
     Mongo_Value&
-    operator=(int num) &
+    operator=(int num) & noexcept
       {
         this->m_stor = static_cast<int64_t>(num);
         return *this;
@@ -59,7 +59,7 @@ class Mongo_Value
       }
 
     Mongo_Value&
-    operator=(int64_t num) &
+    operator=(int64_t num) & noexcept
       {
         this->m_stor = num;
         return *this;
@@ -71,7 +71,7 @@ class Mongo_Value
       }
 
     Mongo_Value&
-    operator=(double num) &
+    operator=(double num) & noexcept
       {
         this->m_stor = num;
         return *this;
@@ -83,7 +83,7 @@ class Mongo_Value
       }
 
     Mongo_Value&
-    operator=(const cow_string& utf8) &
+    operator=(const cow_string& utf8) & noexcept
       {
         this->m_stor = utf8;
         return *this;
@@ -109,7 +109,7 @@ class Mongo_Value
       }
 
     Mongo_Value&
-    operator=(const cow_bstring& bin) &
+    operator=(const cow_bstring& bin) & noexcept
       {
         this->m_stor = bin;
         return *this;
@@ -121,7 +121,7 @@ class Mongo_Value
       }
 
     Mongo_Value&
-    operator=(const Mongo_Array& arr) &
+    operator=(const Mongo_Array& arr) & noexcept
       {
         this->m_stor = arr;
         return *this;
@@ -133,7 +133,7 @@ class Mongo_Value
       }
 
     Mongo_Value&
-    operator=(const Mongo_Document& doc) &
+    operator=(const Mongo_Document& doc) & noexcept
       {
         this->m_stor = doc;
         return *this;
@@ -145,7 +145,7 @@ class Mongo_Value
       }
 
     Mongo_Value&
-    operator=(const ::bson_oid_t& oid) &
+    operator=(const ::bson_oid_t& oid) & noexcept
       {
         this->m_stor = oid;
         return *this;
@@ -157,7 +157,7 @@ class Mongo_Value
       }
 
     Mongo_Value&
-    operator=(const DateTime& dt) &
+    operator=(const DateTime& dt) & noexcept
       {
         this->m_stor = dt;
         return *this;
@@ -169,7 +169,7 @@ class Mongo_Value
       }
 
     Mongo_Value&
-    operator=(system_time tm) &
+    operator=(system_time tm) & noexcept
       {
         this->m_stor.emplace<DateTime>(tm);
         return *this;

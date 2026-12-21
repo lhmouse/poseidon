@@ -32,7 +32,7 @@ class Redis_Value
       }
 
     Redis_Value&
-    operator=(int num) &
+    operator=(int num) & noexcept
       {
         this->m_stor = static_cast<int64_t>(num);
         return *this;
@@ -44,7 +44,7 @@ class Redis_Value
       }
 
     Redis_Value&
-    operator=(int64_t num) &
+    operator=(int64_t num) & noexcept
       {
         this->m_stor = num;
         return *this;
@@ -56,7 +56,7 @@ class Redis_Value
       }
 
     Redis_Value&
-    operator=(const cow_string& str) &
+    operator=(const cow_string& str) & noexcept
       {
         this->m_stor = str;
         return *this;
@@ -70,7 +70,7 @@ class Redis_Value
 
     template<size_t N>
     Redis_Value&
-    operator=(const char (*ps)[N]) &
+    operator=(const char (*ps)[N]) & noexcept
       {
         this->open_string() = ps;
         return *this;
@@ -82,7 +82,7 @@ class Redis_Value
       }
 
     Redis_Value&
-    operator=(const Redis_Array& arr) &
+    operator=(const Redis_Array& arr) & noexcept
       {
         this->m_stor = arr;
         return *this;
