@@ -26,6 +26,20 @@ main()
     POSEIDON_TEST_CHECK(hval.as_system_time() == system_clock::from_time_t(1469118411));
     POSEIDON_TEST_CHECK(hval.to_string() == "Thu, 21 Jul 2016 16:26:51 GMT");
 
+    hval = true;
+    POSEIDON_TEST_CHECK(hval.is_boolean());
+    POSEIDON_TEST_CHECK(hval.as_boolean() == true);
+    POSEIDON_TEST_CHECK(hval.to_string() == "?1");
+
+    hval = false;
+    POSEIDON_TEST_CHECK(hval.is_boolean());
+    POSEIDON_TEST_CHECK(hval.as_boolean() == false);
+    POSEIDON_TEST_CHECK(hval.to_string() == "?0");
+
+    hval = 42;
+    POSEIDON_TEST_CHECK(!hval.is_boolean());
+    POSEIDON_TEST_CHECK_CATCH(hval.as_boolean());
+
     hval.clear();
     POSEIDON_TEST_CHECK(hval.is_null());
     POSEIDON_TEST_CHECK(hval.to_string() == "");
@@ -62,6 +76,32 @@ main()
     hval.clear();
     POSEIDON_TEST_CHECK(hval.parse("Thu, 21 Jul 2016 16:26:51| GMT mumble") == 3);
     POSEIDON_TEST_CHECK(hval.as_string() == "Thu");
+
+    hval.clear();
+    POSEIDON_TEST_CHECK(hval.parse("?1 mumble") == 2);
+    POSEIDON_TEST_CHECK(hval.is_string());
+    POSEIDON_TEST_CHECK(hval.as_string() == "?1");
+    POSEIDON_TEST_CHECK(hval.is_boolean());
+    POSEIDON_TEST_CHECK(hval.as_boolean() == true);
+    POSEIDON_TEST_CHECK(hval.to_string() == "?1");
+
+    hval.clear();
+    POSEIDON_TEST_CHECK(hval.parse("?0 mumble") == 2);
+    POSEIDON_TEST_CHECK(hval.is_string());
+    POSEIDON_TEST_CHECK(hval.as_string() == "?0");
+    POSEIDON_TEST_CHECK(hval.is_boolean());
+    POSEIDON_TEST_CHECK(hval.as_boolean() == false);
+    POSEIDON_TEST_CHECK(hval.to_string() == "?0");
+
+    hval.clear();
+    POSEIDON_TEST_CHECK(hval.parse("?2 mumble") == 2);
+    POSEIDON_TEST_CHECK(hval.as_string() == "?2");
+    POSEIDON_TEST_CHECK(!hval.is_boolean());
+
+    hval.clear();
+    POSEIDON_TEST_CHECK(hval.parse("\"?1\" mumble") == 4);
+    POSEIDON_TEST_CHECK(hval.as_string() == "?1");
+    POSEIDON_TEST_CHECK(!hval.is_boolean());
 
     hval.clear();
     POSEIDON_TEST_CHECK(hval.parse(" mumble") == 0);

@@ -73,6 +73,13 @@ do_guess_nonstring_values() noexcept
     // Try parsing the string as a date-time value.
     if(this->m_dt.parse(chars_view(tptr, tlen)) == tlen)
       this->m_value_mask |= value_mask_dt;
+
+    // Try parsing the string as a boolean value.
+    // https://www.rfc-editor.org/rfc/rfc9651.html#section-3.3.6
+    if((tlen == 2) && (tptr[0] == '?') && (tptr[1] >= '0') && (tptr[1] <= '1')) {
+      this->m_bool = tptr[1] & 1;
+      this->m_value_mask |= value_mask_bool;
+    }
   }
 
 size_t
@@ -173,9 +180,12 @@ print_to(tinyfmt& fmt) const
 
     if(this->m_value_mask & value_mask_dt) {
       char temp[30];
-      this->m_dt.print_rfc1123_partial(temp);
-      return fmt << temp;
+      size_t len = this->m_dt.print_rfc1123_partial(temp);
+      return fmt.putn(temp, len);
     }
+
+    if(this->m_value_mask & value_mask_bool)
+      return fmt.putn("?0\0?1" + 3U * this->m_bool, 2);
 
     if(this->m_value_mask & value_mask_str) {
       // Check whether the string has to be quoted.

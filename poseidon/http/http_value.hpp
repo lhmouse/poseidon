@@ -17,9 +17,11 @@ class HTTP_Value
         value_mask_int  = 0b00000010,
         value_mask_dbl  = 0b00000100,
         value_mask_dt   = 0b00001000,
+        value_mask_bool = 0b00010000,
       };
 
     uint8_t m_value_mask = 0;
+    bool m_bool = false;
     cow_string m_str;
     int64_t m_int = 0;
     double m_dbl = 0;
@@ -160,6 +162,20 @@ class HTTP_Value
         return *this;
       }
 
+    HTTP_Value(bool b) noexcept
+      :
+        m_value_mask(value_mask_bool), m_bool(b)
+      {
+      }
+
+    HTTP_Value&
+    operator=(bool b) & noexcept
+      {
+        this->m_value_mask = value_mask_bool;
+        this->m_bool = b;
+        return *this;
+      }
+
     HTTP_Value&
     swap(HTTP_Value& other) noexcept
       {
@@ -168,6 +184,7 @@ class HTTP_Value
         ::std::swap(this->m_int, other.m_int);
         ::std::swap(this->m_dbl, other.m_dbl);
         this->m_dt.swap(other.m_dt);
+        ::std::swap(this->m_bool, other.m_bool);
         return *this;
       }
 
@@ -187,6 +204,7 @@ class HTTP_Value
     clear() noexcept
       {
         this->m_value_mask = 0;
+        this->m_bool = false;
         this->m_str.clear();
         this->m_int = 0;
         this->m_dbl = 0;
@@ -308,6 +326,23 @@ class HTTP_Value
         return this->m_dt.as_system_time().time_since_epoch();
       }
 
+    // Returns `true` if this value has a boolean representation.
+    bool
+    is_boolean() const noexcept
+      {
+        return this->m_value_mask & value_mask_bool;
+      }
+
+    // Returns the boolean representation of this value.
+    bool
+    as_boolean() const
+      {
+        if(!(this->m_value_mask & value_mask_bool))
+          ::asteria::sprintf_and_throw<::std::invalid_argument>(
+                "HTTP_Value has no boolean representation");
+        return this->m_bool;
+      }
+
     // Tries parsing a quoted string. Upon success, the number of characters that
     // have been accepted is returned. Otherwise zero is returned, and the contents
     // of this object is indeterminate.
@@ -341,9 +376,10 @@ class HTTP_Value
     // * an HTTP date/time, starting with a weekday
     // * an HTTP unquoted string
     //
-    // Numeric representations are derived from the parsed string afterwards (see
-    // `do_guess_nonstring_values()`), so a numeric string is accepted as an
-    // unquoted string and remains readable as an integer or floating-point number.
+    // Numeric and boolean representations are derived from the parsed string
+    // afterwards (see `do_guess_nonstring_values()`), so a numeric string is
+    // accepted as an unquoted string and remains readable as an integer or
+    // floating-point number, and `?0` or `?1` remains readable as a boolean.
     //
     // If a match is found and parsed accordingly, the number of characters that have
     // been consumed is returned. Otherwise zero is  returned, and the contents of
