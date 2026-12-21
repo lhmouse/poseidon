@@ -26,9 +26,17 @@ class HTTP_Value
     DateTime m_dt;
 
   public:
-    // Initializes a value from the given argument. It's important that all fields
-    // are updated accordingly, so users may read this value in any format.
-    HTTP_Value() noexcept = default;
+    // Value constructors
+    constexpr HTTP_Value(nullptr_t = nullptr) noexcept
+      {
+      }
+
+    HTTP_Value&
+    operator=(nullptr_t) & noexcept
+      {
+        this->clear();
+        return *this;
+      }
 
     HTTP_Value(const cow_string& str) noexcept
       :
