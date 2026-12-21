@@ -53,19 +53,19 @@ do_guess_nonstring_values() noexcept
     if(pos == this->m_str.npos)
       return;
 
-    const char* tptr = this->m_str.data() + pos;
+    const char* t = this->m_str.data() + pos;
     size_t tlen = this->m_str.rfind_not_of(" \t") - pos + 1;
 
     // Try parsing the string as a number. If the string does not contain a
     // decimal point, then it is cast to both an integer and a floating-point
     // number.
     ::asteria::ascii_numget numg;
-    if(numg.parse_DI(tptr, tlen) == tlen) {
+    if(numg.parse_DI(t, tlen) == tlen) {
       numg.cast_I(this->m_int, INT64_MIN, INT64_MAX);
       numg.cast_D(this->m_dbl, -HUGE_VAL, HUGE_VAL);
       this->m_value_mask |= value_mask_int | value_mask_dbl;
     }
-    else if(numg.parse_DD(tptr, tlen) == tlen) {
+    else if(numg.parse_DD(t, tlen) == tlen) {
       numg.cast_D(this->m_dbl, -HUGE_VAL, HUGE_VAL);
       this->m_value_mask |= value_mask_dbl;
     }
@@ -73,9 +73,9 @@ do_guess_nonstring_values() noexcept
     // Try parsing the string as a date-time value.
     // https://www.rfc-editor.org/rfc/rfc1123.html#page-55
     // https://www.rfc-editor.org/rfc/rfc9651.html#section-3.3.7
-    if(this->m_dt.parse(chars_view(tptr, tlen)) == tlen)
+    if(this->m_dt.parse(chars_view(t, tlen)) == tlen)
       this->m_value_mask |= value_mask_dt;
-    else if((tlen >= 2) && (tptr[0] == '@') && (numg.parse_DU(tptr + 1, tlen - 1) == tlen - 1)) {
+    else if((tlen >= 2) && (t[0] == '@') && (numg.parse_DU(t + 1, tlen - 1) == tlen - 1)) {
       numg.cast_I(this->m_int, 0, INT64_MAX);
       this->m_dt = system_clock::from_time_t(this->m_int);
       this->m_value_mask |= value_mask_dt;
@@ -83,8 +83,8 @@ do_guess_nonstring_values() noexcept
 
     // Try parsing the string as a boolean value.
     // https://www.rfc-editor.org/rfc/rfc9651.html#section-3.3.6
-    if((tlen == 2) && (tptr[0] == '?') && (tptr[1] >= '0') && (tptr[1] <= '1')) {
-      this->m_bool = tptr[1] & 1;
+    if((tlen == 2) && (t[0] == '?') && (t[1] >= '0') && (t[1] <= '1')) {
+      this->m_bool = t[1] & 1;
       this->m_value_mask |= value_mask_bool;
     }
   }
