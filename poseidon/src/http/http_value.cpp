@@ -71,8 +71,15 @@ do_guess_nonstring_values() noexcept
     }
 
     // Try parsing the string as a date-time value.
+    // https://www.rfc-editor.org/rfc/rfc1123.html#page-55
+    // https://www.rfc-editor.org/rfc/rfc9651.html#section-3.3.7
     if(this->m_dt.parse(chars_view(tptr, tlen)) == tlen)
       this->m_value_mask |= value_mask_dt;
+    else if((tlen >= 2) && (tptr[0] == '@') && (numg.parse_DU(tptr + 1, tlen - 1) == tlen - 1)) {
+      numg.cast_I(this->m_int, 0, INT64_MAX);
+      this->m_dt = system_clock::from_time_t(this->m_int);
+      this->m_value_mask |= value_mask_dt;
+    }
 
     // Try parsing the string as a boolean value.
     // https://www.rfc-editor.org/rfc/rfc9651.html#section-3.3.6
