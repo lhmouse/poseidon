@@ -28,9 +28,9 @@ struct MySQL_Table_Structure
     swap(MySQL_Table_Structure& other) noexcept
       {
         this->name.swap(other.name);
+        ::std::swap(this->engine, other.engine);
         this->columns.swap(other.columns);
         this->indexes.swap(other.indexes);
-        ::std::swap(this->engine, other.engine);
         return *this;
       }
 
