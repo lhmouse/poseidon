@@ -491,9 +491,9 @@ decode_and_canonicalize_uri_path(chars_view wire_path)
     while(bptr != eptr) {
       // Canonicalize once.
       if(path.ends_with("//"))
-        path.pop_back(1);
+        path.pop_back_n(1);
       else if(path.ends_with("/./"))
-        path.pop_back(2);
+        path.pop_back_n(2);
       else if(path.ends_with("/../"))
         path.erase(path.rfind(clamp_cast<size_t>(path.ssize() - 5, 0, PTRDIFF_MAX), '/') + 1);
 
@@ -541,11 +541,11 @@ decode_and_canonicalize_uri_path(chars_view wire_path)
 
     // Canonicalize final segment.
     if(path.ends_with("//"))
-      path.pop_back(1);
+      path.pop_back_n(1);
     else if(path.ends_with("/."))
-      path.pop_back(1);
+      path.pop_back_n(1);
     else if(path.ends_with("/./"))
-      path.pop_back(2);
+      path.pop_back_n(2);
     else if(path.ends_with("/.."))
       path.erase(path.rfind(clamp_cast<size_t>(path.ssize() - 4, 0, PTRDIFF_MAX), '/') + 1);
     else if(path.ends_with("/../"))
