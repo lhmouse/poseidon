@@ -115,7 +115,7 @@ query(chars_view vpath) const
             case '$':
             case '@':
             case '*':
-              name.assign(1, vpath.p[offset]);
+              name.assign_n(1, vpath.p[offset]);
               ps = parser_name;
               continue;
 

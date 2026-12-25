@@ -78,7 +78,7 @@ do_on_abstract_future_initialize()
                static_cast<uint64_t>(this->m_file_size - this->m_offset),
                this->m_limit - this->m_data.size(), UINT_MAX));
 
-      auto base = this->m_data.insert(this->m_data.end(), bytes_to_read, '*');
+      auto base = this->m_data.insert_n(this->m_data.end(), bytes_to_read, '*');
       ::ssize_t ior = ::read(fd, &*base, bytes_to_read);
       if(ior < 0)
         POSEIDON_THROW((
