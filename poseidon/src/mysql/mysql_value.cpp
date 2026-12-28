@@ -48,12 +48,13 @@ print_to(tinyfmt& fmt) const
       }
 
       case mysql_value_datetime: {
-        // `'1994-11-06 08:49:37'`
+        // `'1994-11-06 08:49:37+05:00'`
         char temp[32];
         temp[0] = '\'';
-        this->as_datetime().print_git_partial(temp + 1);
-        temp[20] = '\'';
-        fmt.putn(temp, 21);
+        this->as_datetime().print_iso8601_partial(temp + 1);
+        temp[11] = ' ';
+        temp[26] = '\'';
+        fmt.putn(temp, 27);
         break;
       }
 
