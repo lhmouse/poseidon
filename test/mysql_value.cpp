@@ -38,9 +38,9 @@ main()
     POSEIDON_TEST_CHECK(hval.as_blob() == "meowMEOW");
     POSEIDON_TEST_CHECK(hval.to_string() == "\'meowMEOW\'");
 
-    hval = system_clock::from_time_t(1469118411);  // `2016-07-21 15:26:51-01:00`
+    hval = system_clock::from_time_t(1469118411);  // `2016-07-21T15:26:51-01:00`
     POSEIDON_TEST_CHECK(hval.is_datetime());
-    POSEIDON_TEST_CHECK(hval.to_string() == "\'2016-07-21 15:26:51-01:00\'");
+    POSEIDON_TEST_CHECK(hval.to_string() == "\'2016-07-21T15:26:51-01:00\'");
 
     hval.clear();
     POSEIDON_TEST_CHECK(hval.is_null());
