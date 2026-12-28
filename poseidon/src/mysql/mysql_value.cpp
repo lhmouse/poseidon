@@ -36,9 +36,8 @@ print_to(tinyfmt& fmt) const
       case mysql_value_blob: {
         const auto& str = this->as_blob();
         fmt.putc('\'');
-        size_t base = 0;
-        size_t next = cow_string::npos;
-        while((next = str.find_of(next + 1, "\'\"\\")) != cow_string::npos) {
+        size_t base = 0, next = str.npos;
+        while((next = str.find_of(next + 1, "\'\"\\")) != str.npos) {
           fmt.putn(str.data() + base, next - base);
           fmt.putc('\\');
           base = next;
