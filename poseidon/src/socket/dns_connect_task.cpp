@@ -28,12 +28,15 @@ void
 DNS_Connect_Task::
 do_on_abstract_task_execute()
   {
-    shptr<Abstract_Socket> socket;
+    auto socket = this->m_wsock.lock();
     bool scheduled = false, connected = false;
-    ::asteria::unique_ptr<::addrinfo, vfn<::addrinfo*>> guard(::freeaddrinfo);
+
+    if(!socket)
+      return;
 
     try {
       // Perform DNS query. This will block the worker thread.
+      ::asteria::unique_ptr<::addrinfo, vfn<::addrinfo*>> guard(::freeaddrinfo);
       ::addrinfo* res = nullptr;
       ::addrinfo hints = { };
       hints.ai_flags = AI_V4MAPPED | AI_ADDRCONFIG | AI_NUMERICSERV;
@@ -45,10 +48,6 @@ do_on_abstract_task_execute()
             "Could not resolve host `$1`",
             "[`getaddrinfo()` failed: $2]"),
             this->m_host, ::gai_strerror(err));
-
-      socket = this->m_wsock.lock();
-      if(!socket)
-        return;
 
       for(res = guard;  !connected && res;  res = res->ai_next)
         if(res->ai_family == AF_INET) {
@@ -83,12 +82,8 @@ do_on_abstract_task_execute()
       scheduled = true;
     }
     catch(exception& stdex) {
-      socket = this->m_wsock.lock();
-      if(!socket)
-        return;
-
       POSEIDON_LOG_ERROR((
-          "Could not insert socket: $3",
+          "DNS error: $3",
           "[Socket `$1` (class `$2`)]"),
           socket, typeid(*socket), stdex);
     }
