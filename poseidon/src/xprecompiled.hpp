@@ -16,6 +16,7 @@
 #include <exception>
 #include <typeinfo>
 #include <type_traits>
+#include <algorithm>
 
 #include <climits>
 #include <cmath>

@@ -3,6 +3,7 @@
 
 #include "../xprecompiled.hpp"
 #include "../../easy/easy_udp_server.hpp"
+#include "../../easy/static.hpp"
 #include "../../static/network_scheduler.hpp"
 #include "../../fiber/abstract_fiber.hpp"
 #include "../../static/fiber_scheduler.hpp"

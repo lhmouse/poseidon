@@ -3,6 +3,7 @@
 
 #include "../xprecompiled.hpp"
 #include "../../easy/easy_ws_server.hpp"
+#include "../../easy/static.hpp"
 #include "../../socket/tcp_acceptor.hpp"
 #include "../../static/network_scheduler.hpp"
 #include "../../fiber/abstract_fiber.hpp"

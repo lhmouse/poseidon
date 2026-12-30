@@ -3,6 +3,7 @@
 
 #include "../xprecompiled.hpp"
 #include "../../easy/easy_timer.hpp"
+#include "../../easy/static.hpp"
 #include "../../base/abstract_timer.hpp"
 #include "../../static/timer_scheduler.hpp"
 #include "../../fiber/abstract_fiber.hpp"

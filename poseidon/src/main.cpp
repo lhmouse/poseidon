@@ -4,14 +4,15 @@
 #include "xprecompiled.hpp"
 #include "../base/config_file.hpp"
 #include "../static/main_config.hpp"
-#include "../static/fiber_scheduler.hpp"
 #include "../static/logger.hpp"
 #include "../static/timer_scheduler.hpp"
 #include "../static/task_scheduler.hpp"
 #include "../static/network_scheduler.hpp"
+#include "../static/fiber_scheduler.hpp"
 #include "../static/mysql_connector.hpp"
 #include "../static/mongo_connector.hpp"
 #include "../static/redis_connector.hpp"
+#include "../easy/static.hpp"
 #include "../utils.hpp"
 #include <locale.h>
 #include <signal.h>

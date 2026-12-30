@@ -7,7 +7,6 @@
 #include "../../fiber/abstract_fiber.hpp"
 #include "../../fiber/abstract_future.hpp"
 #include "../../utils.hpp"
-#include <algorithm>
 #include <sys/resource.h>  // getrlimit()
 #include <sys/mman.h>  // mmap(), munmap()
 #include <sys/syscall.h>

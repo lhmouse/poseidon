@@ -4,14 +4,7 @@
 #include "xprecompiled.hpp"
 #include "../fwd.hpp"
 #include "../static/main_config.hpp"
-#include "../static/fiber_scheduler.hpp"
 #include "../static/logger.hpp"
-#include "../static/timer_scheduler.hpp"
-#include "../static/task_scheduler.hpp"
-#include "../static/network_scheduler.hpp"
-#include "../static/mysql_connector.hpp"
-#include "../static/mongo_connector.hpp"
-#include "../static/redis_connector.hpp"
 #include <asteria/utils.hpp>
 #define UNW_LOCAL_ONLY  1
 #include <libunwind.h>
@@ -35,14 +28,6 @@ const phcow_string empty_phcow_string;
 
 alignas(::std::hardware_constructive_interference_size) Main_Config main_config;
 alignas(::std::hardware_constructive_interference_size) Logger logger;
-
-alignas(::std::hardware_constructive_interference_size) Timer_Scheduler timer_scheduler;
-alignas(::std::hardware_constructive_interference_size) Task_Scheduler task_scheduler;
-alignas(::std::hardware_constructive_interference_size) Network_Scheduler network_scheduler;
-alignas(::std::hardware_constructive_interference_size) Fiber_Scheduler fiber_scheduler;
-alignas(::std::hardware_constructive_interference_size) MySQL_Connector mysql_connector;
-alignas(::std::hardware_constructive_interference_size) Mongo_Connector mongo_connector;
-alignas(::std::hardware_constructive_interference_size) Redis_Connector redis_connector;
 
 void
 Abstract_Log_Composer::

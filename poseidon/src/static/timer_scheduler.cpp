@@ -5,7 +5,6 @@
 #include "../../static/timer_scheduler.hpp"
 #include "../../base/abstract_timer.hpp"
 #include "../../utils.hpp"
-#include <algorithm>
 #include <sys/syscall.h>
 #include <linux/futex.h>
 namespace poseidon {

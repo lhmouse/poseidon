@@ -4,7 +4,6 @@
 #include "xprecompiled.hpp"
 #include "../utils.hpp"
 #include "../base/uuid.hpp"
-#include <algorithm>
 #include <openssl/rand.h>
 #include <openssl/err.h>
 namespace poseidon {

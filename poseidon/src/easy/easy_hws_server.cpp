@@ -3,6 +3,7 @@
 
 #include "../xprecompiled.hpp"
 #include "../../easy/easy_hws_server.hpp"
+#include "../../easy/static.hpp"
 #include "../../socket/tcp_acceptor.hpp"
 #include "../../http/http_header_parser.hpp"
 #include "../../static/network_scheduler.hpp"

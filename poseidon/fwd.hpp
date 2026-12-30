@@ -655,6 +655,17 @@ class Redis_Value;
 using Redis_Array = cow_vector<Redis_Value>;
 class Redis_Connection;
 
+// Static types
+// Objects of these classes shall be static. For each class, a public global
+// object is provided in easy/static.hpp for convenience.
+class Timer_Scheduler;
+class Task_Scheduler;
+class Network_Scheduler;
+class Fiber_Scheduler;
+class MySQL_Connector;
+class Mongo_Connector;
+class Redis_Connector;
+
 // Easy types
 // Being 'easy' means all callbacks are invoked in fibers and can perform
 // async/await operations. These are suitable for agile development.
@@ -676,21 +687,14 @@ class Easy_SSL_Client;
 class Easy_HTTPS_Client;
 class Easy_WSS_Client;
 
-// Singletons
+// Constants
 extern const cow_string hostname;
 extern const cow_string empty_cow_string;
 extern const phcow_string empty_phcow_string;
 
+// Singletons
 extern class Main_Config main_config;
 extern class Logger logger;
-
-extern class Timer_Scheduler timer_scheduler;
-extern class Task_Scheduler task_scheduler;
-extern class Network_Scheduler network_scheduler;
-extern class Fiber_Scheduler fiber_scheduler;
-extern class MySQL_Connector mysql_connector;
-extern class Mongo_Connector mongo_connector;
-extern class Redis_Connector redis_connector;
 
 // Entry point procedure for modules
 // This function is to be defined by users. It will be called after a module
