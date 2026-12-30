@@ -302,15 +302,11 @@ thread_loop()
 
     // When there are too many pending bytes, as a safety measure, EPOLLIN
     // notifications are disabled until some bytes can be transferred.
-    bool should_throttle = socket->m_sched_write_queue.size() > throttle_size;
-    if(socket->m_sched_throttled != should_throttle) {
-      socket->m_sched_throttled = should_throttle;
+    bool throttled = socket->m_sched_write_queue.size() > throttle_size;
+    if(socket->m_sched_throttled != throttled) {
+      socket->m_sched_throttled = throttled;
 
-      if(should_throttle)
-        pev.events = EPOLLOUT;  // output-only, level-triggered
-      else
-        pev.events = EPOLLIN | EPOLLOUT | EPOLLET;
-
+      pev.events = throttled ? EPOLLOUT : (EPOLLIN | EPOLLOUT | EPOLLET);
       if(::epoll_ctl(this->m_epoll_fd, EPOLL_CTL_MOD, socket->m_fd, &pev) != 0)
         POSEIDON_LOG_FATAL((
             "Could not modify socket `$1` (class `$2`)",
