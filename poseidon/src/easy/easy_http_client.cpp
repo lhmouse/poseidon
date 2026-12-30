@@ -236,6 +236,7 @@ connect(const cow_string& addr, const callback_type& callback)
     // Initiate the connection.
     Mutex::unique_lock lock(this->m_table->mutex);
 
+    network_scheduler.insert_weak(session);
     task_scheduler.launch(dns_task);
     auto r = this->m_table->session_map.try_emplace(session->m_serial);
     ASTERIA_ASSERT(r.second);

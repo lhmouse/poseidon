@@ -7,6 +7,7 @@
 #include "../../static/network_scheduler.hpp"
 #include "../../utils.hpp"
 #include <sys/socket.h>
+#include <sys/epoll.h>
 #include <netdb.h>
 namespace poseidon {
 
@@ -29,7 +30,7 @@ DNS_Connect_Task::
 do_on_abstract_task_execute()
   {
     auto socket = this->m_wsock.lock();
-    bool scheduled = false, connected = false;
+    bool connected = false;
 
     if(!socket)
       return;
@@ -44,7 +45,7 @@ do_on_abstract_task_execute()
       if(err == 0)
         guard.reset(res);
       else
-        POSEIDON_LOG_WARN((
+        POSEIDON_THROW((
             "Could not resolve host `$1`",
             "[`getaddrinfo()` failed: $2]"),
             this->m_host, ::gai_strerror(err));
@@ -73,13 +74,8 @@ do_on_abstract_task_execute()
                       || (errno == EINPROGRESS);
         }
 
-      if(!connected) {
+      if(!connected)
         POSEIDON_LOG_WARN(("Could not connect to any address of `$1`"), this->m_host);
-        socket->quick_shut_down();
-      }
-
-      this->m_scheduler->insert_weak(socket);
-      scheduled = true;
     }
     catch(exception& stdex) {
       POSEIDON_LOG_ERROR((
@@ -88,12 +84,30 @@ do_on_abstract_task_execute()
           socket, typeid(*socket), stdex);
     }
 
-    if(!scheduled) {
-      // FIXME: Entering emergency mode... This is not the correct thread for
-      // this callback!
+    if(!connected)
       socket->quick_shut_down();
-      errno = ENOMEM;
-      POSEIDON_CATCH_EVERYTHING(socket->do_abstract_socket_on_closed());
+
+    // Register the socket for polling. If the connection has been initiated,
+    // the network thread will report an establishment event; otherwise the
+    // socket has been shut down and will be reported as hung up immediately,
+    // and the callback will be invoked on the correct thread.
+    Mutex::unique_lock lock(this->m_scheduler->m_epoll_mutex);
+    ::epoll_event pev;
+    pev.events = connected ? (EPOLLIN | EPOLLOUT | EPOLLET) : 0;
+    pev.data.ptr = socket.get();
+    if(::epoll_ctl(this->m_scheduler->m_epoll_fd, EPOLL_CTL_ADD, socket->m_fd, &pev) != 0) {
+      POSEIDON_LOG_FATAL((
+          "Could not add socket `$1` (class `$2`)",
+          "[`epoll_ctl()` failed: ${errno:full}]"),
+          socket, typeid(*socket));
+
+      if(connected)
+        socket->quick_shut_down();
+
+      // Enter emergency mode!
+      lock.lock(this->m_scheduler->m_event_mutex);
+      pev.events = EPOLLHUP;
+      this->m_scheduler->m_event_buf.putn(reinterpret_cast<char*>(&pev), sizeof(::epoll_event));
     }
   }
 

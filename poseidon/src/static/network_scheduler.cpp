@@ -355,15 +355,20 @@ insert_weak(const shptr<Abstract_Socket>& socket)
         }
     }
 
-    // Insert the socket for polling.
-    ::epoll_event pev;
-    pev.events = EPOLLIN | EPOLLOUT | EPOLLET;
-    pev.data.ptr = socket.get();
-    if(::epoll_ctl(this->m_epoll_fd, EPOLL_CTL_ADD, socket->m_fd, &pev) != 0)
-      POSEIDON_THROW((
-          "Could not add socket `$1` (class `$2`)",
-          "[`epoll_ctl()` failed: ${errno:full}]"),
-          socket, typeid(*socket));
+    if(socket->m_mode != socket_stream_connector) {
+      // Insert the socket for polling. When the socket is a stream socket and
+      // `::connect()` has not been called, we don't register it here; otherwise
+      // epoll would report `EPOLLHUP` immediately. The caller shall enqueue a
+      // `DNS_Connect_Task` after this function returns.
+      ::epoll_event pev;
+      pev.events = EPOLLIN | EPOLLOUT | EPOLLET;
+      pev.data.ptr = socket.get();
+      if(::epoll_ctl(this->m_epoll_fd, EPOLL_CTL_ADD, socket->m_fd, &pev) != 0)
+        POSEIDON_THROW((
+            "Could not add socket `$1` (class `$2`)",
+            "[`epoll_ctl()` failed: ${errno:full}]"),
+            socket, typeid(*socket));
+    }
 
     this->do_find_socket_nolock(socket.get()) = socket;
     this->m_epoll_map_used ++;

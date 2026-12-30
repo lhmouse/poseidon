@@ -13,6 +13,8 @@ namespace poseidon {
 class Network_Scheduler
   {
   private:
+    friend class DNS_Connect_Task;
+
     mutable Mutex m_conf_mutex;
     uint32_t m_event_buffer_size = 0;
     uint32_t m_throttle_size = 0;
@@ -67,8 +69,11 @@ class Network_Scheduler
     void
     thread_loop();
 
-    // Inserts a socket for polling. The network scheduler will hold a weak
-    // reference to this socket.
+    // Inserts a socket into the poller. The network scheduler will hold a weak
+    // reference to this socket. If the socket is a stream connector, it is not
+    // registered with epoll here, as `::connect()` has not been called yet;
+    // the caller shall enqueue a `DNS_Connect_Task` after this function
+    // returns.
     // This function is thread-safe.
     void
     insert_weak(const shptr<Abstract_Socket>& socket);

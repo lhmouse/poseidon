@@ -21,9 +21,13 @@ class DNS_Connect_Task
 
   public:
     // Performs asynchronous DNS lookup. If at least one address is found,
-    // `connect()` is called on `socket`. If both IPv4 and IPv6 addresses are
-    // found, an IPv4 address is preferred to an IPv6 address. If no address can
-    // be found, the socket is closed immediately.
+    // `connect()` is called on `socket` and the socket is registered with
+    // `scheduler` for polling. If both IPv4 and IPv6 addresses are found, an
+    // IPv4 address is preferred to an IPv6 address. If no address can be found,
+    // or if the connection cannot be initiated, the socket is closed
+    // immediately.
+    // `socket` shall have been inserted into `scheduler` by
+    // `Network_Scheduler::insert_weak()` beforehand.
     DNS_Connect_Task(Network_Scheduler& scheduler, const shptr<Abstract_Socket>& socket,
           const cow_string& host, uint16_t port);
 
