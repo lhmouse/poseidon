@@ -247,23 +247,14 @@ libposeidon = shared_library('poseidon',
       version: '.'.join([ ver['abi_major'], ver['abi_minor'], '0' ]),
       install: true)
 
-import('pkgconfig').generate(libposeidon_minimal,
-      name: 'poseidon-minimal',
+import('pkgconfig').generate(libposeidon,
+      name: 'poseidon',
       url: project_url,
+      libraries: [ libposeidon_minimal ] ,
       description: 'The Poseidon Server Framework is a modern framework for '
                    + 'game server development, with support for plain TCP, '
                    + 'TCP over SSL/TLS, UDP, HTTP, WebSocket, MySQL, MongoDB, '
                    + 'Redis, and coroutines.')
-
-import('pkgconfig').generate(libposeidon,
-      name: 'poseidon',
-      url: project_url,
-      requires: [ 'poseidon-minimal' ],
-      description: 'The Poseidon Server Framework is a modern framework for '
-                   + 'game server development, with support for plain TCP, '
-                   + 'TCP over SSL/TLS, UDP, HTTP, WebSocket, MySQL, MongoDB, '
-                   + 'Redis, and coroutines. (minimal library without global '
-                   + 'objects or easy classes)')
 
 #===========================================================
 # Rules for 'bin/poseidon'
