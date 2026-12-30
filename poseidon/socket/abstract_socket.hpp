@@ -19,6 +19,7 @@ class Abstract_Socket
     friend class TCP_Acceptor;
 
     unique_posix_fd m_fd;
+    Socket_Mode m_mode;
     atomic_relaxed<Socket_State> m_state;
 
     mutable Once m_sockname_once;
@@ -33,11 +34,13 @@ class Abstract_Socket
     bool m_sched_throttled = false;
 
   protected:
-    // Takes ownership of an existent IPv6 socket. [server-side constructor]
-    explicit Abstract_Socket(unique_posix_fd&& fd);
-
-    // Creates a new non-blocking IPv6 socket. [client-side constructor]
-    Abstract_Socket(int type, int protocol);
+    // Creates a socket, or takes ownership of an existing one.
+    // `socket_stream_established` requires a file descriptor. If the caller
+    // specifies a file descriptor, it must denote a non-blocking socket
+    // compatible with `mode`; otherwise the behavior is undefined. `addr` is
+    // the local address to bind to for acceptor modes, or the peer address for
+    // `socket_stream_established`.
+    Abstract_Socket(Socket_Mode mode, unique_posix_fd&& fd_opt, const IPv6_Address& addr);
 
   protected:
     // Transitions the connection state from `from` to `to` if it currently
@@ -95,6 +98,13 @@ class Abstract_Socket
     fd() const noexcept
       {
         return this->m_fd.get();
+      }
+
+    // Returns the socket mode. This is a read-only field and does not change.
+    Socket_Mode
+    socket_mode() const noexcept
+      {
+        return this->m_mode;
       }
 
     // Returns the connection state.

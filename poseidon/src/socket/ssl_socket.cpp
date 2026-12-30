@@ -5,16 +5,16 @@
 #include "../../socket/ssl_socket.hpp"
 #include "../../static/network_scheduler.hpp"
 #include "../../utils.hpp"
-#include <sys/socket.h>
 #include <netinet/tcp.h>
 #include <openssl/ssl.h>
 #include <openssl/err.h>
 namespace poseidon {
 
 SSL_Socket::
-SSL_Socket(const Network_Scheduler& scheduler, unique_posix_fd&& fd)
+SSL_Socket(const Network_Scheduler& scheduler, unique_posix_fd&& fd,
+      const IPv6_Address& peer_addr)
   :
-    Abstract_Socket(move(fd))
+    Abstract_Socket(socket_stream_established, move(fd), peer_addr)
   {
     if(!this->m_ssl.reset(::SSL_new(scheduler.server_ssl_ctx())))
       POSEIDON_THROW((
@@ -34,7 +34,7 @@ SSL_Socket(const Network_Scheduler& scheduler, unique_posix_fd&& fd)
 SSL_Socket::
 SSL_Socket(const Network_Scheduler& scheduler, const cow_string& host_name)
   :
-    Abstract_Socket(SOCK_STREAM, IPPROTO_TCP)
+    Abstract_Socket(socket_stream_connector, unique_posix_fd(), ipv6_unspecified)
   {
     if(!this->m_ssl.reset(::SSL_new(scheduler.client_ssl_ctx())))
       POSEIDON_THROW((

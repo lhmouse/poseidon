@@ -21,7 +21,7 @@ class TCP_Socket
 
   protected:
     // Takes ownership of an accepted socket. [server-side constructor]
-    explicit TCP_Socket(unique_posix_fd&& fd);
+    TCP_Socket(unique_posix_fd&& fd, const IPv6_Address& peer_addr);
 
     // Creates a socket for outgoing connections. [client-side constructor]
     TCP_Socket();

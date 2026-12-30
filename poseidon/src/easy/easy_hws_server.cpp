@@ -153,11 +153,11 @@ struct Easy_HWS_Server_Session final
     // order.
     bool m_pipelined = false;
 
-    Easy_HWS_Server_Session(unique_posix_fd&& fd,
+    Easy_HWS_Server_Session(unique_posix_fd&& fd, const IPv6_Address& peer_addr,
           const Easy_HWS_Server::callback_type& callback,
           const shptr<Session_Table>& table, uint64_t serial)
       :
-        TCP_Socket(move(fd)), WS_Server_Session(), m_callback(callback),
+        TCP_Socket(move(fd), peer_addr), WS_Server_Session(), m_callback(callback),
         m_wtable(table), m_serial(serial)
       {
       }
@@ -344,13 +344,13 @@ struct Easy_HWS_Server_Acceptor final
 
     virtual
     shptr<Abstract_Socket>
-    do_accept_socket_opt(IPv6_Address&& /*addr*/, unique_posix_fd&& fd) override
+    do_accept_socket_opt(unique_posix_fd&& fd, IPv6_Address&& peer_addr) override
       {
         auto table = this->m_wtable.lock();
         if(!table)
           return nullptr;
 
-        auto session = new_sh<Easy_HWS_Server_Session>(move(fd),
+        auto session = new_sh<Easy_HWS_Server_Session>(move(fd), peer_addr,
                           this->m_callback, table, table->next_serial.xadd(1));
 
         // We are in the network thread here.

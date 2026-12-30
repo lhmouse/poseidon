@@ -5,43 +5,122 @@
 #include "../../socket/abstract_socket.hpp"
 #include "../../utils.hpp"
 #include <sys/socket.h>
+#include <netinet/in.h>
 #include <netinet/tcp.h>
 #include <fcntl.h>
 namespace poseidon {
 
 Abstract_Socket::
-Abstract_Socket(unique_posix_fd&& fd)
+Abstract_Socket(Socket_Mode mode, unique_posix_fd&& fd_opt, const IPv6_Address& addr)
+  :
+    m_mode(mode)
   {
-    // Take ownership the socket handle.
-    this->m_fd = move(fd);
-    if(!this->m_fd)
-      POSEIDON_THROW(("Null socket descriptor"));
+    if((this->m_mode == socket_stream_established) && !fd_opt)
+      POSEIDON_THROW(("`socket_stream_established` requires valid socket descriptor"));
 
-    // Require the socket be non-blocking here for simplicity.
-    int fl_old = ::fcntl(this->m_fd, F_GETFL);
-    if(fl_old == -1)
-      POSEIDON_THROW(("Could not get socket flags: ${errno:full}"));
+    if(is_any_of(this->m_mode, { socket_stream_acceptor, socket_stream_connector,
+                                 socket_stream_established })) {
+      // Create a TCP socket.
+      if(fd_opt)
+        this->m_fd.swap(fd_opt);
+      else if(!this->m_fd.reset(::socket(AF_INET6, SOCK_STREAM | SOCK_NONBLOCK, IPPROTO_TCP)))
+        POSEIDON_THROW((
+            "Could not create TCP/IPv6 socket",
+            "[`socket()` failed: ${errno:full}]"));
 
-    int fl_new = fl_old | O_NONBLOCK;
-    if((fl_new != fl_old) && (::fcntl(this->m_fd, F_SETFL, fl_new) != 0))
-      POSEIDON_THROW(("Could not set socket flags: ${errno:full}"));
-  }
+#ifdef ASTERIA_DEBUG
+      // Verify that this is a non-blocking TCP/IPv6 socket.
+      int value = ::fcntl(this->m_fd, F_GETFL);
+      ASTERIA_ASSERT(value != -1);
+      ASTERIA_ASSERT(value & O_NONBLOCK);
 
-Abstract_Socket::
-Abstract_Socket(int type, int protocol)
-  {
-    // Create a non-blocking socket.
-    this->m_fd.reset(::socket(AF_INET6, type | SOCK_NONBLOCK, protocol));
-    if(!this->m_fd)
-      POSEIDON_THROW((
-          "Could not create IPv6 socket of type `$1` and protocol `$2`",
-          "[`socket()` failed: ${errno:full}]"),
-          type, protocol);
+      ::socklen_t len = sizeof(value);
+      ASTERIA_ASSERT(::getsockopt(this->m_fd, SOL_SOCKET, SO_DOMAIN, &value, &len) == 0);
+      ASTERIA_ASSERT(value == AF_INET6);
 
-    if((type == SOCK_STREAM) && is_any_of(protocol, { IPPROTO_IP, IPPROTO_TCP })) {
-      // Use `TCP_NODELAY`. Errors are ignored.
+      len = sizeof(value);
+      ASTERIA_ASSERT(::getsockopt(this->m_fd, SOL_SOCKET, SO_TYPE, &value, &len) == 0);
+      ASTERIA_ASSERT(value == SOCK_STREAM);
+
+      len = sizeof(value);
+      ASTERIA_ASSERT(::getsockopt(this->m_fd, SOL_SOCKET, SO_PROTOCOL, &value, &len) == 0);
+      ASTERIA_ASSERT(value == IPPROTO_TCP);
+#endif
+    }
+    else if(is_any_of(this->m_mode, { socket_datagram_acceptor, socket_datagram_connector })) {
+      // Create a UDP socket.
+      if(fd_opt)
+        this->m_fd.swap(fd_opt);
+      else if(!this->m_fd.reset(::socket(AF_INET6, SOCK_DGRAM | SOCK_NONBLOCK, IPPROTO_UDP)))
+        POSEIDON_THROW((
+            "Could not create UDP/IPv6 socket",
+            "[`socket()` failed: ${errno:full}]"));
+
+#ifdef ASTERIA_DEBUG
+      // Verify that this is a non-blocking UDP/IPv6 socket.
+      int value = ::fcntl(this->m_fd, F_GETFL);
+      ASTERIA_ASSERT(value != -1);
+      ASTERIA_ASSERT(value & O_NONBLOCK);
+
+      ::socklen_t len = sizeof(value);
+      ASTERIA_ASSERT(::getsockopt(this->m_fd, SOL_SOCKET, SO_DOMAIN, &value, &len) == 0);
+      ASTERIA_ASSERT(value == AF_INET6);
+
+      len = sizeof(value);
+      ASTERIA_ASSERT(::getsockopt(this->m_fd, SOL_SOCKET, SO_TYPE, &value, &len) == 0);
+      ASTERIA_ASSERT(value == SOCK_DGRAM);
+
+      len = sizeof(value);
+      ASTERIA_ASSERT(::getsockopt(this->m_fd, SOL_SOCKET, SO_PROTOCOL, &value, &len) == 0);
+      ASTERIA_ASSERT(value == IPPROTO_UDP);
+#endif
+    }
+    else
+      POSEIDON_THROW(("Invalid socket mode `$1`"), mode);
+
+    if(is_any_of(this->m_mode, { socket_stream_acceptor, socket_datagram_acceptor })) {
+      // Set bind address.
       static constexpr int one = 1;
-      ::setsockopt(this->m_fd, IPPROTO_TCP, TCP_NODELAY, &one, sizeof(one));
+      if(::setsockopt(this->m_fd, SOL_SOCKET, SO_REUSEADDR, &one, sizeof(one)) != 0)
+        POSEIDON_THROW((
+            "Could not set `SO_REUSEADDR` on socket",
+            "[`setsockopt()` failed: ${errno:full}]"));
+
+      ::sockaddr_in6 sa = { };
+      sa.sin6_family = AF_INET6;
+      sa.sin6_addr = addr.addr();
+      ::asteria::store_be<uint16_t>(&(sa.sin6_port), addr.port());
+      if(::bind(this->m_fd, reinterpret_cast<::sockaddr*>(&sa), sizeof(sa)) != 0)
+        POSEIDON_THROW((
+            "Could not bind socket to address `$1`",
+            "[`bind()` failed: ${errno:full}]"),
+            addr);
+
+      if((this->m_mode == socket_stream_acceptor) && (::listen(this->m_fd, SOMAXCONN) != 0))
+        POSEIDON_THROW((
+            "Could not set TCP to accept mode on `$1`",
+            "[`listen()` failed: ${errno:full}]"),
+            addr);
+
+      POSEIDON_LOG_INFO((
+          "$1 socket started listening on `$2`"),
+          (this->m_mode == socket_stream_acceptor) ? "TCP" : "UDP", this->local_address());
+    }
+
+    if(is_any_of(this->m_mode, { socket_stream_connector, socket_stream_established })) {
+      // Set `TCP_NODELAY` on connections, always.
+      static constexpr int one = 1;
+      if(::setsockopt(this->m_fd, IPPROTO_TCP, TCP_NODELAY, &one, sizeof(one)) != 0)
+        POSEIDON_THROW((
+            "Could not set `TCP_NODELAY` on socket",
+            "[`setsockopt()` failed: ${errno:full}]"));
+    }
+
+    if((this->m_mode == socket_stream_established) && (addr.port() != 0)) {
+      // The peer address is now known.
+      Once::unique_sentry sentry(this->m_peername_once);
+      this->m_peername = addr;
+      sentry.complete();
     }
   }
 

@@ -5,38 +5,14 @@
 #include "../../socket/tcp_acceptor.hpp"
 #include "../../static/network_scheduler.hpp"
 #include "../../utils.hpp"
-#include <sys/socket.h>
 #include <netinet/tcp.h>
 namespace poseidon {
 
 TCP_Acceptor::
 TCP_Acceptor(const IPv6_Address& addr)
   :
-    Abstract_Socket(SOCK_STREAM, IPPROTO_TCP)
+    Abstract_Socket(socket_stream_acceptor, unique_posix_fd(), addr)
   {
-    static constexpr int one = 1;
-    ::setsockopt(this->fd(), SOL_SOCKET, SO_REUSEADDR, &one, sizeof(one));
-
-    ::sockaddr_in6 sa = { };
-    sa.sin6_family = AF_INET6;
-    sa.sin6_addr = addr.addr();
-    ::asteria::store_be<uint16_t>(&(sa.sin6_port), addr.port());
-    if(::bind(this->fd(), reinterpret_cast<::sockaddr*>(&sa), sizeof(sa)) != 0)
-      POSEIDON_THROW((
-          "Could not bind TCP socket to address `$1`",
-          "[`bind()` failed: ${errno:full}]"),
-          addr);
-
-    if(::listen(this->fd(), SOMAXCONN) != 0)
-      POSEIDON_THROW((
-          "Could not set TCP to accept mode on `$1`",
-          "[`listen()` failed: ${errno:full}]"),
-          addr);
-
-    POSEIDON_LOG_INFO((
-        "TCP socket started listening on `$3`",
-        "[TCP acceptor `$1` (class `$2`)]"),
-        this, typeid(*this), this->local_address());
   }
 
 TCP_Acceptor::
@@ -60,7 +36,6 @@ do_abstract_socket_on_readable()
   {
     Recursive_Mutex::unique_lock io_lock;
     auto& scheduler = this->do_abstract_socket_lock_scheduler(io_lock);
-    auto& from_addr = this->m_from_addr;
 
     for(;;) {
       ::sockaddr_in6 sa;
@@ -80,12 +55,9 @@ do_abstract_socket_on_readable()
         continue;
       }
 
-      from_addr.set_addr(sa.sin6_addr);
-      from_addr.set_port(::asteria::load_be<uint16_t>(&(sa.sin6_port)));
-
-      // Use `TCP_NODELAY`. Errors are ignored.
-      static constexpr int one = 1;
-      ::setsockopt(fd, IPPROTO_TCP, TCP_NODELAY, &one, sizeof(one));
+      IPv6_Address peer_addr;
+      peer_addr.set_addr(sa.sin6_addr);
+      peer_addr.set_port(::asteria::load_be<uint16_t>(&(sa.sin6_port)));
 
       shptr<Abstract_Socket> client;
       bool scheduled = false;
@@ -93,7 +65,7 @@ do_abstract_socket_on_readable()
       try {
         // Call the user-defined accept callback. If a null pointer is returned,
         // the accepted socket will be closed immediately.
-        client = this->do_accept_socket_opt(move(from_addr), move(fd));
+        client = this->do_accept_socket_opt(move(fd), move(peer_addr));
         if(ASTERIA_UNEXPECT(!client))
           continue;
 

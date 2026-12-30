@@ -9,16 +9,16 @@
 namespace poseidon {
 
 TCP_Socket::
-TCP_Socket(unique_posix_fd&& fd)
+TCP_Socket(unique_posix_fd&& fd, const IPv6_Address& peer_addr)
   :
-    Abstract_Socket(move(fd))
+    Abstract_Socket(socket_stream_established, move(fd), peer_addr)
   {
   }
 
 TCP_Socket::
 TCP_Socket()
   :
-    Abstract_Socket(SOCK_STREAM, IPPROTO_TCP)
+    Abstract_Socket(socket_stream_connector, unique_posix_fd(), ipv6_unspecified)
   {
   }
 

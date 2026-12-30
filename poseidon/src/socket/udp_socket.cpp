@@ -4,39 +4,20 @@
 #include "../xprecompiled.hpp"
 #include "../../socket/udp_socket.hpp"
 #include "../../utils.hpp"
-#include <sys/socket.h>
-#include <netinet/udp.h>
 #include <net/if.h>
 namespace poseidon {
 
 UDP_Socket::
 UDP_Socket(const IPv6_Address& addr)
   :
-    Abstract_Socket(SOCK_DGRAM, IPPROTO_UDP)
+    Abstract_Socket(socket_datagram_acceptor, unique_posix_fd(), addr)
   {
-    static constexpr int one = 1;
-    ::setsockopt(this->fd(), SOL_SOCKET, SO_REUSEADDR, &one, sizeof(one));
-
-    ::sockaddr_in6 sa = { };
-    sa.sin6_family = AF_INET6;
-    sa.sin6_addr = addr.addr();
-    ::asteria::store_be<uint16_t>(&(sa.sin6_port), addr.port());
-    if(::bind(this->fd(), reinterpret_cast<::sockaddr*>(&sa), sizeof(sa)) != 0)
-      POSEIDON_THROW((
-          "Could not bind UDP socket to address `$1`",
-          "[`bind()` failed: ${errno:full}]"),
-          addr);
-
-    POSEIDON_LOG_INFO((
-        "UDP socket started listening on `$3`",
-        "[UDP socket `$1` (class `$2`)]"),
-        this, typeid(*this), this->local_address());
   }
 
 UDP_Socket::
 UDP_Socket()
   :
-    Abstract_Socket(SOCK_DGRAM, IPPROTO_UDP)
+    Abstract_Socket(socket_datagram_connector, unique_posix_fd(), ipv6_unspecified)
   {
   }
 

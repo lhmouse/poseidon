@@ -26,7 +26,8 @@ class SSL_Socket
   protected:
     // Takes ownership of an accepted socket, using SSL configuration from
     // `scheduler`. [server-side constructor]
-    SSL_Socket(const Network_Scheduler& scheduler, unique_posix_fd&& fd);
+    SSL_Socket(const Network_Scheduler& scheduler, unique_posix_fd&& fd,
+          const IPv6_Address& peer_addr);
 
     // Creates a socket for outgoing connections, using SSL configuration
     // from `scheduler`. [client-side constructor]

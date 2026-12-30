@@ -16,8 +16,6 @@ class TCP_Acceptor
   private:
     friend class Network_Scheduler;
 
-    IPv6_Address m_from_addr;
-
   protected:
     // Creates a TCP socket that is bound onto the given address, that accepts
     // either TCP or SSL connections.
@@ -42,7 +40,7 @@ class TCP_Acceptor
     // should return a pointer to a socket object, constructed from the given FD.
     virtual
     shptr<Abstract_Socket>
-    do_accept_socket_opt(IPv6_Address&& addr, unique_posix_fd&& fd) = 0;
+    do_accept_socket_opt(unique_posix_fd&& fd, IPv6_Address&& peer_addr) = 0;
 
   public:
     TCP_Acceptor(const TCP_Acceptor&) = delete;

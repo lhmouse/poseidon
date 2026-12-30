@@ -20,6 +20,15 @@ enum IP_Address_Class : uint8_t
     ip_address_local_translation  = 8,
   };
 
+enum Socket_Mode : uint8_t
+  {
+    socket_stream_acceptor      = 0,
+    socket_stream_connector     = 1,
+    socket_stream_established   = 2,
+    socket_datagram_acceptor    = 3,
+    socket_datagram_connector   = 4,
+  };
+
 enum Socket_State : uint8_t
   {
     socket_pending      = 0,  // TCP, SSL
