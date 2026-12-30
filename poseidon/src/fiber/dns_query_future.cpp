@@ -31,9 +31,8 @@ void
 DNS_Query_Future::
 do_on_abstract_future_initialize()
   {
-    ::asteria::unique_ptr<::addrinfo, vfn<::addrinfo*>> guard(::freeaddrinfo);
-
     // Perform DNS query. This will block the worker thread.
+    ::asteria::unique_ptr<::addrinfo, vfn<::addrinfo*>> guard(::freeaddrinfo);
     ::addrinfo* res = nullptr;
     ::addrinfo hints = { };
     hints.ai_flags = AI_V4MAPPED | AI_ADDRCONFIG | AI_NUMERICSERV;
