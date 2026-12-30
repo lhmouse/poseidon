@@ -52,15 +52,6 @@ poseidon_include = [
   'poseidon/http/http_request_parser.hpp', 'poseidon/http/http_response_headers.hpp',
   'poseidon/http/http_response_parser.hpp', 'poseidon/http/websocket_frame_header.hpp',
   'poseidon/http/websocket_frame_parser.hpp', 'poseidon/http/websocket_deflator.hpp',
-  'poseidon/easy/static.hpp', 'poseidon/easy/easy_timer.hpp',
-  'poseidon/easy/easy_udp_server.hpp', 'poseidon/easy/easy_udp_client.hpp',
-  'poseidon/easy/easy_tcp_server.hpp', 'poseidon/easy/easy_http_server.hpp',
-  'poseidon/easy/easy_hws_server.hpp', 'poseidon/easy/easy_ws_server.hpp',
-  'poseidon/easy/easy_ssl_server.hpp', 'poseidon/easy/easy_https_server.hpp',
-  'poseidon/easy/easy_hwss_server.hpp', 'poseidon/easy/easy_wss_server.hpp',
-  'poseidon/easy/easy_tcp_client.hpp', 'poseidon/easy/easy_http_client.hpp',
-  'poseidon/easy/easy_ws_client.hpp', 'poseidon/easy/easy_ssl_client.hpp',
-  'poseidon/easy/easy_https_client.hpp', 'poseidon/easy/easy_wss_client.hpp',
   'poseidon/details/mysql_fwd.hpp', 'poseidon/static/mysql_connector.hpp',
   'poseidon/mysql/enums.hpp', 'poseidon/mysql/mysql_table_structure.hpp',
   'poseidon/mysql/mysql_value.hpp', 'poseidon/mysql/mysql_table_column.hpp',
@@ -73,9 +64,18 @@ poseidon_include = [
   'poseidon/redis/enums.hpp', 'poseidon/redis/redis_value.hpp',
   'poseidon/redis/redis_connection.hpp', 'poseidon/fiber/redis_query_future.hpp',
   'poseidon/fiber/redis_scan_and_get_future.hpp', 'poseidon/base/appointment.hpp',
-  'poseidon/geometry.hpp' ]
+  'poseidon/geometry.hpp',
+  'poseidon/easy/static.hpp', 'poseidon/easy/easy_timer.hpp',
+  'poseidon/easy/easy_udp_server.hpp', 'poseidon/easy/easy_udp_client.hpp',
+  'poseidon/easy/easy_tcp_server.hpp', 'poseidon/easy/easy_http_server.hpp',
+  'poseidon/easy/easy_hws_server.hpp', 'poseidon/easy/easy_ws_server.hpp',
+  'poseidon/easy/easy_ssl_server.hpp', 'poseidon/easy/easy_https_server.hpp',
+  'poseidon/easy/easy_hwss_server.hpp', 'poseidon/easy/easy_wss_server.hpp',
+  'poseidon/easy/easy_tcp_client.hpp', 'poseidon/easy/easy_http_client.hpp',
+  'poseidon/easy/easy_ws_client.hpp', 'poseidon/easy/easy_ssl_client.hpp',
+  'poseidon/easy/easy_https_client.hpp', 'poseidon/easy/easy_wss_client.hpp' ]
 
-poseidon_src = [
+poseidon_src_min = [
   'poseidon/src/fwd.cpp', 'poseidon/src/utils.cpp', 'poseidon/src/static/main_config.cpp',
   'poseidon/src/static/logger.cpp', 'poseidon/src/static/timer_scheduler.cpp',
   'poseidon/src/static/fiber_scheduler.cpp', 'poseidon/src/static/task_scheduler.cpp',
@@ -100,15 +100,6 @@ poseidon_src = [
   'poseidon/src/http/http_request_parser.cpp', 'poseidon/src/http/http_response_headers.cpp',
   'poseidon/src/http/http_response_parser.cpp', 'poseidon/src/http/websocket_deflator.cpp',
   'poseidon/src/http/websocket_frame_header.cpp', 'poseidon/src/http/websocket_frame_parser.cpp',
-  'poseidon/src/easy/static.cpp', 'poseidon/src/easy/easy_timer.cpp',
-  'poseidon/src/easy/easy_udp_server.cpp', 'poseidon/src/easy/easy_udp_client.cpp',
-  'poseidon/src/easy/easy_tcp_server.cpp', 'poseidon/src/easy/easy_http_server.cpp',
-  'poseidon/src/easy/easy_hws_server.cpp', 'poseidon/src/easy/easy_ws_server.cpp',
-  'poseidon/src/easy/easy_ssl_server.cpp', 'poseidon/src/easy/easy_https_server.cpp',
-  'poseidon/src/easy/easy_hwss_server.cpp', 'poseidon/src/easy/easy_wss_server.cpp',
-  'poseidon/src/easy/easy_tcp_client.cpp', 'poseidon/src/easy/easy_http_client.cpp',
-  'poseidon/src/easy/easy_ws_client.cpp', 'poseidon/src/easy/easy_ssl_client.cpp',
-  'poseidon/src/easy/easy_https_client.cpp', 'poseidon/src/easy/easy_wss_client.cpp',
   'poseidon/src/static/mysql_connector.cpp', 'poseidon/src/mysql/mysql_table_structure.cpp',
   'poseidon/src/mysql/mysql_value.cpp', 'poseidon/src/mysql/mysql_table_column.cpp',
   'poseidon/src/mysql/mysql_table_index.cpp', 'poseidon/src/mysql/mysql_connection.cpp',
@@ -119,6 +110,17 @@ poseidon_src = [
   'poseidon/src/redis/redis_connection.cpp', 'poseidon/src/fiber/redis_query_future.cpp',
   'poseidon/src/fiber/redis_scan_and_get_future.cpp', 'poseidon/src/base/appointment.cpp',
   'poseidon/src/geometry.cpp' ]
+
+poseidon_src_easy = [
+  'poseidon/src/easy/static.cpp', 'poseidon/src/easy/easy_timer.cpp',
+  'poseidon/src/easy/easy_udp_server.cpp', 'poseidon/src/easy/easy_udp_client.cpp',
+  'poseidon/src/easy/easy_tcp_server.cpp', 'poseidon/src/easy/easy_http_server.cpp',
+  'poseidon/src/easy/easy_hws_server.cpp', 'poseidon/src/easy/easy_ws_server.cpp',
+  'poseidon/src/easy/easy_ssl_server.cpp', 'poseidon/src/easy/easy_https_server.cpp',
+  'poseidon/src/easy/easy_hwss_server.cpp', 'poseidon/src/easy/easy_wss_server.cpp',
+  'poseidon/src/easy/easy_tcp_client.cpp', 'poseidon/src/easy/easy_http_client.cpp',
+  'poseidon/src/easy/easy_ws_client.cpp', 'poseidon/src/easy/easy_ssl_client.cpp',
+  'poseidon/src/easy/easy_https_client.cpp', 'poseidon/src/easy/easy_wss_client.cpp' ]
 
 poseidon_etc = [
   'etc/poseidon/main.conf', 'etc/poseidon/ssl/test.crt', 'etc/poseidon/ssl/test.key' ]
@@ -218,26 +220,50 @@ install_headers(poseidon_include, preserve_path: true)
 # Rules for 'lib/libposeidon.so'
 #===========================================================
 
+libposeidon_minimal = shared_library('poseidon-minimal',
+      build_subdir: 'lib',
+      implicit_include_directories: false,
+      include_directories: include_directories('.'),
+      cpp_pch: 'poseidon/src/xprecompiled.hpp',
+      sources: [ version_h, poseidon_src_min ],
+      dependencies: [ dep_pthread, dep_asteria, dep_libunwind, dep_openssl,
+                      dep_zlib, dep_llhttp, dep_mysqlclient, dep_bson, dep_mongoc,
+                      dep_hiredis, dep_zstd, dep_sasl2 ],
+      link_args: [ '-Wl,--no-undefined' ],
+      soversion: ver['abi_major'],
+      version: '.'.join([ ver['abi_major'], ver['abi_minor'], '0' ]),
+      install: true)
+
 libposeidon = shared_library('poseidon',
       build_subdir: 'lib',
       implicit_include_directories: false,
       include_directories: include_directories('.'),
       cpp_pch: 'poseidon/src/xprecompiled.hpp',
-      sources: [ version_h, poseidon_src ],
-      dependencies: [ dep_pthread, dep_asteria, dep_libunwind, dep_openssl,
-                      dep_zlib, dep_llhttp, dep_mysqlclient, dep_bson, dep_mongoc,
-                      dep_hiredis, dep_zstd, dep_sasl2 ],
+      sources: [ version_h, poseidon_src_easy ],
+      dependencies: [ dep_pthread, dep_asteria ],
+      link_with: libposeidon_minimal,
+      link_args: [ '-Wl,--no-undefined' ],
       soversion: ver['abi_major'],
       version: '.'.join([ ver['abi_major'], ver['abi_minor'], '0' ]),
       install: true)
 
-import('pkgconfig').generate(libposeidon,
-      name: 'poseidon',
+import('pkgconfig').generate(libposeidon_minimal,
+      name: 'poseidon-minimal',
       url: project_url,
       description: 'The Poseidon Server Framework is a modern framework for '
                    + 'game server development, with support for plain TCP, '
                    + 'TCP over SSL/TLS, UDP, HTTP, WebSocket, MySQL, MongoDB, '
                    + 'Redis, and coroutines.')
+
+import('pkgconfig').generate(libposeidon,
+      name: 'poseidon',
+      url: project_url,
+      requires: [ 'poseidon-minimal' ],
+      description: 'The Poseidon Server Framework is a modern framework for '
+                   + 'game server development, with support for plain TCP, '
+                   + 'TCP over SSL/TLS, UDP, HTTP, WebSocket, MySQL, MongoDB, '
+                   + 'Redis, and coroutines. (minimal library without global '
+                   + 'objects or easy classes)')
 
 #===========================================================
 # Rules for 'bin/poseidon'
@@ -250,7 +276,7 @@ poseidon = executable('poseidon',
       cpp_pch: 'poseidon/src/xprecompiled.hpp',
       sources: [ 'poseidon/src/main.cpp' ],
       dependencies: [ dep_pthread, dep_asteria ],
-      link_with: libposeidon,
+      link_with: [ libposeidon_minimal, libposeidon ],
       link_args: [ '-Wl,--disable-new-dtags', '-Wl,--no-undefined' ],
       install_rpath: '$ORIGIN/lib:$ORIGIN/../lib',
       install: true)
@@ -281,7 +307,7 @@ foreach src : example_src
                 implicit_include_directories: false,
                 include_directories: include_directories('.'),
                 sources: [ src ],
-                link_with: libposeidon,
+                link_with: [ libposeidon_minimal ],
                 install: false)
 endforeach
 
@@ -311,7 +337,7 @@ foreach src : test_src
                         include_directories: include_directories('.'),
                         sources: [ src ],
                         dependencies: test_deps,
-                        link_with: libposeidon,
+                        link_with: [ libposeidon, libposeidon_minimal ],
                         build_by_default: false,
                         install: false)
 
