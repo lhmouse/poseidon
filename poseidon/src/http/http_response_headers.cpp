@@ -332,10 +332,16 @@ encode(tinyfmt& fmt) const
     else
       fmt << HTTP_Response_Headers::default_reason(this->status);
 
-    // Write response headers. Empty headers are ignored.
+    // Write response headers. Empty headers are ignored. String values are
+    // written verbatim, as quoting them would change their semantics.
     for(const auto& hr : this->headers)
-      if(hr.first != "")
-        fmt << "\r\n" << hr.first << ": " << hr.second;
+      if(hr.first != "") {
+        fmt << "\r\n" << hr.first << ": ";
+        if(hr.second.is_string())
+          fmt << hr.second.as_string();
+        else
+          fmt << hr.second;
+      }
 
     // Terminate the response with an empty line.
     fmt << "\r\n\r\n";

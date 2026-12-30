@@ -116,6 +116,34 @@ main()
                  "X-Double: 42.5\r\n"
                  "X-String: meow\r\n\r\n");
 
+    // String header values shall be written verbatim, even if they contain
+    // separators such as `:` and `/` (which `HTTP_Value` would otherwise
+    // quote), and the encoded message shall be accepted by the parser.
+    HTTP_Request_Headers separator_request;
+    separator_request.method = http_method_GET;
+    separator_request.wire_path = &"/";
+    separator_request.headers.emplace_back(&"Host", &"localhost:3806");
+    separator_request.headers.emplace_back(&"Connection", &"keep-alive");
+    separator_request.headers.emplace_back(&"Content-Type", &"text/plain");
+
+    tinyfmt_str separator_fmt;
+    separator_request.encode(separator_fmt);
+    cow_string separator_encoded = separator_fmt.extract_string();
+    POSEIDON_TEST_CHECK(separator_encoded
+              == "GET / HTTP/1.1\r\n"
+                 "Host: localhost:3806\r\n"
+                 "Connection: keep-alive\r\n"
+                 "Content-Type: text/plain\r\n\r\n");
+
+    HTTP_Request_Parser separator_parser;
+    linear_buffer separator_data;
+    separator_data.puts(separator_encoded.c_str());
+    separator_parser.parse_headers_from_stream(separator_data, false);
+    POSEIDON_TEST_CHECK(!separator_parser.error());
+    POSEIDON_TEST_CHECK(separator_parser.headers_complete());
+    POSEIDON_TEST_CHECK(separator_parser.headers().host == "localhost");
+    POSEIDON_TEST_CHECK(separator_parser.headers().port == 3806);
+
     HTTP_Request_Parser parser;
     linear_buffer data;
     data.puts("CONNECT [2001:db8::1]:443 HTTP/1.1\r\n"

@@ -171,10 +171,16 @@ encode(tinyfmt& fmt) const
     this->encode_uri(fmt, "http\0https" + 5U * this->is_ssl);
     fmt << " HTTP/1.1";
 
-    // Write request headers. Empty headers are ignored.
+    // Write request headers. Empty headers are ignored. String values are
+    // written verbatim, as quoting them would change their semantics.
     for(const auto& hr : this->headers)
-      if(hr.first != "")
-        fmt << "\r\n" << hr.first << ": " << hr.second;
+      if(hr.first != "") {
+        fmt << "\r\n" << hr.first << ": ";
+        if(hr.second.is_string())
+          fmt << hr.second.as_string();
+        else
+          fmt << hr.second;
+      }
 
     // Terminate the request with an empty line.
     fmt << "\r\n\r\n";
