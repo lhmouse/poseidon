@@ -241,7 +241,7 @@ thread_loop()
       }
 
       POSEIDON_LOG_TRACE(("Collected $1 events from epoll"), res);
-      this->m_event_buf.accept(static_cast<uint32_t>(res) * sizeof(::epoll_event));
+      this->m_event_buf.accept(static_cast<size_t>(res) * sizeof(::epoll_event));
     }
 
     ::epoll_event pev;
