@@ -59,6 +59,12 @@ main()
     POSEIDON_TEST_CHECK(hval.as_string() == "escaped string");
 
     hval.clear();
+    POSEIDON_TEST_CHECK(hval.parse("\"a,b\" mumble") == 5);
+    POSEIDON_TEST_CHECK(hval.is_string());
+    POSEIDON_TEST_CHECK(hval.as_string() == "a,b");
+    POSEIDON_TEST_CHECK(hval.to_string() == "\"a,b\"");
+
+    hval.clear();
     POSEIDON_TEST_CHECK(hval.parse("1.5 mumble") == 3);
     POSEIDON_TEST_CHECK(hval.as_string() == "1.5");
     POSEIDON_TEST_CHECK(hval.is_double());
@@ -72,6 +78,9 @@ main()
     POSEIDON_TEST_CHECK(hval.parse("Thu, 21 Jul 2016 16:26:51 GMT mumble") == 29);
     POSEIDON_TEST_CHECK(hval.is_datetime());
     POSEIDON_TEST_CHECK(hval.as_system_time() == system_clock::from_time_t(1469118411));
+    POSEIDON_TEST_CHECK(hval.is_string());
+    POSEIDON_TEST_CHECK(hval.as_string() == "Thu, 21 Jul 2016 16:26:51 GMT");
+    POSEIDON_TEST_CHECK(hval.to_string() == "Thu, 21 Jul 2016 16:26:51 GMT");
 
     hval.clear();
     POSEIDON_TEST_CHECK(hval.parse("Thu, 21 Jul 2016 16:26:51| GMT mumble") == 3);
@@ -83,13 +92,13 @@ main()
     POSEIDON_TEST_CHECK(hval.as_string() == "@1659578233");
     POSEIDON_TEST_CHECK(hval.is_datetime());
     POSEIDON_TEST_CHECK(hval.as_system_time() == system_clock::from_time_t(1659578233));
-    POSEIDON_TEST_CHECK(hval.to_string() == "Thu, 04 Aug 2022 01:57:13 GMT");
+    POSEIDON_TEST_CHECK(hval.to_string() == "@1659578233");
 
     hval.clear();
     POSEIDON_TEST_CHECK(hval.parse("@0 mumble") == 2);
     POSEIDON_TEST_CHECK(hval.is_datetime());
     POSEIDON_TEST_CHECK(hval.as_system_time() == system_clock::from_time_t(0));
-    POSEIDON_TEST_CHECK(hval.to_string() == "Thu, 01 Jan 1970 00:00:00 GMT");
+    POSEIDON_TEST_CHECK(hval.to_string() == "@0");
 
     hval.clear();
     POSEIDON_TEST_CHECK(hval.parse("@ mumble") == 1);

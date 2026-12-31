@@ -125,7 +125,8 @@ parse_datetime_partial(chars_view str)
     if(acc_len == 0)
       return 0;
 
-    this->m_value_mask = value_mask_dt;
+    this->m_str.assign(str.p, acc_len);
+    this->m_value_mask = value_mask_raw | value_mask_dt;
     return acc_len;
   }
 
@@ -138,7 +139,7 @@ parse_token_partial(chars_view str)
 
     auto eptr = ::std::find_if(str.p, str.p + str.n, do_is_ctl_or_sep);
     this->m_str.assign(str.p, eptr);
-    this->m_value_mask = value_mask_str;
+    this->m_value_mask = value_mask_raw;
     this->do_guess_nonstring_values();
     return static_cast<size_t>(eptr - str.p);
   }
@@ -152,7 +153,7 @@ parse_unquoted_partial(chars_view str)
 
     auto eptr = ::std::find_if(str.p, str.p + str.n, do_is_ctl_or_unquoted_sep);
     this->m_str.assign(str.p, eptr);
-    this->m_value_mask = value_mask_str;
+    this->m_value_mask = value_mask_raw;
     this->do_guess_nonstring_values();
     return static_cast<size_t>(eptr - str.p);
   }
@@ -178,6 +179,9 @@ tinyfmt&
 HTTP_Value::
 print_to(tinyfmt& fmt) const
   {
+    if(this->m_value_mask & value_mask_raw)
+      return fmt << this->m_str;
+
     if(this->m_value_mask & value_mask_int)
       return fmt << this->m_int;
 

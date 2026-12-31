@@ -13,14 +13,16 @@ class HTTP_Value
   private:
     enum : uint8_t
       {
-        value_mask_str  = 0b00000001,
-        value_mask_int  = 0b00000010,
-        value_mask_dbl  = 0b00000100,
-        value_mask_dt   = 0b00001000,
-        value_mask_bool = 0b00010000,
+        value_mask_raw  = 0b00000001,
+        value_mask_str  = 0b00000010,  // maybe quoted
+        value_mask_int  = 0b00000100,
+        value_mask_dbl  = 0b00001000,
+        value_mask_dt   = 0b00010000,
+        value_mask_bool = 0b00100000,
       };
 
     uint8_t m_value_mask = 0;
+    array<char, 6> m_reserved = { };
     bool m_bool = false;
     cow_string m_str;
     int64_t m_int = 0;
@@ -222,14 +224,14 @@ class HTTP_Value
     bool
     is_string() const noexcept
       {
-        return this->m_value_mask & value_mask_str;
+        return this->m_value_mask & (value_mask_raw | value_mask_str);
       }
 
     // Returns the string contained in this value.
     const cow_string&
     as_string() const
       {
-        if(!(this->m_value_mask & value_mask_str))
+        if(!(this->m_value_mask & (value_mask_raw | value_mask_str)))
           ::asteria::sprintf_and_throw<::std::invalid_argument>(
                 "HTTP_Value has no string representation");
         return this->m_str;
@@ -239,7 +241,7 @@ class HTTP_Value
     const char*
     as_string_c_str() const
       {
-        if(!(this->m_value_mask & value_mask_str))
+        if(!(this->m_value_mask & (value_mask_raw | value_mask_str)))
           ::asteria::sprintf_and_throw<::std::invalid_argument>(
                 "HTTP_Value has no string representation");
         return this->m_str.c_str();
@@ -249,7 +251,7 @@ class HTTP_Value
     size_t
     as_string_length() const
       {
-        if(!(this->m_value_mask & value_mask_str))
+        if(!(this->m_value_mask & (value_mask_raw | value_mask_str)))
           ::asteria::sprintf_and_throw<::std::invalid_argument>(
                 "HTTP_Value has no string representation");
         return this->m_str.length();
@@ -381,6 +383,9 @@ class HTTP_Value
     // accepted as an unquoted string and remains readable as an integer or
     // floating-point number, and `?0` or `?1` remains readable as a boolean.
     //
+    // The original text of a date/time or unquoted string is retained as a
+    // string, which is printable verbatim, preserving its original form.
+    //
     // If a match is found and parsed accordingly, the number of characters that have
     // been consumed is returned. Otherwise zero is  returned, and the contents of
     // this object are indeterminate.
@@ -388,8 +393,12 @@ class HTTP_Value
     parse(chars_view str);
 
     // Converts this value to its string form. The result will be suitable for
-    // immediate use in an HTTP header. It is important to note that HTTP date/time,
-    // which contain a comma itself, will not be enclosed in double quotes.
+    // immediate use in an HTTP header. A string parsed from an unquoted token is
+    // written verbatim, preserving its original form. A string assigned by the
+    // caller, or parsed from a quoted string, is enclosed in double quotes if it
+    // contains any whitespace, control characters or separators. An HTTP
+    // date/time which has no string representation is written in RFC 1123 form,
+    // which contains a comma itself and is not enclosed in double quotes.
     tinyfmt&
     print_to(tinyfmt& fmt) const;
 
