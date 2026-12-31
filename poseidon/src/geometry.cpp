@@ -400,10 +400,10 @@ do_atan2_degrees(float y1, float x1) noexcept
     __m128 ax = _mm_and_ps(vx, abs_mask), ay = _mm_and_ps(vy, abs_mask);
 
     // Compute the slope in the first octant. 0/0 yields a NaN, which is
-    // then zeroed.
+    // then zeroed. `maxss` produces the second operand when either operand
+    // is a NaN, so a NaN slope (0/0) is zeroed.
     __m128 mx = _mm_max_ss(ax, ay), mn = _mm_min_ss(ay, ax);
-    __m128 slope = _mm_div_ss(mn, mx);
-    slope = _mm_andnot_ps(_mm_cmpunord_ss(slope, slope), slope);
+    __m128 slope = _mm_max_ss(_mm_div_ss(mn, mx), _mm_setzero_ps());
 
     // Approximate `arctan(slope)` in degrees with a minimax polynomial:
     //   u = slope * slope;
