@@ -230,7 +230,7 @@ HTTP_Request_Parser::s_llhttp_settings =
         if(this->m_hreq >= hreq_headers_done)  // chunk trailer
           return 0;
 
-        this->m_headers.headers.emplace_back(move(this->m_stash), &"");
+        this->m_headers.headers.emplace_back(move(this->m_stash), nullptr);
         this->m_stash.clear();
         return 0;
       },
@@ -259,7 +259,10 @@ HTTP_Request_Parser::s_llhttp_settings =
           this->m_headers.host_set = true;
         }
 
-        this->m_headers.headers.mut_back().second = move(this->m_stash);
+        auto& hr = this->m_headers.headers.mut_back();
+        if(hr.second.parse(this->m_stash) != this->m_stash.size())
+          hr.second = move(this->m_stash);
+
         this->m_stash.clear();
         this->m_header_length += 32;
         return 0;
