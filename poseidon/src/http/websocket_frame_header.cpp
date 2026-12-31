@@ -67,7 +67,7 @@ mask_payload(char* data, size_t size) noexcept
     }
 
 #if defined __AVX2__
-    if(esdata - cur >= 128) {
+    if(esdata - cur >= 60) {
       __m256i ymm_mask = _mm256_set1_epi32(static_cast<int>(reg_key));
 
       while(reinterpret_cast<uintptr_t>(cur) % 32 != 0) {
