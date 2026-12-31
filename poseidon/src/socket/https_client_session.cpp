@@ -42,8 +42,8 @@ do_on_ssl_stream(linear_buffer& data, bool eof)
         Mutex::unique_lock pipeline_lock(this->m_pipeline_mutex);
         this->m_pipeline.peekn(reinterpret_cast<char*>(&method), sizeof(method));
         pipeline_lock.unlock();
-        this->m_resp_parser.parse_headers_from_stream(method, data, eof);
 
+        this->m_resp_parser.parse_headers_from_stream(method, data, eof);
         if(this->m_resp_parser.error()) {
           data.clear();
           this->quick_shut_down();
@@ -81,7 +81,6 @@ do_on_ssl_stream(linear_buffer& data, bool eof)
 
       if(!this->m_resp_parser.content_complete()) {
         this->m_resp_parser.parse_content_from_stream(data, eof);
-
         if(this->m_resp_parser.error()) {
           data.clear();
           this->quick_shut_down();

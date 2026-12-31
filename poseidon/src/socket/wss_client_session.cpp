@@ -104,7 +104,6 @@ do_on_https_upgraded_stream(linear_buffer& data, bool eof)
 
       if(!this->m_parser.frame_header_complete()) {
         this->m_parser.parse_frame_header_from_stream(data);
-
         if(this->m_parser.error()) {
           data.clear();
           this->do_call_on_wss_close_once(ws_status_protocol_error, this->m_parser.description());
@@ -154,7 +153,6 @@ do_on_https_upgraded_stream(linear_buffer& data, bool eof)
 
       if(!this->m_parser.frame_payload_complete()) {
         this->m_parser.parse_frame_payload_from_stream(data);
-
         if(this->m_parser.error()) {
           data.clear();
           this->do_call_on_wss_close_once(ws_status_protocol_error, this->m_parser.description());
