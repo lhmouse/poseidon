@@ -291,11 +291,7 @@ thread_loop()
 
     // Write all elements.
     for(const auto& msg : this->m_sched_queue)
-      if(msg.level >= levels.size())
-        continue;
-      else if(too_much && levels[msg.level].expendable)
-        continue;
-      else
+      if((msg.level < levels.size()) && !(too_much && levels[msg.level].expendable))
         do_write_nothrow(this->m_sched_files, levels[msg.level], msg);
 
     this->m_sched_queue.clear();
