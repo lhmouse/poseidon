@@ -400,11 +400,13 @@ do_atan2_degrees(float y1, float x1) noexcept
     __m128 ax = _mm_and_ps(vx, abs_mask), ay = _mm_and_ps(vy, abs_mask);
 
     // Compute the slope in the first octant. 0/0 yields a NaN, which is
-    // then zeroed.  The operands of `minss` and `maxss` are passed in
+    // then zeroed. The operands of `minss` and `maxss` are passed in
     // opposite orders, so that a NaN in either operand makes the quotient a
-    // NaN as well. `maxss` produces the second operand when either operand
-    // is a NaN, so a NaN slope (0/0) is zeroed.
+    // NaN as well.
     __m128 temp = _mm_div_ss(_mm_min_ss(ay, ax), _mm_max_ss(ax, ay));
+
+    // `maxss` produces the second operand when either operand is a NaN, so
+    // a NaN slope (0/0) is zeroed.
     __m128 slope = _mm_max_ss(temp, _mm_setzero_ps());
     __m128 slope_square = _mm_mul_ss(slope, slope);
 
