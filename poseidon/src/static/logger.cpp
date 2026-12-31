@@ -73,7 +73,6 @@ do_color(linear_buffer& mtext, const Level_Config& lconf, const char* code)
     if(lconf.color.empty())
       return;
 
-    // Emit the sequence only if colors are enabled.
     mtext.putc('\x1B');
     mtext.putc('[');
     mtext.puts(code);
@@ -84,6 +83,9 @@ template<typename xFiles>
 void
 do_write_nothrow(xFiles& io_files, const Level_Config& lconf, const Message& msg) noexcept
   try {
+    if(lconf.files.empty())
+      return;
+
     linear_buffer mtext;
     ::asteria::ascii_numput nump;
 
