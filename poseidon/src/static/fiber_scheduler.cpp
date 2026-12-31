@@ -356,7 +356,7 @@ thread_loop()
 
     Recursive_Mutex::unique_lock sched_lock(ep->fiber->m_sched_mutex);
     ep->fiber->m_scheduler = this;
-    ep->fiber->m_sched_yield_fn = do_fiber_yield_function;
+    ep->fiber->m_sched_yield_fn = Fiber_Scheduler::do_fiber_yield_function;
     auto futr = ep->wfutr.lock();
     lock.unlock();
 
@@ -389,7 +389,7 @@ thread_loop()
       ::getcontext(ep->sched_inner);
       ep->sched_inner->uc_stack = do_allocate_stack(stack_vm_size);
       ep->sched_inner->uc_link = s_sched_outer;
-      ::makecontext(ep->sched_inner, do_fiber_procedure, 0);
+      ::makecontext(ep->sched_inner, Fiber_Scheduler::do_fiber_procedure, 0);
     }
 
     // Start or resume this fiber.

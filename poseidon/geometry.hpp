@@ -79,7 +79,7 @@ class degrees
         if(__builtin_is_constant_evaluated())
           return ::std::sin(static_cast<float>(this->m_val) * 0.0174532925F);
         else
-          return do_sin_cos_tan(this->m_val)[0];
+          return degrees::do_sin_cos_tan(this->m_val)[0];
       }
 
     constexpr
@@ -89,7 +89,7 @@ class degrees
         if(__builtin_is_constant_evaluated())
           return ::std::cos(static_cast<float>(this->m_val) * 0.0174532925F);
         else
-          return do_sin_cos_tan(this->m_val)[1];
+          return degrees::do_sin_cos_tan(this->m_val)[1];
       }
 
     constexpr
@@ -99,7 +99,7 @@ class degrees
         if(__builtin_is_constant_evaluated())
           return ::std::tan(static_cast<float>(this->m_val) * 0.0174532925F);
         else
-          return do_sin_cos_tan(this->m_val)[2];
+          return degrees::do_sin_cos_tan(this->m_val)[2];
       }
   };
 
@@ -452,7 +452,7 @@ class vector2
               (::std::lrint(::std::atan2(this->m_y, this->m_x) * 57.2957795F) + 360)
               % 360));
         else
-          return degrees(do_atan2_degrees(this->m_y, this->m_x));
+          return degrees(vector2::do_atan2_degrees(this->m_y, this->m_x));
       }
 
     constexpr
