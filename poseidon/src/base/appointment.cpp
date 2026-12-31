@@ -27,7 +27,7 @@ enroll(const cow_string& lock_path)
 
     // Create the lock file.
     ::asteria::unique_posix_fd fd;
-    if(!fd.reset(::open(lock_path.safe_c_str(), O_RDWR | O_CREAT, 0600)))
+    if(!fd.reset(::open(lock_path.safe_c_str(), O_RDWR | O_CREAT | O_CLOEXEC, 0600)))
       POSEIDON_THROW((
           "Could not create or open file '$1'",
           "[`open()` failed: ${errno:full}]"),

@@ -188,7 +188,9 @@ do_write_nothrow(xFiles& io_files, const Level_Config& lconf, const Message& msg
           else if(file == "/dev/stderr")
             r.first->second.reset(STDERR_FILENO);  // no close
           else
-            r.first->second.reset(::open(file.c_str(), O_WRONLY | O_APPEND | O_CREAT, 0644));
+            r.first->second.reset(::open(file.c_str(),
+                                         O_WRONLY | O_APPEND | O_CREAT | O_CLOEXEC,
+                                         0644));
         }
 
         if(r.first->second)

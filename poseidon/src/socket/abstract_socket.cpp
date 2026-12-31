@@ -23,7 +23,9 @@ Abstract_Socket(Socket_Mode mode, unique_posix_fd&& fd_opt, const IPv6_Address& 
       // Create a TCP socket.
       if(fd_opt)
         this->m_fd.swap(fd_opt);
-      else if(!this->m_fd.reset(::socket(AF_INET6, SOCK_STREAM | SOCK_NONBLOCK, IPPROTO_TCP)))
+      else if(!this->m_fd.reset(::socket(AF_INET6,
+                                         SOCK_STREAM | SOCK_NONBLOCK | SOCK_CLOEXEC,
+                                         IPPROTO_TCP)))
         POSEIDON_THROW((
             "Could not create TCP/IPv6 socket",
             "[`socket()` failed: ${errno:full}]"));
@@ -51,7 +53,9 @@ Abstract_Socket(Socket_Mode mode, unique_posix_fd&& fd_opt, const IPv6_Address& 
       // Create a UDP socket.
       if(fd_opt)
         this->m_fd.swap(fd_opt);
-      else if(!this->m_fd.reset(::socket(AF_INET6, SOCK_DGRAM | SOCK_NONBLOCK, IPPROTO_UDP)))
+      else if(!this->m_fd.reset(::socket(AF_INET6,
+                                         SOCK_DGRAM | SOCK_NONBLOCK | SOCK_CLOEXEC,
+                                         IPPROTO_UDP)))
         POSEIDON_THROW((
             "Could not create UDP/IPv6 socket",
             "[`socket()` failed: ${errno:full}]"));

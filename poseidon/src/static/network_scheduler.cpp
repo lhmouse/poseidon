@@ -328,10 +328,10 @@ insert_weak(const shptr<Abstract_Socket>& socket)
     // Register the socket. Note exception safety.
     Mutex::unique_lock lock(this->m_epoll_mutex);
 
-    if(!this->m_epoll_fd && !this->m_epoll_fd.reset(::epoll_create(100)))
+    if(!this->m_epoll_fd && !this->m_epoll_fd.reset(::epoll_create1(EPOLL_CLOEXEC)))
       POSEIDON_THROW((
           "Could not allocate epoll object",
-          "[`epoll_create()` failed: ${errno:full}]"));
+          "[`epoll_create1()` failed: ${errno:full}]"));
 
     if(this->m_epoll_map_used >= this->m_epoll_map_stor.size() / 2) {
       // When the map is empty or the load factor would exceed 0.5, allocate a

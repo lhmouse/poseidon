@@ -18,6 +18,7 @@
 #include <signal.h>
 #include <stdarg.h>
 #include <dlfcn.h>
+#include <fcntl.h>
 #include <pthread.h>
 #include <sys/wait.h>
 #include <sys/file.h>
@@ -278,7 +279,7 @@ do_daemonize_start()
     ::setsid();
 
     int pfds[2];
-    if(::pipe(pfds) != 0)
+    if(::pipe2(pfds, O_CLOEXEC) != 0)
       do_exit_printf(exit_system_error, "Could not create pipe: %m");
 
     // Second fork: Spawn the GRANDCHILD process.
@@ -324,7 +325,7 @@ do_daemonize_finish()
 
     // Close standard streams in the GRANDCHILD, as it will be detached from
     // the CHILD. An attempt to write data to these streams shall fail.
-    unique_posix_fd null_fd(::socket(AF_UNIX, SOCK_STREAM, 0));
+    unique_posix_fd null_fd(::socket(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0));
     if(!null_fd)
       do_exit_printf(exit_system_error, "Could not create null socket: %m");
 
@@ -425,10 +426,12 @@ do_write_pid_file()
       return;
 
     // Create the lock file and lock it in exclusive mode before overwriting.
-    if(!pid_file_fd.reset(::creat(pid_file.safe_c_str(), 0644)))
+    if(!pid_file_fd.reset(::open(pid_file.safe_c_str(),
+                                 O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC,
+                                 0644)))
       POSEIDON_THROW((
           "Could not create PID file '$1'",
-          "[`creat()` failed: ${errno:full}]"),
+          "[`open()` failed: ${errno:full}]"),
           pid_file);
 
     if(::flock(pid_file_fd, LOCK_EX | LOCK_NB) != 0)

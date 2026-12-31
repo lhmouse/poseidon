@@ -41,7 +41,7 @@ do_abstract_socket_on_readable()
       ::sockaddr_in6 sa;
       ::socklen_t salen = sizeof(sa);
       unique_posix_fd fd(::accept4(this->fd(), reinterpret_cast<::sockaddr*>(&sa),
-                                   &salen, SOCK_NONBLOCK));
+                                   &salen, SOCK_NONBLOCK | SOCK_CLOEXEC));
       if(fd == -1) {
         if(is_any_of(errno, { EAGAIN, EWOULDBLOCK, ENFILE, EMFILE }))
           return;

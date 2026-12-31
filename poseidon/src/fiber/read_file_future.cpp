@@ -31,7 +31,7 @@ void
 Read_File_Future::
 do_on_abstract_future_initialize()
   {
-    unique_posix_fd fd(::open(this->m_path.safe_c_str(), O_RDONLY | O_NOCTTY, 0));
+    unique_posix_fd fd(::open(this->m_path.safe_c_str(), O_RDONLY | O_NOCTTY | O_CLOEXEC, 0));
     if(!fd)
       POSEIDON_THROW((
           "Could not open file `$1` for reading",
