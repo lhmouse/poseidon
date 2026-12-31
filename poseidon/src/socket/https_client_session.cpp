@@ -38,8 +38,8 @@ do_on_ssl_stream(linear_buffer& data, bool eof)
       auto& content = this->m_resp_parser.mut_content();
 
       if(!this->m_resp_parser.headers_complete()) {
-        HTTP_Method method = http_method_null;
         Mutex::unique_lock pipeline_lock(this->m_pipeline_mutex);
+        HTTP_Method method = http_method_null;
         this->m_pipeline.peekn(reinterpret_cast<char*>(&method), sizeof(method));
         pipeline_lock.unlock();
 
