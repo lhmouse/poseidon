@@ -371,6 +371,17 @@ constexpr float s_trigonometric[360][3] =
     { -0.0174524064F,  0.9998476952F, -0.017455065F },  // 359
   };
 
+ASTERIA_ALWAYS_INLINE
+__m128
+do_mul_add_ss(__m128 a, __m128 b, __m128 c) noexcept
+  {
+#if defined __FMA__
+    return _mm_fmadd_ss(a, b, c);
+#else
+    return _mm_add_ss(_mm_mul_ss(a, b), c);
+#endif
+  }
+
 }  // namespace
 
 const float*
@@ -384,9 +395,9 @@ int
 vector2::
 do_atan2_degrees(float y1, float x1) noexcept
   {
-    __m128 absmask = _mm_castsi128_ps(_mm_set1_epi32(0x7FFFFFFF));
+    __m128 abs_mask = _mm_castsi128_ps(_mm_set1_epi32(0x7FFFFFFF));
     __m128 vx = _mm_set_ss(x1), vy = _mm_set_ss(y1);
-    __m128 ax = _mm_and_ps(vx, absmask), ay = _mm_and_ps(vy, absmask);
+    __m128 ax = _mm_and_ps(vx, abs_mask), ay = _mm_and_ps(vy, abs_mask);
 
     // Compute the slope in the first octant. 0/0 yields a NaN, which is
     // then zeroed.
@@ -398,10 +409,10 @@ do_atan2_degrees(float y1, float x1) noexcept
     //   u = slope * slope;
     //   deg = slope * (57.1918404F + u * (-17.150483F + u * 5.01911701F))
     __m128 u = _mm_mul_ss(slope, slope);
-    int deg = _mm_cvtss_si32(_mm_mul_ss(slope,
-                _mm_add_ss(_mm_set_ss(57.1918404F),
-                  _mm_mul_ss(u, _mm_add_ss(_mm_set_ss(-17.150483F),
-                    _mm_mul_ss(u, _mm_set_ss(5.01911701F)))))));
+    __m128 t = _mm_set_ss(5.01911701F);
+    t = do_mul_add_ss(u, t, _mm_set_ss(-17.150483F));
+    t = do_mul_add_ss(u, t, _mm_set_ss(57.1918404F));
+    int deg = _mm_cvtss_si32(_mm_mul_ss(slope, t));
 
     // Determine the quadrant.
     //   quadrant = { 0: (+,+) 1: (-,+) 2: (-,-) 3: (+,-) }

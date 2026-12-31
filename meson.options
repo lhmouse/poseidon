@@ -16,6 +16,10 @@ option('enable-avx2',
        type: 'boolean', value: true,
        description: 'enable AVX2 instruction set on x86 and x86-64')
 
+option('enable-fma',
+       type: 'boolean', value: true,
+       description: 'enable FMA instruction set on x86 and x86-64')
+
 option('enable-debug-checks',
        type: 'boolean', value: false,
        description: 'enable run-time assertions')
