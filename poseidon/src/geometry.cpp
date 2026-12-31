@@ -395,24 +395,26 @@ int
 vector2::
 do_atan2_degrees(float y1, float x1) noexcept
   {
-    __m128 abs_mask = _mm_castsi128_ps(_mm_set1_epi32(0x7FFFFFFF));
     __m128 vx = _mm_set_ss(x1), vy = _mm_set_ss(y1);
+    __m128 abs_mask = _mm_castsi128_ps(_mm_set1_epi32(0x7FFFFFFF));
     __m128 ax = _mm_and_ps(vx, abs_mask), ay = _mm_and_ps(vy, abs_mask);
 
     // Compute the slope in the first octant. 0/0 yields a NaN, which is
-    // then zeroed. `maxss` produces the second operand when either operand
+    // then zeroed.  The operands of `minss` and `maxss` are passed in
+    // opposite orders, so that a NaN in either operand makes the quotient a
+    // NaN as well. `maxss` produces the second operand when either operand
     // is a NaN, so a NaN slope (0/0) is zeroed.
-    __m128 mx = _mm_max_ss(ax, ay), mn = _mm_min_ss(ay, ax);
-    __m128 slope = _mm_max_ss(_mm_div_ss(mn, mx), _mm_setzero_ps());
+    __m128 temp = _mm_div_ss(_mm_min_ss(ay, ax), _mm_max_ss(ax, ay));
+    __m128 slope = _mm_max_ss(temp, _mm_setzero_ps());
+    __m128 slope_square = _mm_mul_ss(slope, slope);
 
     // Approximate `arctan(slope)` in degrees with a minimax polynomial:
     //   u = slope * slope;
     //   deg = slope * (57.1918404F + u * (-17.150483F + u * 5.01911701F))
-    __m128 u = _mm_mul_ss(slope, slope);
-    __m128 t = _mm_set_ss(5.01911701F);
-    t = do_mul_add_ss(u, t, _mm_set_ss(-17.150483F));
-    t = do_mul_add_ss(u, t, _mm_set_ss(57.1918404F));
-    int deg = _mm_cvtss_si32(_mm_mul_ss(slope, t));
+    temp = _mm_set_ss(5.01911701F);
+    temp = do_mul_add_ss(slope_square, temp, _mm_set_ss(-17.150483F));
+    temp = do_mul_add_ss(slope_square, temp, _mm_set_ss(57.1918404F));
+    int deg = _mm_cvtss_si32(_mm_mul_ss(slope, temp));
 
     // Determine the quadrant.
     //   quadrant = { 0: (+,+) 1: (-,+) 2: (-,-) 3: (+,-) }
