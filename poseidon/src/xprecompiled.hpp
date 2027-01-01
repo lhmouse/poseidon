@@ -1,5 +1,5 @@
 // This file is part of Asteria.
-// Copyright (C) 2024-2026 LH_Mouse. All wrongs reserved.
+// Copyright (C) 2024-2027 LH_Mouse. All wrongs reserved.
 
 #define _IOS_BASE_H  1
 #define _STREAM_ITERATOR_H  1
